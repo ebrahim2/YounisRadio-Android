@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#134e4a"/>
+      <stop offset="60%" stop-color="#062825"/>
+      <stop offset="100%" stop-color="#031413"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="10"/>
+  <rect x="34" y="34" width="444" height="444" rx="96" fill="none" stroke="#34d399" stroke-opacity="0.22" stroke-width="3"/>
+  <g fill="none" stroke="url(#emeraldGrad)" stroke-linecap="round" filter="url(#glow)">
+    <path d="M138 192 C108 228 108 284 138 320" stroke-width="11" stroke-opacity="0.95"/>
+    <path d="M102 158 C58 212 58 300 102 354" stroke-width="10" stroke-opacity="0.65"/>
+    <path d="M374 192 C404 228 404 284 374 320" stroke-width="11" stroke-opacity="0.95"/>
+    <path d="M410 158 C454 212 454 300 410 354" stroke-width="10" stroke-opacity="0.65"/>
+  </g>
+  <g filter="url(#glow)">
+    <circle cx="256" cy="96" r="14" fill="none" stroke="url(#goldGrad)" stroke-width="7"/>
+    <path d="M256 110 L256 128" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M204 178 C204 140 232 124 256 120 C280 124 308 140 308 178 Z" fill="url(#goldGrad)"/>
+    <rect x="192" y="176" width="128" height="14" rx="7" fill="url(#goldGrad)"/>
+    <path d="M200 190 L312 190 L298 344 L214 344 Z" fill="#064e3b" stroke="url(#goldGrad)" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M226 332 L226 248 C226 222 256 208 256 208 C256 208 286 222 286 248 L286 332 Z" fill="url(#emeraldGrad)" fill-opacity="0.32" stroke="#fef08a" stroke-width="4"/>
+    <rect x="237" y="274" width="8" height="36" rx="4" fill="#fef08a"/>
+    <rect x="252" y="246" width="8" height="64" rx="4" fill="#fef08a"/>
+    <rect x="267" y="264" width="8" height="46" rx="4" fill="#fef08a"/>
+    <rect x="196" y="344" width="120" height="16" rx="8" fill="url(#goldGrad)"/>
+    <path d="M214 360 L298 360 L282 390 L230 390 Z" fill="url(#goldGrad)"/>
+    <path d="M266 408 A18 18 0 1 1 246 408 A13 13 0 1 0 266 408 Z" fill="#fef08a"/>
+  </g>
+</svg>
