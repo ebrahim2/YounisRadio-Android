@@ -11,8 +11,8 @@ android {
         applicationId = "com.younis.radio"
         minSdk = 24
         targetSdk = 34
-        versionCode = 110
-        versionName = "11.0"
+        versionCode = 111
+        versionName = "11.1"
     }
 
     signingConfigs {
@@ -52,7 +52,7 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.webkit:webkit:1.11.0")
+    implementation("androidx.webkit:webkit:1.11.1")
     implementation("androidx.media:media:1.7.0")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")

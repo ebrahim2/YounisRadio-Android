@@ -6810,3 +6810,115 @@ body[data-view-mode="list"] .v11-pf-icon { font-size: 22px !important; }
 body[data-view-mode="list"] .v11-poster-meta { flex: 1; min-width: 0; }
 body[data-view-mode="list"] .v11-poster-title,
 body[data-view-mode="list"] .v11-poster-sub { text-align: right !important; }
+
+
+/* ===== v11.1 SIDEBAR REORDER, COMPACT ACTIONS, CATEGORIZED PODCAST STUDIO & 4-EDGE ISLAND ===== */
+.nav-section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+.v111-reorder-toggle {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+  border-radius: 99px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+.v111-reorder-toggle.is-active {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: var(--accent, #10b981);
+  color: var(--text-primary);
+}
+.v111-ord-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.v111-ord-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: var(--text-primary);
+  font-size: 10px;
+  cursor: pointer;
+}
+.v111-ord-btn:hover { background: rgba(16, 185, 129, 0.4); }
+
+.sidebar-actions.v11-tools-collapsed {
+  display: none !important;
+}
+.sidebar-actions {
+  margin-top: 6px !important;
+  padding-top: 8px !important;
+}
+
+/* Categorized Visual Podcast Studio Tabs & Delete Button */
+.v111-pod-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scrollbar-width: none;
+}
+.v111-pod-tabs::-webkit-scrollbar { display: none; }
+.v111-del-pod-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  border: 1px solid rgba(252, 165, 165, 0.5);
+  background: rgba(127, 29, 29, 0.85);
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+.v111-del-pod-btn:hover { background: #dc2626; color: #fff; }
+
+/* Web Dynamic Island — Theme Synced + Bottom Dock Support */
+#dynamicIsland {
+  background: var(--bg-sidebar) !important;
+  border-color: var(--border-active, var(--accent)) !important;
+  color: var(--text-primary) !important;
+}
+#dynamicIsland.dock-bottom {
+  top: auto !important;
+  bottom: calc(var(--player-h, 0px) + 12px) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  border-radius: 99px !important;
+}
+body.v8-player-hidden #dynamicIsland.dock-bottom {
+  bottom: 14px !important;
+}
+#dynamicIsland.dock-bottom .di-compact,
+#dynamicIsland.dock-top .di-compact {
+  flex-direction: row !important;
+  padding: 6px 14px !important;
+  gap: 8px !important;
+}
+#dynamicIsland.dock-bottom.is-expanded,
+#dynamicIsland.dock-bottom.is-spiritual,
+#dynamicIsland.dock-bottom.is-alert {
+  border-radius: 22px !important;
+}

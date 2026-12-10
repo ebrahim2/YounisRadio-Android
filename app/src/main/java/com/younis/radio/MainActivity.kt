@@ -57,8 +57,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         const val PRAYER_NOTIF_ID = 5102
         const val UPDATE_NOTIF_ID = 5103
         private const val REQ_PERMS = 5110
-        private const val CURRENT_VERSION_NUM = 11.0
-        private const val CURRENT_VERSION_CODE = 110
+        private const val CURRENT_VERSION_NUM = 11.1
+        private const val CURRENT_VERSION_CODE = 111
         private const val FRIDAY_NOTIF_ID = 5104
     }
 
@@ -304,7 +304,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 9000
             conn.readTimeout = 9000
-            conn.setRequestProperty("User-Agent", "YounisRadioAndroid/11.0")
+            conn.setRequestProperty("User-Agent", "YounisRadioAndroid/11.1")
             val code = conn.responseCode
             val loc = conn.getHeaderField("Location") ?: ""
             conn.disconnect()
@@ -319,7 +319,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             val conn = URL("https://api.github.com/repos/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection
             conn.connectTimeout = 9000
             conn.readTimeout = 9000
-            conn.setRequestProperty("User-Agent", "YounisRadioAndroid/11.0")
+            conn.setRequestProperty("User-Agent", "YounisRadioAndroid/11.1")
             if (conn.responseCode == 200) {
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 conn.disconnect()
@@ -500,6 +500,65 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         @JavascriptInterface fun isIslandRunning(): Boolean = FloatingIslandService.isRunning
 
         @JavascriptInterface
+        fun updateIslandTheme(bgHex: String, cardHex: String, accentHex: String, goldHex: String, textHex: String, isLight: Boolean) {
+            getSharedPreferences("younis_island_v111", Context.MODE_PRIVATE).edit()
+                .putString("theme_bg", bgHex)
+                .putString("theme_accent", accentHex)
+                .putString("theme_gold", goldHex)
+                .putString("theme_text", textHex)
+                .putBoolean("theme_is_light", isLight)
+                .apply()
+            if (!FloatingIslandService.isRunning) return
+            try {
+                startService(Intent(this@MainActivity, FloatingIslandService::class.java).apply {
+                    action = FloatingIslandService.ACTION_THEME
+                    putExtra(FloatingIslandService.EXTRA_BG, bgHex)
+                    putExtra(FloatingIslandService.EXTRA_CARD, cardHex)
+                    putExtra(FloatingIslandService.EXTRA_ACCENT, accentHex)
+                    putExtra(FloatingIslandService.EXTRA_GOLD, goldHex)
+                    putExtra(FloatingIslandService.EXTRA_TEXT, textHex)
+                    putExtra(FloatingIslandService.EXTRA_IS_LIGHT, isLight)
+                })
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun setIslandOpacity(pct: Int) {
+            val safe = pct.coerceIn(20, 100)
+            getSharedPreferences("younis_island_v111", Context.MODE_PRIVATE).edit().putInt("ghost_opacity", safe).apply()
+            if (!FloatingIslandService.isRunning) return
+            try {
+                startService(Intent(this@MainActivity, FloatingIslandService::class.java).apply {
+                    action = FloatingIslandService.ACTION_OPACITY
+                    putExtra(FloatingIslandService.EXTRA_OPACITY_PCT, safe)
+                })
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun cycleIslandDock() {
+            if (!FloatingIslandService.isRunning) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "فعّل الجزيرة العائمة أولاً لتغيير موضعها", Toast.LENGTH_SHORT).show() }
+                return
+            }
+            try {
+                startService(Intent(this@MainActivity, FloatingIslandService::class.java).setAction(FloatingIslandService.ACTION_DOCK))
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun openNotificationListenerSettings() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    Toast.makeText(this@MainActivity, "فعّل «إشعارات جزيرة يونس راديو» لتظهر إشعارات التطبيقات بالجزيرة", Toast.LENGTH_LONG).show()
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "افتح الإعدادات ← الإشعارات ← الوصول للإشعارات", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun postFridayNotification(title: String, body: String) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -594,7 +653,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         c.instanceFollowRedirects = false
                         c.connectTimeout = 15000
                         c.readTimeout = 30000
-                        c.setRequestProperty("User-Agent", "YounisRadioAndroid/11.0")
+                        c.setRequestProperty("User-Agent", "YounisRadioAndroid/11.1")
                         val code = c.responseCode
                         if (code in 301..308) {
                             val loc = c.getHeaderField("Location") ?: break
