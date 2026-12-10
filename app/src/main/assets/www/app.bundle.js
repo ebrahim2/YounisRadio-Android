@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v10.0';
+const APP_VERSION = 'v10.1';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -876,6 +876,9 @@ const CATEGORY_META = [
   { id: 'MY_DAY', label: 'يومي الإيماني', short: 'يومي', icon: '🌙', styleClass: 'cat-azkar' },
   { id: 'WORSHIP', label: 'العبادة والبث المباشر', short: 'العبادة', icon: '🕌', styleClass: 'cat-quran' },
   { id: 'LIBRARY', label: 'المكتبة والإحصائيات', short: 'المكتبة', icon: '📚', styleClass: 'cat-azkar' },
+  { id: 'DAWLAT_TILAWA', label: 'دولة التلاوة المصرية', short: 'دولة التلاوة', icon: '👑', styleClass: 'cat-quran' },
+  { id: 'STORIES', label: 'قصص الأنبياء والصحابة', short: 'القصص', icon: '📖', styleClass: 'cat-azkar' },
+  { id: 'SERMONS', label: 'خطب ودروس المشايخ', short: 'خطب ودروس', icon: '🎙️', styleClass: 'cat-quran' },
   { id: 'FAVS', label: 'المفضلة', short: 'المفضلة', icon: '⭐', styleClass: '' },
   { id: 'PLAYLISTS', label: 'قوائمي المخصصة', short: 'قوائمي', icon: '📂', styleClass: '' },
   { id: 'PODCASTS', label: 'البودكاست العربي', short: 'بودكاست', icon: '🎧', styleClass: 'cat-music' },
@@ -1185,6 +1188,9 @@ function renderNavAndTabs() {
     else if (cat.id === 'MY_DAY') count = (window.v6GetMyDayBadge ? window.v6GetMyDayBadge() : '✨');
     else if (cat.id === 'WORSHIP') count = (window.v7GetWorshipBadge ? window.v7GetWorshipBadge() : '🕌');
     else if (cat.id === 'LIBRARY') count = 'جديد';
+    else if (cat.id === 'DAWLAT_TILAWA') count = '7';
+    else if (cat.id === 'STORIES') count = '50';
+    else if (cat.id === 'SERMONS') count = 'جديد';
     else if (cat.id === 'FAVS') count = state.favorites.length;
     else if (cat.id === 'RECENT') count = state.recentIds.length;
     else if (cat.id === 'CUSTOM') count = state.customStations.length;
@@ -1384,7 +1390,10 @@ function renderStations() {
   const mushafPanel = document.getElementById('mushafPanel');
   const worshipPanel = document.getElementById('worshipPanel');
   const libraryPanel = document.getElementById('libraryPanel');
-  const isCustomHub = ['HOME', 'MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY'].includes(state.activeCategory);
+  const dawlatPanel = document.getElementById('dawlatPanel');
+  const storiesPanel = document.getElementById('storiesPanel');
+  const sermonsPanel = document.getElementById('sermonsPanel');
+  const isCustomHub = ['HOME', 'MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY', 'DAWLAT_TILAWA', 'STORIES', 'SERMONS'].includes(state.activeCategory);
   const isRadioView = !isCustomHub;
 
   if (homePanel) homePanel.classList.toggle('visible', state.activeCategory === 'HOME');
@@ -1394,6 +1403,9 @@ function renderStations() {
   if (mushafPanel) mushafPanel.classList.toggle('visible', state.activeCategory === 'MUSHAF');
   if (worshipPanel) worshipPanel.classList.toggle('visible', state.activeCategory === 'WORSHIP');
   if (libraryPanel) libraryPanel.classList.toggle('visible', state.activeCategory === 'LIBRARY');
+  if (dawlatPanel) dawlatPanel.classList.toggle('visible', state.activeCategory === 'DAWLAT_TILAWA');
+  if (storiesPanel) storiesPanel.classList.toggle('visible', state.activeCategory === 'STORIES');
+  if (sermonsPanel) sermonsPanel.classList.toggle('visible', state.activeCategory === 'SERMONS');
 
   stationsContainer.style.display = isCustomHub ? 'none' : '';
   const sdBar = document.getElementById('speedDialBar');
@@ -1419,6 +1431,9 @@ function renderStations() {
     if (state.activeCategory === 'MUSHAF' && window.v7RenderMushafView) window.v7RenderMushafView();
     if (state.activeCategory === 'WORSHIP' && window.v7RenderWorshipView) window.v7RenderWorshipView();
     if (state.activeCategory === 'LIBRARY' && window.v7RenderLibraryView) window.v7RenderLibraryView();
+    if (state.activeCategory === 'DAWLAT_TILAWA' && window.v10RenderDawlatView) window.v10RenderDawlatView();
+    if (state.activeCategory === 'STORIES' && window.v10RenderStoriesView) window.v10RenderStoriesView();
+    if (state.activeCategory === 'SERMONS' && window.v10RenderSermonsView) window.v10RenderSermonsView();
     return;
   }
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
@@ -13111,8 +13126,8 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const list = v10StoryTab === 'prophets' ? V10_STORIES.prophets : V10_STORIES.companions;
     box.innerHTML = `<div class="v10-card-head"><div><h4>📖 قصص الأنبياء والصحابة (مقروء أوفلاين + صوتي)</h4><small>اقرأ القصة والعِبرة المستفادة بدون إنترنت أو استمع إليها صوتياً</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm ${v10StoryTab==='prophets'?'btn-primary':''}" id="v10TabProphets">الأنبياء (${V10_STORIES.prophets.length})</button><button type="button" class="btn btn-sm ${v10StoryTab==='companions'?'btn-primary':''}" id="v10TabCompanions">الصحابة (${V10_STORIES.companions.length})</button></div></div><div class="v10-stories-grid">${list.map(st => `<div class="v10-story-item" onclick="window.v10OpenStory('${st.id}')"><div class="v10-story-t">${st.title}</div><div class="v10-story-s">${st.sub}</div></div>`).join('')}</div>`;
     const bp = document.getElementById('v10TabProphets'), bc = document.getElementById('v10TabCompanions');
-    if (bp) bp.onclick = () => { v10StoryTab = 'prophets'; injectStoriesIntoWorship(); };
-    if (bc) bc.onclick = () => { v10StoryTab = 'companions'; injectStoriesIntoWorship(); };
+    if (bp) bp.onclick = () => { v10StoryTab = 'prophets'; /* moved to standalone STORIES section */ };
+    if (bc) bc.onclick = () => { v10StoryTab = 'companions'; /* moved to standalone STORIES section */ };
   }
 
   const V10_Q_KEY = 'younis_v10_upnext', V10_DL_DB = 'YounisV10Downloads';
@@ -13236,7 +13251,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       btn.onclick = () => { document.getElementById('v10GlobalSearchModal').classList.add('open'); setTimeout(() => { const i = document.getElementById('v10GlobalSearchInput'); if (i) { i.focus(); runV10GlobalSearch(i.value); } }, 80); };
       topSearchBtn.parentNode.insertBefore(btn, topSearchBtn);
     }
-    const obs = new MutationObserver(() => { injectStoriesIntoWorship(); injectQueueAndDownloadsIntoLibrary(); });
+    const obs = new MutationObserver(() => { /* moved to standalone STORIES section */ injectQueueAndDownloadsIntoLibrary(); });
     const wp = document.getElementById('worshipPanel'), lp = document.getElementById('libraryPanel');
     if (wp) obs.observe(wp, { attributes: true, attributeFilter: ['class'], childList: true });
     if (lp) obs.observe(lp, { attributes: true, attributeFilter: ['class'], childList: true });
@@ -13249,4 +13264,473 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV10);
   else bootV10();
+})();
+
+
+/* ===== MODULE: v10.1-sections-and-studio-fix.js ===== */
+(function initV101SectionsAndStudioFix() {
+  const PROPHETS_ALL = [{"id": "p01", "title": "آدم عليه السلام", "sub": "أبو البشر وبداية الاستخلاف والتوبة", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "خلق الله آدم عليه السلام بيديه الكريمتين من طين الأرض ونفخ فيه من روحه وعلّمه الأسماء كلها تكريماً للعلم، ثم أمر الملائكة بالسجود له سجود تكريم فسجدوا جميعاً إلا إبليس أبى واستكبر.\n\nأسكن الله آدم وزوجه حواء الجنة، فلما وسوس لهما الشيطان فأكلا من الشجرة لم يستكبرا بل بادرا بالتوبة الصادقة: ﴿رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ﴾، فتاب الله عليهما وأهبطهما إلى الأرض لعمارتها بالخير والهدى.", "lesson": "التائب الحقيقي يعترف بخطئه ويعود لربه فوراً، فيفتح الله له أبواب الرحمة والاصطفاء."}, {"id": "p02", "title": "إدريس عليه السلام", "sub": "النبي الصدّيق وأول من خطّ بالقلم", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "هو من أوائل أنبياء الله بعد آدم وشيث عليهما السلام، وصفه الله في كتابه بقوله: ﴿وَاذْكُرْ فِي الْكِتَابِ إِدْرِيسَ إِنَّهُ كَانَ صِدِّيقًا نَّبِيًّا * وَرَفَعْنَاهُ مَكَانًا عَلِيًّا﴾.\n\nاشتهر بكثرة الذكر والعبادة والحكمة وتعليم الناس الكتابة والخياطة والنظر في ملكوت السماوات، ورفع الله قدره ومكانته في الدنيا والآخرة.", "lesson": "الصدق مع الله والجمع بين العبادة والعمل النافع يرفع الإنسان مكاناً علياً."}, {"id": "p03", "title": "نوح عليه السلام", "sub": "شيخ المرسلين وسفينة النجاة", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "مكث نوح عليه السلام يدعو قومه إلى توحيد الله تسعمائة وخمسين عاماً ليلاً ونهاراً وسراً وجهاراً، بصبر لا يعرف الملل. ومع قلة المؤمنين وسخرية قومه أمره الله بصناعة السفينة بأعين الله ووحيه في أرض جافة.\n\nفلما جاء أمر الله وفار التنور حمل فيها من كل زوجين اثنين والمؤمنين، فأغرق الله المكذبين ونجّى نوحاً ومن معه واستقرت السفينة على الجودي.", "lesson": "الثبات على الحق والصبر الطويل يثمر نجاةً وتأييداً من الله ولو طال الزمن وسخر الناس."}, {"id": "p04", "title": "هود عليه السلام", "sub": "نبي قوم عاد في الأحقاف", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "بُعث هود عليه السلام إلى قوم عاد الذين آتاهم الله بسطة في الأجسام والقوة والعمران، فاغتروا بقوتهم وقالوا: ﴿مَنْ أَشَدُّ مِنَّا قُوَّةً﴾ وعبدوا الأصنام وتجبروا في الأرض.\n\nدعاهم هود بالحكمة إلى عبادة الله والاستغفار فأصروا على كفرهم، فأرسل الله عليهم ريحاً صرصراً عاتية سبع ليالٍ وثمانية أيام حسوماً فأهلكت المتكبرين ونجّى الله هوداً والذين آمنوا معه.", "lesson": "القوة والمال والحضارة لا تغني عن الله شيئاً إذا خلت من الإيمان والتواضع."}, {"id": "p05", "title": "صالح عليه السلام", "sub": "نبي قوم ثمود ومعجزة الناقة", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "أُرسل صالح عليه السلام إلى قوم ثمود الذين كانوا ينحتون من الجبال بيوتاً فارهين. طلبوا منه آية فدعا الله فأخرج لهم ناقة عظيمة من صخرة صماء وأمرهم ألا يمسوها بسوء.\n\nلكن أشقى القوم عقروا الناقة عناداً وتحدياً، فأمهلهم الله ثلاثة أيام ثم أخذتهم الصيحة والرجفة، ونجّى الله صالحاً ومن آمن معه برحمته.", "lesson": "تحدي آيات الله والكبر على النصيحة طريق الهلاك، والعاقبة للمتقين."}, {"id": "p06", "title": "إبراهيم عليه السلام", "sub": "خليل الله وإمام الحنفاء وباني الكعبة", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "واجه إبراهيم عليه السلام عبادة الأصنام بالحجة العقلية الساطعة، وحين أجمع قومه على إحراقه قال «حسبي الله ونعم الوكيل»، فأمر الله النار أن تكون برداً وسلاماً عليه.\n\nثم ابتُلي بالهجرة وبترك هاجر وإسماعيل عند البيت الحرام ففجّر الله لهما زمزم، ورفع مع ابنه إسماعيل قواعد الكعبة المشرفة، ونجح في كل الابتلاءات فجعله الله خليله وإماماً للناس.", "lesson": "من صدق توكله على الله وسلّم لأمره، جعل الله له من أشد المحن برداً وسلاماً وذكراً خالداً."}, {"id": "p07", "title": "لوط عليه السلام", "sub": "الداعي إلى الطهارة والعفة", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "آمن لوط بعمه إبراهيم وهاجر معه، ثم بعثه الله إلى أهل سدوم الذين ابتدعوا فاحشة لم يسبقهم بها أحد من العالمين وقطعوا السبيل وأساءوا للضيوف.\n\nصبر لوط في دعوتهم إلى الطهارة والفطرة السليمة، ولما أصروا على الفساد أرسل الله الملائكة فأمروه بالخروج بأهله ليلاً وأهلك الله القرية الظالمة.", "lesson": "الدفاع عن الفطرة والأخلاق والطهارة رسالة الأنبياء ولو انحرف المجتمع كله."}, {"id": "p08", "title": "إسماعيل عليه السلام", "sub": "الذبيح الصابر وعماد الكعبة", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "نشأ إسماعيل عليه السلام في وادي مكة المبارك عند بئر زمزم، وكان صادق الوعد باراً بوالديه. ولما رأى أبوه إبراهيم في المنام أنه يذبحه استسلم إسماعيل لأمر الله بثبات عجيب قائلاً: ﴿يَا أَبَتِ افْعَلْ مَا تُؤْمَرُ سَتَجِدُنِي إِن شَاءَ اللَّهُ مِنَ الصَّابِرِينَ﴾.\n\nففداه الله بذبح عظيم، وشارك أباه في بناء الكعبة المشرفة، وجاء من نسله خاتم الأنبياء محمد ﷺ.", "lesson": "الطاعة المطلقة لله وبر الوالدين يجلبان الفرج العظيم والبركة الممتدة للأجيال."}, {"id": "p09", "title": "إسحاق عليه السلام", "sub": "البشارة المباركة لخليل الله", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "بشّرت الملائكة إبراهيم وزوجه سارة على كبر سنهما بغلام عليم هو إسحاق عليه السلام، وبشّرتهما من ورائه بحفيده يعقوب.\n\nبارك الله في إسحاق وجعل في ذريته النبوة والكتاب فكان أباً لكثير من أنبياء بني إسرائيل الذين حملوا رسالة التوحيد.", "lesson": "قدرة الله لا تحدّها الأسباب ولا السن؛ إذا أراد الله عطاءً هيّأ أسبابه وبشّر عباده."}, {"id": "p10", "title": "يعقوب عليه السلام", "sub": "إسرائيل وصاحب الصبر الجميل", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "ابتُلي يعقوب عليه السلام بفراق أحب أبنائه يوسف سنوات طويلة حتى ابيضّت عيناه من الحزن، ومع ذلك لم ييأس من رحمة الله قط وقال: ﴿إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ﴾ وقال لأبنائه: ﴿وَلَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ﴾.\n\nفكافأه الله على حسن ظنه وصبره الجميل، وردّ عليه بصره وجمع شمله بيوسف وأهله جميعاً في مصر.", "lesson": "بثّ الشكوى لله وحده وحسن الظن برحمته يحوّلان أطول الأحزان إلى فرح ولمّ شمل."}, {"id": "p11", "title": "يوسف عليه السلام", "sub": "أحسن القصص — من غيابة الجب إلى خزائن الأرض", "audio": "https://server12.mp3quran.net/s_saeed/012.mp3", "body": "ألقاه إخوته في البئر حسداً، وبِيع في مصر، ثم تعرّض لابتلاء العفة فاستعصم بالله قائلاً ﴿مَعَاذَ اللَّهِ﴾ وآثر السجن على المعصية، فمكث فيه داعياً ومفسّراً للرؤى.\n\nوحين فسّر رؤيا الملك أخرجه الله ببراءة تامة ومكّنه على خزائن الأرض فأنقذ الناس من المجاعة، ولما جاءه إخوته عفا عنهم قائلاً: ﴿لَا تَثْرِيبَ عَلَيْكُمُ الْيَوْمَ﴾.", "lesson": "لطف الله الخفي يدبر لأوليائه الخير من قلب المحن؛ ومن يتق ويصبر فإن الله لا يضيع أجر المحسنين."}, {"id": "p12", "title": "أيوب عليه السلام", "sub": "آية الصبر والرضا عن الله", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "كان أيوب غنياً شاكراً ثم ابتلاه الله بذهاب المال والولد والمرض الشديد سنوات طويلة، فصبر صبراً ضرب به المثل ولم يشكُ إلا لربه بأدب رفيع: ﴿أَنِّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ﴾.\n\nفاستجاب الله له وأنبع له عيناً باردة اغتسل منها وشرب فشُفي تماماً، وردّ الله عليه أهله ومثلهم معهم رحمةً وذكرى للعابدين.", "lesson": "الأدب مع الله في البلاء والرضا بقدره مفتاح الشفاء العاجل ومضاعفة العوض."}, {"id": "p13", "title": "شعيب عليه السلام", "sub": "خطيب الأنبياء وداعي الأمانة الاقتصادية", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "أُرسل شعيب عليه السلام إلى أهل مدين الذين جمعوا بين الشرك وتطفيف الكيل والميزان وبخس الناس أشياءهم. خاطبهم ببلاغة ولين وحكمة: ﴿إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ﴾.\n\nفلما رفضوا الإصلاح وأصروا على الظلم أخذتهم الرجفة وعذاب يوم الظلة، ونجّى الله شعيباً والمؤمنين.", "lesson": "الأمانة في البيع والعمل والتعامل المالي جزء أصيل من الدين وليست منفصلة عن العبادة."}, {"id": "p14", "title": "موسى عليه السلام", "sub": "كليم الله وصاحب اليقين عند البحر", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "نجّاه الله رضيعاً في اليم وربّاه في قصر فرعون نفسه، ثم اصطفاه بالنبوة وكلمه تكليماً عند الطور وأرسله إلى فرعون بالآيات التسع.\n\nوحين حاصره البحر أمامه وجيش فرعون خلفه قال بيقين الجبال: ﴿كَلَّا إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ﴾، فانفلق البحر فكان كل فرق كالطود العظيم، فنجا موسى وقومه وغرق الطغيان.", "lesson": "حين تنغلق الأسباب الأرضية كلها، يفتح اليقين بمعية الله طرقاً لا تخطر على بال بشر."}, {"id": "p15", "title": "هارون عليه السلام", "sub": "الوزير الفصيح والسند الأخوي", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "دعا موسى ربه أن يشد أزره بأخيه هارون لفصاحته وهدوئه، فأجاب الله دعاءه وجعل هارون نبياً وشريكاً في الرسالة.\n\nوقف هارون مع أخيه في مواجهة فرعون وحرص على وحدة بني إسرائيل ومنع الفتنة عندما عبد بعضهم العجل، فكان نموذجاً للرفق والحكمة والأخوة الصادقة.", "lesson": "الأخوة الصالحة وتكامل المهارات بين الإخوة تضاعف القوة وتثبت الحق."}, {"id": "p16", "title": "ذو الكفل عليه السلام", "sub": "الصابر الموفي بعهده", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "ذكره الله في صفوة الصابرين والأخيار فقال: ﴿وَإِسْمَاعِيلَ وَإِدْرِيسَ وَذَا الْكِفْلِ كُلٌّ مِّنَ الصَّابِرِينَ * وَأَدْخَلْنَاهُمْ فِي رَحْمَتِنَا إِنَّهُم مِّنَ الصَّالِحِينَ﴾.\n\nسُمي ذا الكفل لأنه تكفّل بأمر قومه وصيام النهار وقيام الليل والقضاء بين الناس بالعدل دون غضب، فوفّى بعهده حتى لقي الله صالحاً.", "lesson": "الوفاء بالعهد وضبط النفس عند الغضب والعدل بين الناس من صفات أنبياء الله."}, {"id": "p17", "title": "داود عليه السلام", "sub": "النبي الملك صاحب الصوت الندي", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "آتى الله داود عليه السلام النبوة والملك والحكمة والزبور، وألان له الحديد وسخّر معه الجبال والطير يسبّحن معه بالعشي والإشراق لحلاوة صوته وخشوعه.\n\nكان يأكل من عمل يده ويصوم يوماً ويفطر يوماً ويقوم الليل، وكان سريع الأوبة والرجوع إلى الله، فجعله الله خليفة في الأرض يحكم بالحق.", "lesson": "أفضل العبادة المداومة عليها، وأطيب الكسب ما كان من عمل اليد ولو كنت ملكاً."}, {"id": "p18", "title": "سليمان عليه السلام", "sub": "المُلك الشاكر والحكمة والرحمة", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "ورث سليمان النبوة والحكمة عن أبيه داود وسخّر الله له الريح والجن والطير وعلمه منطقها. ومع هذا الملك العظيم تبسم ضاحكاً لقول نملة ودعا الله: ﴿رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ﴾.\n\nودعا ملكة سبأ بالحكمة إلى عبادة الله الواحد، فأسلمت مع سليمان لله رب العالمين.", "lesson": "العظمة الحقيقية في التواضع وشكر النعمة والرحمة حتى بأضعف المخلوقات."}, {"id": "p19", "title": "إلياس عليه السلام", "sub": "الداعي الثابت أمام عبادة بعل", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "بعث الله إلياس عليه السلام إلى قوم في بعلبك عبدوا صنماً يسمى «بعلاً» وتركوا عبادة الله أحسن الخالقين، فدعاهم بحزم وصدق: ﴿أَتَدْعُونَ بَعْلًا وَتَذَرُونَ أَحْسَنَ الْخَالِقِينَ﴾.\n\nصبر على أذاهم وتكذيبهم حتى أثنى الله عليه في كتابه قائلاً: ﴿سَلَامٌ عَلَىٰ إِلْ يَاسِينَ * إِنَّا كَذَٰلِكَ نَجْزِي الْمُحْسِنِينَ﴾.", "lesson": "الإحسان والثبات على التوحيد يورثان سلاماً وثناءً خالداً من الله في العالمين."}, {"id": "p20", "title": "اليسع عليه السلام", "sub": "خليفة إلياس في الدعوة والإصلاح", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "تتلمذ اليسع عليه السلام على يد نبي الله إلياس وحمل راية الدعوة من بعده في بني إسرائيل، يدعوهم إلى التمسك بشريعة الله وترك المنكرات.\n\nوصفه الله مع صفوة أنبيائه فقال: ﴿وَاذْكُرْ إِسْمَاعِيلَ وَالْيَسَعَ وَذَا الْكِفْلِ وَكُلٌّ مِّنَ الْأَخْيَارِ﴾.", "lesson": "استمرار رسالة الخير من جيل إلى جيل يبقي نور الهداية حياً في الأرض."}, {"id": "p21", "title": "يونس عليه السلام", "sub": "ذو النون وتسبيح الظلمات الثلاث", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "دعا يونس أهل نينوى فأعرضوا فخرج مغاضباً قبل أن يُؤذن له، فركب سفينة فوقعت عليه القرعة فأُلقي في البحر فالتقمه الحوت بإذن الله دون أن يؤذيه.\n\nفي ظلمة الليل والبحر وبطن الحوت نادى ربه: ﴿لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ﴾، فنجّاه الله من الغم وعاد لقومه وقد آمنوا جميعاً فمتّعهم الله إلى حين.", "lesson": "التسبيح في الرخاء ينجي في الشدة، ودعاء ذي النون مفتاح تفريج الكروب لكل مؤمن."}, {"id": "p22", "title": "زكريا عليه السلام", "sub": "الدعاء الخفي الذي كسر المستحيل", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "كفل زكريا عليه السلام السيدة مريم، ولما رأى عندها رزق الله في غير أوانه تعلّق قلبه بالدعاء رغم كبر سنه وعقم زوجه: ﴿قَالَ رَبِّ إِنِّي وَهَنَ الْعَظْمُ مِنِّي وَاشْتَعَلَ الرَّأْسُ شَيْبًا وَلَمْ أَكُن بِدُعَائِكَ رَبِّ شَقِيًّا﴾.\n\nفنادته الملائكة وهو قائم يصلي في المحراب بالبشارة بنبي الله يحيى.", "lesson": "الدعاء الخفي بقلب صادق لا يخيب أبداً، ولا يوجد مستحيل أمام قدرة الله."}, {"id": "p23", "title": "يحيى عليه السلام", "sub": "النبي الحصور صاحب الحنان والتقوى", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "آتاه الله الحكم والحكمة صبياً، ووصفه بالحنان والزكاة والتقوى وبر الوالدين ولم يكن جباراً عصياً.\n\nعاش يحيى عليه السلام زاهداً عابداً يصدع بالحق ولا يخشى في الله لومة لائم، فألقى الله عليه السلام يوم وُلد ويوم يموت ويوم يُبعث حياً.", "lesson": "التربية على كتاب الله منذ الصغر تصنع قلباً رحيماً شجاعاً يخشى الله وحده."}, {"id": "p24", "title": "عيسى عليه السلام", "sub": "كلمة الله وروحه والمسيح المبارك", "audio": "https://backup.qurango.net/radio/alanbiya", "body": "وُلد عيسى ابن مريم عليه السلام بمعجزة إلهية بلا أب، وتكلم في المهد تبرئة لأمه الصدّيقة: ﴿إِنِّي عَبْدُ اللَّهِ آتَانِيَ الْكِتَابَ وَجَعَلَنِي نَبِيًّا * وَجَعَلَنِي مُبَارَكًا أَيْنَ مَا كُنتُ﴾.\n\nأيّده الله بالمعجزات الباهرة كإبراء الأكمه والأبرص وإحياء الموتى بإذن الله، وبشّر برسول يأتي من بعده اسمه أحمد ﷺ، ورفعه الله إليه سالماً من كيد أعدائه.", "lesson": "البركة الحقيقية أن تكون نافعاً للناس أينما حللت، محافظاً على الصلاة والبر بالوالدة."}, {"id": "p25", "title": "محمد خاتم الأنبياء ﷺ", "sub": "الرحمة المهداة والقدوة الكاملة للعالمين", "audio": "https://backup.qurango.net/radio/fi_zilal_alsiyra", "body": "وُلد النبي محمد ﷺ يتيماً في مكة وعُرف بالصادق الأمين قبل البعثة. نزل عليه القرآن في غار حراء برسالة التوحيد والرحمة والعدل، فصبر في مكة ثلاث عشرة سنة ثم هاجر إلى المدينة فآخى بين المهاجرين والأنصار وبنى خير أمة.\n\nودخل مكة فاتحاً متواضعاً وعفا عن أهلها: «اذهبوا فأنتم الطلقاء»، فأكمل الله به الدين وأتم به النعمة وبقي أثره نوراً إلى يوم القيامة.", "lesson": "الرحمة والأمانة والعفو عند المقدرة تفتح القلوب وتبني الحضارات، والصلاة عليه ﷺ طمأنينة وكفاية هم."}];
+  const COMPANIONS_ALL = [{"id": "c01", "title": "أبو بكر الصدّيق رضي الله عنه", "sub": "رفيق الغار وأول الخلفاء الراشدين (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أول من آمن من الرجال بلا تردد، صدّق النبي ﷺ في الإسراء والمعراج ورافقه في الهجرة وغار ثور، وأنفق ماله في عتق المستضعفين. ثبت يوم وفاة النبي ﷺ وجمع القرآن الكريم وحفظ وحدة الأمة.", "lesson": "الصحبة الصالحة والسباق إلى الخير والثبات وقت الأزمات علامات الصدق مع الله."}, {"id": "c02", "title": "عمر بن الخطاب رضي الله عنه", "sub": "الفاروق العادل (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "كان إسلامه عزاً للمسلمين، وفي خلافته أسس الدواوين والتقويم الهجري وكان يتفقد الرعية ليلاً بنفسه ويحمل الطعام للفقراء، حتى قيل فيه: «حكمتَ فعدلتَ فأمنتَ فنمتَ يا عمر».", "lesson": "العدل والتواضع ومراقبة الله تصنع هيبةً لا تصنعها الجيوش والقصور."}, {"id": "c03", "title": "عثمان بن عفان رضي الله عنه", "sub": "ذو النورين وصاحب الجود والحياء (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "تستحيي منه الملائكة لشدة حيائه. اشترى بئر رومة وقفاً للمسلمين وجهّز جيش العسرة بماله حتى قال النبي ﷺ: «ما ضر عثمان ما عمل بعد اليوم»، وجمع الأمة على مصحف واحد.", "lesson": "المال الصالح في يد الرجل الصالح صدقة جارية يمتد نفعها عبر القرون."}, {"id": "c04", "title": "علي بن أبي طالب رضي الله عنه", "sub": "باب الحكمة والفروسية (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "تربّى في بيت النبوة وكان أول الفتيان إسلاماً، نام في فراش النبي ﷺ ليلة الهجرة فداءً له، وفتح الله على يديه خيبر، واشتهر بغزارة علمه وفصاحته وعدله وزهده.", "lesson": "الشجاعة المقترنة بالعلم والحلم والزهد تصنع شخصية لا تنكسر أمام الفتن."}, {"id": "c05", "title": "طلحة بن عبيد الله رضي الله عنه", "sub": "طلحة الخير والشهيد الحي (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "فدى النبي ﷺ بجسده يوم أحد وتلقى السهام بيده حتى شُلّت، فقال النبي ﷺ: «أوجب طلحة»، وكان من أجود الصحابة بماله حتى سُمّي طلحة الخير وطلحة الفياض.", "lesson": "الوفاء الحقيقي يظهر لحظة الخطر حين تقدم نفسك دون من تحب."}, {"id": "c06", "title": "الزبير بن العوام رضي الله عنه", "sub": "حواري رسول الله ﷺ (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أول من سلّ سيفاً في سبيل الله وهو شاب صغير، وقال عنه النبي ﷺ: «إن لكل نبي حوارياً وحواريي الزبير»، فكان فارساً شجاعاً سنداً للإسلام في كل المواطن.", "lesson": "المبادرة إلى نصرة الحق بشجاعة وأمانة تجعل صاحبها من خواص الصالحين."}, {"id": "c07", "title": "عبد الرحمن بن عوف رضي الله عنه", "sub": "التاجر الأمين والمنفق السخي (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "هاجر إلى المدينة بلا مال، فلما عرض عليه أخوه الأنصاري شطر ماله تعفّف وقال: «دلّني على السوق»، فبارك الله في تجارته وأمانته فكان ينفق القوافل كاملة في سبيل الله.", "lesson": "العفة والعمل الجاد والأمانة في التجارة مفاتيح البركة والغنى النافع."}, {"id": "c08", "title": "سعد بن أبي وقاص رضي الله عنه", "sub": "فاتح القادسية ومستجاب الدعوة (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أول من رمى بسهم في سبيل الله، وفداه النبي ﷺ بأبويه يوم أحد قائلاً: «ارمِ سعد فداك أبي وأمي»، وكان مستجاب الدعوة وقاد المسلمين للنصر العظيم في القادسية.", "lesson": "إطابة المطعم والبر والإخلاص تجعل العبد مستجاب الدعوة منصور الراية."}, {"id": "c09", "title": "سعيد بن زيد رضي الله عنه", "sub": "السابق إلى الإسلام ومستجاب الدعوة (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أسلم مبكراً مع زوجه فاطمة أخت عمر بن الخطاب، وكان بيته سبب هداية عمر رضي الله عنه، وشهد المشاهد الكبرى وعاش زاهداً عفيفاً مستجاب الدعوة.", "lesson": "قد يكون بيت صالح واحد سبباً في هداية عظماء يغيّرون تاريخ الأمة."}, {"id": "c10", "title": "أبو عبيدة بن الجراح رضي الله عنه", "sub": "أمين هذه الأمة (من العشرة)", "audio": "https://backup.qurango.net/radio/sahabah", "body": "قال عنه النبي ﷺ: «لكل أمة أمين وأمين هذه الأمة أبو عبيدة بن الجراح». قاد فتوح الشام بتواضع وزهد مدهش حتى دخل عليه عمر فبكى حين رأى بيته خالياً إلا من سيفه وترسه.", "lesson": "الأمانة والزهد في المناصب أرفع الأوسمة التي ينالها القادة الصادقون."}, {"id": "c11", "title": "خالد بن الوليد رضي الله عنه", "sub": "سيف الله المسلول", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أنقذ جيش المسلمين يوم مؤتة ببراعة عسكرية نادرة، وقاد اليرموك للنصر، ولما عُزل عن القيادة قاتل جندياً تحت راية أبي عبيدة قائلاً: «إني لا أقاتل لعمر، إنما أقاتل لرب عمر».", "lesson": "الإخلاص يظهر حين تواصل العطاء لله وحده سواء كنت قائداً أو جندياً."}, {"id": "c12", "title": "بلال بن رباح رضي الله عنه", "sub": "مؤذن الرسول ﷺ ورمز الثبات", "audio": "https://backup.qurango.net/radio/sahabah", "body": "ثبت تحت الصخرة في رمضاء مكة مردداً «أحدٌ أحد»، فأعتقه أبو بكر وشرفه النبي ﷺ فكان أول مؤذن في الإسلام وصدح بالأذان فوق الكعبة يوم الفتح.", "lesson": "الكرامة في الإسلام بالتقوى والثبات على المبدأ لا بالنسب ولا بالمال."}, {"id": "c13", "title": "سلمان الفارسي رضي الله عنه", "sub": "الباحث عن الحقيقة وصاحب فكرة الخندق", "audio": "https://backup.qurango.net/radio/sahabah", "body": "قطع البلدان بحثاً عن الدين الحق حتى أسلم وقال عنه النبي ﷺ «سلمان منا آل البيت»، وأشار بحفر الخندق يوم الأحزاب فحمى المدينة المنورة.", "lesson": "من صدق في طلب الحق هداه الله إليه، والفكرة المبتكرة تنقذ الأمة وقت الشدة."}, {"id": "c14", "title": "مصعب بن عمير رضي الله عنه", "sub": "أول سفير في الإسلام", "audio": "https://backup.qurango.net/radio/sahabah", "body": "ترك الترف طاعةً لله، فأرسله النبي ﷺ سفيراً إلى المدينة قبل الهجرة ففتح القلوب بحكمته ولين كلامه حتى دخل الإسلام كل بيت من بيوت الأنصار، واستشهد يوم أحد مدافعاً عن اللواء.", "lesson": "الشباب الواعي الخلوق قادر على تغيير التاريخ بالعلم والحكمة والتضحية."}, {"id": "c15", "title": "حمزة بن عبد المطلب رضي الله عنه", "sub": "أسد الله وسيد الشهداء", "audio": "https://backup.qurango.net/radio/sahabah", "body": "عم النبي ﷺ وأخوه من الرضاعة، نصره بعزة وشجاعة في أصعب أيام مكة، وقاتل ببسالة في بدر وأحد حتى استشهد ولقّبه النبي ﷺ بسيد الشهداء.", "lesson": "الغيرة على الحق ونصرة المظلوم بشجاعة ترفع صاحبها إلى أعلى الدرجات."}, {"id": "c16", "title": "جعفر بن أبي طالب رضي الله عنه", "sub": "ذو الجناحين وسفير الحبشة", "audio": "https://backup.qurango.net/radio/sahabah", "body": "وقف أمام النجاشي فبيّن حقيقة الإسلام بأفصح خطاب وتلا سورة مريم فبكى النجاشي وآوى المسلمين. واستشهد يوم مؤتة محتضناً الراية فأبدله الله جناحين يطير بهما في الجنة.", "lesson": "الوعي بحقيقة الدين وحسن عرضه بالحكمة يكسب القلوب والعقول في كل مكان."}, {"id": "c17", "title": "أبو ذر الغفاري رضي الله عنه", "sub": "أصدق لهجة وأزهد الصحابة", "audio": "https://backup.qurango.net/radio/sahabah", "body": "قال عنه النبي ﷺ: «ما أظلت الخضراء ولا أقلت الغبراء أصدق لهجة من أبي ذر». جهر بإسلامه عند الكعبة وعاش زاهداً ناصحاً للفقراء لا يخشى في الحق أحداً.", "lesson": "صدق اللسان والزهد في حطام الدنيا يورثان عزةً وراحة قلب لا توصف."}, {"id": "c18", "title": "معاذ بن جبل رضي الله عنه", "sub": "أعلم الأمة بالحلال والحرام", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أوصاه النبي ﷺ بقوله: «يا معاذ والله إني لأحبك» وعلمه الدعاء دبر كل صلاة، وأرسله قاضياً ومعلماً إلى اليمن لرجاحة عقله وعلمه الغزير.", "lesson": "الجمع بين العلم الشرعي والفقه في الواقع يصنع معلماً وقائداً ملهماً."}, {"id": "c19", "title": "عبد الله بن مسعود رضي الله عنه", "sub": "صاحب الصوت الندي في القرآن", "audio": "https://backup.qurango.net/radio/sahabah", "body": "كان أول من جهر بالقرآن الكريم عند الكعبة، وقال النبي ﷺ: «من أحب أن يقرأ القرآن غضاً كما أنزل فليقرأه على قراءة ابن أم عبد»، وأسّس مدرسة الفقه والعلم في الكوفة.", "lesson": "القرآن يرفع صاحبه؛ قد يكون الإنسان ضعيف الجسد لكنه عند الله أثقل من جبل أحد."}, {"id": "c20", "title": "عمرو بن العاص رضي الله عنه", "sub": "داهية العرب وفاتح مصر", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أسلم عن قناعة وعقل، واستثمر ذكاءه الفذ في خدمة الإسلام وقيادة فتح مصر وبناء أول مسجد فيها (مسجد عمرو بن العاص)، فكان قائداً إدارياً وعسكرياً بارعاً.", "lesson": "العقل الراجح وحسن التخطيط إذا وُجّها للخير أثمرا فتوحات ونهضة عظيمة."}, {"id": "c21", "title": "أنس بن مالك رضي الله عنه", "sub": "خادم رسول الله ﷺ عشر سنين", "audio": "https://backup.qurango.net/radio/sahabah", "body": "خدم النبي ﷺ عشر سنوات كاملة فما قال له أفّ قط ولا لامه على شيء، ودعا له النبي ﷺ بكثرة المال والولد والبركة وطول العمر، فكان من أكثر الصحابة رواية للحديث.", "lesson": "خدمة الصالحين وحسن الأدب تورث بركة عجيبة في العمر والرزق والعلم."}, {"id": "c22", "title": "أم المؤمنين خديجة رضي الله عنها", "sub": "السند الأول وبشارة بيت في الجنة", "audio": "https://backup.qurango.net/radio/sahabah", "body": "أول من آمن بالنبي ﷺ على الإطلاق، طمأنته يوم الوحي بكلمات خالدة وآزرته بمالها ونفسها، فبعث الله لها السلام مع جبريل وبشّرها ببيت في الجنة لا صخب فيه ولا نصب.", "lesson": "الكلمة الطيبة والاحتواء الصادق في لحظات القلق أعظم سند يبني البيوت العظيمة."}, {"id": "c23", "title": "أم المؤمنين عائشة رضي الله عنها", "sub": "الفقيهة العالمة والمرجع الأول في الحديث", "audio": "https://backup.qurango.net/radio/sahabah", "body": "حفظت عن النبي ﷺ علماً غزيراً في الفقه والحديث والطب والشعر، فكانت مرجع كبار الصحابة فيما أشكل عليهم من أمور الدين، وعاشت كريمة متصدقة تنفق كل ما يأتيها.", "lesson": "العلم والذكاء ونفع الناس بالفتوى والمعرفة يخلّد الأثر قروناً طويلة."}, {"id": "c24", "title": "فاطمة الزهراء رضي الله عنها", "sub": "سيدة نساء أهل الجنة", "audio": "https://backup.qurango.net/radio/sahabah", "body": "ابنة النبي ﷺ وريحانته، كانت أشبه الناس به سمتاً وهدياً وحديثاً، صبرت على شظف العيش وتعلمت التسبيح عند النوم، وربّت الحسن والحسين سيدي شباب أهل الجنة.", "lesson": "التربية الصالحة والرضا باليسير والذكر اليومي تصنع بيوتاً مباركة."}, {"id": "c25", "title": "أسماء بنت أبي بكر رضي الله عنها", "sub": "ذات النطاقين وصاحبة الشجاعة", "audio": "https://backup.qurango.net/radio/sahabah", "body": "شقّت نطاقها لتربط به طعام الهجرة إلى غار ثور، وتحملت أذى قريش بشجاعة وثبات دون أن تبوح بسر النبي ﷺ ووالدها، وعاشت مئة عام ثابتة على الحق.", "lesson": "الشجاعة والكتمان والثبات على المبدأ تصنع أدواراً تاريخية عظيمة."}];
+  const SCHOLARS_ALL = [{"id": "sh_shaarawi", "name": "الشيخ محمد متولي الشعراوي", "title": "إمام الدعاة • خواطر وتفسير القرآن", "query": "الشيخ محمد متولي الشعراوي", "fallbackUrl": "https://backup.qurango.net/radio/tafseer", "yt": "https://www.youtube.com/results?search_query=%D8%AE%D9%88%D8%A7%D8%B7%D8%B1+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%8A"}, {"id": "sh_kishk", "name": "الشيخ عبد الحميد كشك", "title": "فارس المنابر • خطب ودروس مؤثرة", "query": "الشيخ عبد الحميد كشك", "fallbackUrl": "https://backup.qurango.net/radio/sahabah", "yt": "https://www.youtube.com/results?search_query=%D8%AE%D8%B7%D8%A8+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D9%83%D8%B4%D9%83"}, {"id": "sh_uthaymeen", "name": "الشيخ محمد بن صالح العثيمين", "title": "العلامة الفقيه • شروح وفتاوى وعقيدة", "query": "الشيخ ابن عثيمين", "fallbackUrl": "https://backup.qurango.net/radio/fatwa", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%A7%D8%A8%D9%86+%D8%B9%D8%AB%D9%8A%D9%85%D9%8A%D9%86"}, {"id": "sh_awadi", "name": "الشيخ نبيل العوضي", "title": "قصص الأنبياء والسيرة والرقائق", "query": "نبيل العوضي", "fallbackUrl": "https://backup.qurango.net/radio/alanbiya", "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D9%86%D8%A8%D9%8A%D9%84+%D8%A7%D9%84%D8%B9%D9%88%D8%B6%D9%8A"}, {"id": "sh_abdelkafi", "name": "د. عمر عبد الكافي", "title": "الدار الآخرة، الوعد الحق، وتزكية النفوس", "query": "عمر عبد الكافي", "fallbackUrl": "https://backup.qurango.net/radio/fi_zilal_alsiyra", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%B9%D9%85%D8%B1+%D8%B9%D8%A8%D8%AF+%D8%A7%D9%84%D9%83%D8%A7%D9%81%D9%8A"}, {"id": "sh_maghamsi", "name": "الشيخ صالح المغامسي", "title": "تأملات قرآنية ورقائق إيمانية هادئة", "query": "صالح المغامسي", "fallbackUrl": "https://backup.qurango.net/radio/mukhtasartafsir", "yt": "https://www.youtube.com/results?search_query=%D8%AA%D8%A3%D9%85%D9%84%D8%A7%D8%AA+%D8%B5%D8%A7%D9%84%D8%AD+%D8%A7%D9%84%D9%85%D8%BA%D8%A7%D9%85%D8%B3%D9%8A"}, {"id": "sh_khamees", "name": "الشيخ عثمان الخميس", "title": "السيرة والتاريخ الإسلامي والفقه الميسر", "query": "عثمان الخميس", "fallbackUrl": "https://backup.qurango.net/radio/saheh-bokharee", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%B9%D8%AB%D9%85%D8%A7%D9%86+%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3"}, {"id": "sh_serjani", "name": "د. راغب السرجاني", "title": "روائع السيرة النبوية والتاريخ الإسلامي", "query": "راغب السرجاني", "fallbackUrl": "https://backup.qurango.net/radio/fi_zilal_alsiyra", "yt": "https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9+%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9+%D8%B1%D8%A7%D8%BA%D8%A8+%D8%A7%D9%84%D8%B3%D8%B1%D8%AC%D8%A7%D9%86%D9%8A"}, {"id": "sh_ghazali", "name": "الشيخ محمد الغزالي", "title": "فقه السيرة وخلق المسلم وتجديد الفهم", "query": "الشيخ محمد الغزالي", "fallbackUrl": "https://backup.qurango.net/radio/riyad", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D9%85%D8%AD%D9%85%D8%AF+%D8%A7%D9%84%D8%BA%D8%B2%D8%A7%D9%84%D9%8A"}, {"id": "sh_samir", "name": "الشيخ سمير مصطفى", "title": "تربية النفس والرقائق والشباب", "query": "سمير مصطفى", "fallbackUrl": "https://backup.qurango.net/radio/shmaeel", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B3%D9%85%D9%8A%D8%B1+%D9%85%D8%B5%D8%B7%D9%81%D9%89"}];
+
+  // Expose full 50 stories globally so Global Search & Story Modal find ALL 50!
+  window.V10_STORIES = { prophets: PROPHETS_ALL, companions: COMPANIONS_ALL };
+
+  // Override v10OpenStory to read from full 50 stories
+  window.v10OpenStory = function(storyId) {
+    const st = [...PROPHETS_ALL, ...COMPANIONS_ALL].find(x => x.id === storyId);
+    if (!st) return;
+    document.getElementById('v10StoryTitle').textContent = st.title;
+    document.getElementById('v10StorySub').textContent = st.sub;
+    document.getElementById('v10StoryBody').textContent = st.body;
+    document.getElementById('v10StoryLesson').textContent = st.lesson;
+    document.getElementById('v10StoryPlayBtn').onclick = () => {
+      playStation({ id: 'story_' + st.id, name: st.title, url: st.audio, group: 'قصص الأنبياء والصحابة' });
+      if (typeof closeModal === 'function') closeModal('v10StoryModal');
+    };
+    document.getElementById('v10StoryQueueBtn').onclick = () => {
+      if (window.v10AddToQueue) window.v10AddToQueue({ id: 'story_' + st.id, name: st.title, url: st.audio, group: 'قصص الأنبياء والصحابة' });
+    };
+    document.getElementById('v10StoryShareBtn').onclick = () => {
+      if (typeof window.v8OpenShareSheet === 'function') {
+        window.v8OpenShareSheet({
+          header: '✨ العِبرة المستفادة',
+          body: st.lesson,
+          footer: st.title,
+          plainText: `${st.title}\n\n✨ العِبرة المستفادة:\n${st.lesson}\n— يونس راديو`
+        });
+      }
+    };
+    document.getElementById('v10StoryModal').classList.add('open');
+  };
+
+  // --------------------------------------------------------------------------
+  // 1. FIX STUDIO OF BACKGROUNDS, DIMMING, GLASS BLUR & LIVE 5-VISUALIZER PREVIEW
+  // --------------------------------------------------------------------------
+  function applyV101VisualStudio() {
+    const bgLayer = document.getElementById('v10BgLayer');
+    const dimLayer = document.getElementById('v10BgDim');
+    const bgId = localStorage.getItem('younis_v10_bg_id') || 'theme';
+    const dimPct = parseInt(localStorage.getItem('younis_v10_dim') || '35', 10);
+    const blurPx = parseInt(localStorage.getItem('younis_v10_blur') || '14', 10);
+
+    document.documentElement.style.setProperty('--v10-glass-blur', blurPx + 'px');
+    // Dimming ALWAYS works smoothly (even on default themes when > 0!)
+    if (dimLayer) {
+      dimLayer.style.opacity = String(Math.max(0, Math.min(0.85, dimPct / 100)));
+    }
+    // Ensure body.v10-has-bg toggles cleanly so body::before doesn't cover chosen backdrop
+    if (bgId !== 'theme' && bgLayer && bgLayer.style.backgroundImage) {
+      document.body.classList.add('v10-has-bg');
+    } else if (bgId === 'theme') {
+      document.body.classList.remove('v10-has-bg');
+    }
+    const dv = document.getElementById('v10DimVal'); if (dv) dv.textContent = dimPct + '%';
+    const bv = document.getElementById('v10BlurVal'); if (bv) bv.textContent = blurPx + 'px';
+  }
+
+  // Re-wire dim & blur sliders to immediately invoke applyV101VisualStudio
+  function bindV101StudioLivePreview() {
+    const dimS = document.getElementById('v10DimSlider');
+    const blurS = document.getElementById('v10BlurSlider');
+    if (dimS) dimS.addEventListener('input', () => { localStorage.setItem('younis_v10_dim', dimS.value); applyV101VisualStudio(); });
+    if (blurS) blurS.addEventListener('input', () => { localStorage.setItem('younis_v10_blur', blurS.value); applyV101VisualStudio(); });
+    const bgPres = document.getElementById('v10BgPresets');
+    if (bgPres) bgPres.addEventListener('click', () => setTimeout(applyV101VisualStudio, 30));
+    const rst = document.getElementById('v10ResetBgBtn');
+    if (rst) rst.addEventListener('click', () => setTimeout(applyV101VisualStudio, 30));
+    applyV101VisualStudio();
+
+    // Live animated preview canvas inside Theme Studio Modal (shows ALL 5 visualizers clearly!)
+    let prevPhase = 0;
+    const prevLoop = () => {
+      requestAnimationFrame(prevLoop);
+      const modal = document.getElementById('themeStudioModal');
+      if (!modal || !modal.classList.contains('open')) return;
+      const cv = document.getElementById('v10VizPreview');
+      if (!cv) return;
+      prevPhase += 0.065;
+      const style = window.v10VizStyle || localStorage.getItem('younis_v10_viz') || 'bars';
+      const cs = getComputedStyle(document.documentElement);
+      const acc = (cs.getPropertyValue('--accent') || '#14b8a6').trim();
+      const gld = (cs.getPropertyValue('--gold') || '#fbbf24').trim();
+      if (style === 'bars') {
+        const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+        const n = 26, gap = 4, bw = (w - gap * (n + 1)) / n;
+        const grad = ctx.createLinearGradient(0, h, w, 0);
+        grad.addColorStop(0, acc); grad.addColorStop(0.5, gld); grad.addColorStop(1, acc);
+        ctx.fillStyle = grad;
+        for (let i = 0; i < n; i++) {
+          const cw = 1 - Math.abs((i / (n - 1)) - 0.5) * 0.9;
+          const v = (0.25 + 0.65 * Math.abs(Math.sin(prevPhase * 2.2 + i * 0.45))) * cw;
+          const bh = Math.max(6, v * (h - 8));
+          const x = gap + i * (bw + gap), y = (h - bh) / 2;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, bw, bh, 3); else ctx.rect(x, y, bw, bh);
+          ctx.fill();
+        }
+      } else if (typeof window.v10DrawCreativeViz === 'function') {
+        window.v10DrawCreativeViz(cv, style, prevPhase, true, 0.95, [acc, gld, acc]);
+      }
+    };
+    requestAnimationFrame(prevLoop);
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. STANDALONE SECTION: 👑 دولة التلاوة المصرية (القراء الـ 7 الجدد)
+  // --------------------------------------------------------------------------
+  const DAWLAT_IDS = [
+    { id:'shaban-alsayyad', tag:'أمير التلاوة والمحافل', featured:[1,12,18,19,36,55,67] },
+    { id:'kamel-albahtimi', tag:'الحنجرة الفولاذية • مجود', featured:[1,3,12,18,19,36,55] },
+    { id:'abdelnasser-harak', tag:'روائع الفجر والإذاعة', featured:[1,12,18,19,36,50,67] },
+    { id:'ahmed-mohammed-ramadan', tag:'المدرسة المصرية الأصيلة', featured:[1,2,18,19,36,55,56] },
+    { id:'taha-alnomani', tag:'عذوبة الترتيل والتجويد', featured:[1,12,18,19,36,55,67] },
+    { id:'alsayed-saeed', tag:'سلطان القراء • سورة يوسف', featured:[12,1,3,18,19,36,55] },
+    { id:'alsayed-metwally', tag:'عملاق التجويد والمقامات', featured:[1,2,12,18,19,36,55] }
+  ];
+
+  window.v10RenderDawlatView = function() {
+    const panel = document.getElementById('dawlatPanel');
+    if (!panel) return;
+    const allSt = (typeof getAllLocalStations === 'function') ? getAllLocalStations() : (typeof BUILTIN_STATIONS !== 'undefined' ? BUILTIN_STATIONS : []);
+    const cardsHtml = DAWLAT_IDS.map(meta => {
+      const st = allSt.find(x => x.id === meta.id);
+      if (!st) return '';
+      const featChips = meta.featured.slice(0, 4).map(num => {
+        const sn = (typeof SURAH_NAMES !== 'undefined' && SURAH_NAMES[num - 1]) || ('سورة ' + num);
+        return `<button type="button" class="btn btn-sm" data-dawlat-surah="${st.id}:${num}">▶ ${sn}</button>`;
+      }).join('');
+      return `
+        <div class="v10-dawlat-card">
+          <div class="v10-dawlat-top">
+            <div class="v10-dawlat-avatar">👑</div>
+            <div style="min-width:0;flex:1;">
+              <div class="v10-dawlat-name">${st.name}</div>
+              <div class="v10-dawlat-tag">${meta.tag}</div>
+            </div>
+          </div>
+          <div class="v10-dawlat-actions">
+            <button type="button" class="btn btn-sm btn-primary" data-dawlat-all="${st.id}">📖 المصحف والسور (114)</button>
+            <button type="button" class="btn btn-sm btn-gold" data-dawlat-live="${st.id}">📻 بث مباشر</button>
+          </div>
+          <div class="v10-dawlat-chips">${featChips}</div>
+        </div>`;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="v10-hub-hero">
+        <div class="v10-hub-badge">👑 قسم مستقل • نجوم دولة التلاوة المصرية</div>
+        <h3>عمالقة دولة التلاوة المصرية الـ 7</h3>
+        <p>استمع للتلاوات النادرة والمحافل الخاشعة أو حمّل السور للاستماع أوفلاين بدون إنترنت.</p>
+      </div>
+      <div class="v10-dawlat-grid">${cardsHtml}</div>`;
+
+    panel.querySelectorAll('[data-dawlat-all]').forEach(b => {
+      b.onclick = () => {
+        const st = allSt.find(x => x.id === b.getAttribute('data-dawlat-all'));
+        if (st && typeof openSurahModal === 'function') openSurahModal(st);
+      };
+    });
+    panel.querySelectorAll('[data-dawlat-live]').forEach(b => {
+      b.onclick = () => {
+        const st = allSt.find(x => x.id === b.getAttribute('data-dawlat-live'));
+        if (st) playStation(st);
+      };
+    });
+    panel.querySelectorAll('[data-dawlat-surah]').forEach(b => {
+      b.onclick = () => {
+        const [sid, snum] = b.getAttribute('data-dawlat-surah').split(':');
+        const st = allSt.find(x => x.id === sid);
+        if (st && typeof playSurah === 'function') playSurah(st, parseInt(snum, 10));
+      };
+    });
+  };
+
+  // --------------------------------------------------------------------------
+  // 3. STANDALONE SECTION: 📖 قصص الأنبياء والصحابة (الموسوعة الكاملة — 50 قصة!)
+  // --------------------------------------------------------------------------
+  let storiesFilterTab = 'prophets';
+  let storiesSearchTerm = '';
+
+  window.v10RenderStoriesView = function() {
+    const panel = document.getElementById('storiesPanel');
+    if (!panel) return;
+    let list = storiesFilterTab === 'prophets' ? PROPHETS_ALL
+             : (storiesFilterTab === 'companions' ? COMPANIONS_ALL : [...PROPHETS_ALL, ...COMPANIONS_ALL]);
+    const q = storiesSearchTerm.trim();
+    if (q) list = list.filter(x => x.title.includes(q) || x.sub.includes(q) || x.body.includes(q));
+
+    panel.innerHTML = `
+      <div class="v10-hub-hero">
+        <div class="v10-hub-badge">📖 موسوعة أوفلاين 100% + استماع صوتي</div>
+        <h3>قصص الأنبياء (25 نبياً) وسير الصحابة (25 صحابياً)</h3>
+        <p>جميع أنبياء الله المذكورين في القرآن الكريم والعشرة المبشرون وكبار الصحابة والصحابيات — مقروءة مع العِبرة وتذكرة مشاركة + إذاعات صوتية.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-sm btn-primary" id="v10PlayAnbiyaRadio">📻 إذاعة قصص الأنبياء (مباشر)</button>
+          <button type="button" class="btn btn-sm btn-gold" id="v10PlaySahabaRadio">📻 إذاعة صور من حياة الصحابة (مباشر)</button>
+        </div>
+      </div>
+
+      <div class="v10-panel-card" style="margin-top:12px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${storiesFilterTab==='prophets'?'btn-primary':''}" data-st-tab="prophets">🕌 قصص الأنبياء (25)</button>
+            <button type="button" class="btn btn-sm ${storiesFilterTab==='companions'?'btn-primary':''}" data-st-tab="companions">⚔️ قصص الصحابة (25)</button>
+            <button type="button" class="btn btn-sm ${storiesFilterTab==='all'?'btn-primary':''}" data-st-tab="all">الكل (50)</button>
+          </div>
+          <input type="search" id="v10StoriesSearch" class="v10-search-input" style="max-width:260px;margin:0;" placeholder="ابحث باسم نبي أو صحابي..." value="${storiesSearchTerm.replace(/"/g, '&quot;')}" />
+        </div>
+        <div class="v10-stories-grid">
+          ${list.map((st, idx) => `
+            <div class="v10-story-item" onclick="window.v10OpenStory('${st.id}')">
+              <div class="v10-story-t">${idx + 1}. ${st.title}</div>
+              <div class="v10-story-s">${st.sub}</div>
+            </div>`).join('') || '<div style="color:var(--text-secondary);padding:12px;">لا توجد قصة مطابقة للبحث</div>'}
+        </div>
+      </div>`;
+
+    const r1 = document.getElementById('v10PlayAnbiyaRadio');
+    if (r1) r1.onclick = () => playStation({ id:'alanbiya', name:'إذاعة قصص الأنبياء', url:'https://backup.qurango.net/radio/alanbiya', group:'قصص الأنبياء والصحابة' });
+    const r2 = document.getElementById('v10PlaySahabaRadio');
+    if (r2) r2.onclick = () => playStation({ id:'sahabah', name:'صور من حياة الصحابة والتابعين', url:'https://backup.qurango.net/radio/sahabah', group:'قصص الأنبياء والصحابة' });
+
+    panel.querySelectorAll('[data-st-tab]').forEach(b => {
+      b.onclick = () => { storiesFilterTab = b.getAttribute('data-st-tab'); window.v10RenderStoriesView(); };
+    });
+    const si = document.getElementById('v10StoriesSearch');
+    if (si) {
+      si.oninput = () => {
+        storiesSearchTerm = si.value;
+        const pos = si.selectionStart;
+        window.v10RenderStoriesView();
+        const ni = document.getElementById('v10StoriesSearch');
+        if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} }
+      };
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // 4. STANDALONE SECTION: 🎙️ خطب ودروس المشايخ (إذاعات علمية + 10 مشايخ + iTunes MP3)
+  // --------------------------------------------------------------------------
+  const CUSTOM_SERMONS_KEY = 'younis_v10_custom_sermons';
+  let activeScholarId = null;
+  const scholarEpisodesCache = {};
+
+  function getCustomSermons() {
+    try { return JSON.parse(localStorage.getItem(CUSTOM_SERMONS_KEY) || '[]'); } catch { return []; }
+  }
+
+  async function loadScholarLectures(sch) {
+    const box = document.getElementById('v10ScholarEpisodesBox');
+    if (!box) return;
+    if (scholarEpisodesCache[sch.id]) {
+      renderScholarEpisodes(sch, scholarEpisodesCache[sch.id]);
+      return;
+    }
+    box.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-secondary);">⏳ جاري جلب خطب ودروس <strong>${sch.name}</strong>...</div>`;
+    try {
+      const url = `https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=18&term=${encodeURIComponent(sch.query)}`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error('HTTP');
+      const data = await resp.json();
+      const eps = (data.results || [])
+        .filter(r => r.episodeUrl && (r.episodeUrl.startsWith('http://') || r.episodeUrl.startsWith('https://')))
+        .map((r, i) => ({
+          id: `${sch.id}_ep_${i}`,
+          title: r.trackName || r.collectionName || ('درس ' + (i + 1)),
+          sub: (r.collectionName || sch.name) + (r.trackTimeMillis ? ' • ' + Math.round(r.trackTimeMillis / 60000) + ' د' : ''),
+          url: r.episodeUrl
+        }));
+      scholarEpisodesCache[sch.id] = eps;
+      renderScholarEpisodes(sch, eps);
+    } catch {
+      scholarEpisodesCache[sch.id] = [];
+      renderScholarEpisodes(sch, []);
+    }
+  }
+
+  function renderScholarEpisodes(sch, eps) {
+    const box = document.getElementById('v10ScholarEpisodesBox');
+    if (!box) return;
+    if (!eps.length) {
+      box.innerHTML = `
+        <div class="v10-panel-card" style="text-align:center;">
+          <div style="margin-bottom:10px;color:var(--text-secondary);">لم يتم العثور على حلقات MP3 مباشرة حالياً لهذا الشيخ — يمكنك الاستماع للإذاعة المباشرة أو فتح دروسه على يوتيوب:</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" id="v10SchFallbackPlay">📻 تشغيل إذاعة علمية مباشرة</button>
+            <a class="btn btn-sm btn-gold" href="${sch.yt}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ دروس ${sch.name} على يوتيوب</a>
+          </div>
+        </div>`;
+      const fb = document.getElementById('v10SchFallbackPlay');
+      if (fb) fb.onclick = () => playStation({ id: sch.id + '_live', name: 'دروس وتأملات — ' + sch.name, url: sch.fallbackUrl, group: 'خطب ودروس المشايخ' });
+      return;
+    }
+    box.innerHTML = `
+      <div class="v10-stories-grid">
+        ${eps.map((ep, idx) => `
+          <div class="v10-story-item">
+            <div class="v10-story-t">${idx + 1}. ${ep.title}</div>
+            <div class="v10-story-s" style="margin-bottom:8px;">${ep.sub}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" data-ep-play="${idx}">▶ استماع</button>
+              <button type="button" class="btn btn-sm" data-ep-q="${idx}">+ طابور</button>
+              <a class="btn btn-sm" href="${ep.url}" target="_blank" rel="noopener" style="text-decoration:none;">⬇️ MP3</a>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    box.querySelectorAll('[data-ep-play]').forEach(b => {
+      b.onclick = () => {
+        const ep = eps[parseInt(b.getAttribute('data-ep-play'), 10)];
+        if (ep) playStation({ id: ep.id, name: `${ep.title} — ${sch.name}`, url: ep.url, group: 'خطب ودروس المشايخ' });
+      };
+    });
+    box.querySelectorAll('[data-ep-q]').forEach(b => {
+      b.onclick = () => {
+        const ep = eps[parseInt(b.getAttribute('data-ep-q'), 10)];
+        if (ep && window.v10AddToQueue) window.v10AddToQueue({ id: ep.id, name: `${ep.title} — ${sch.name}`, url: ep.url, group: 'خطب ودروس المشايخ' });
+      };
+    });
+  }
+
+  window.v10RenderSermonsView = function() {
+    const panel = document.getElementById('sermonsPanel');
+    if (!panel) return;
+    if (activeScholarId) {
+      const sch = SCHOLARS_ALL.find(x => x.id === activeScholarId);
+      if (!sch) { activeScholarId = null; window.v10RenderSermonsView(); return; }
+      panel.innerHTML = `
+        <div class="v10-hub-hero">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div class="v10-hub-badge">🎙️ خطب ودروس مسجلة</div>
+              <h3 style="margin:6px 0 4px;">${sch.name}</h3>
+              <p style="margin:0;">${sch.title}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="v10SchLiveBtn">📻 إذاعة علمية فورية</button>
+              <a class="btn btn-sm btn-gold" href="${sch.yt}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ يوتيوب</a>
+              <button type="button" class="btn btn-sm" id="v10SchBackBtn">← كل المشايخ</button>
+            </div>
+          </div>
+        </div>
+        <div id="v10ScholarEpisodesBox" style="margin-top:12px;"></div>`;
+      document.getElementById('v10SchBackBtn').onclick = () => { activeScholarId = null; window.v10RenderSermonsView(); };
+      document.getElementById('v10SchLiveBtn').onclick = () => playStation({ id: sch.id + '_live', name: 'دروس — ' + sch.name, url: sch.fallbackUrl, group: 'خطب ودروس المشايخ' });
+      loadScholarLectures(sch);
+      return;
+    }
+
+    const liveLectures = [
+      { id:'tafseer', name:'إذاعة التفسير العام', url:'https://backup.qurango.net/radio/tafseer', desc:'تفسير الآيات وخواطر إيمانية 24 ساعة' },
+      { id:'mukhtasartafsir', name:'المختصر في تفسير القرآن', url:'https://backup.qurango.net/radio/mukhtasartafsir', desc:'شرح موجز وميسر لكتاب الله' },
+      { id:'fi-zilal-alsiyra', name:'في ظلال السيرة النبوية (400 حلقة)', url:'https://backup.qurango.net/radio/fi_zilal_alsiyra', desc:'سلسلة السيرة العطرة متواصلة' },
+      { id:'fatwa', name:'إذاعة الفتاوى الشرعية العامة', url:'https://backup.qurango.net/radio/fatwa', desc:'أحكام وفتاوى موثوقة لكبار العلماء' },
+      { id:'riyad', name:'دروس رياض الصالحين', url:'https://backup.qurango.net/radio/riyad', desc:'أحاديث الآداب والرقائق والأخلاق' },
+      { id:'binbaz', name:'الاختيارات الفقهية للشيخ ابن باز', url:'https://backup.qurango.net/radio/alaikhtiarat_alfiqhayh_bin_baz', desc:'دروس فقه العبادات والمعاملات' }
+    ];
+    const customList = getCustomSermons();
+
+    panel.innerHTML = `
+      <div class="v10-hub-hero">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="v10-hub-badge">🎙️ قسم مستقل • الخطب والدروس والمواعظ</div>
+            <h3>خطب ودروس كبار المشايخ</h3>
+            <p>اختر شيخك المفضل للاستماع لخطبه ودروسه الصوتية المسجلة، أو استمع لإذاعات التفسير والسيرة والفتاوى المباشرة.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-gold" id="v10AddCustomSermonBtn">+ أضف رابط خطبة / درس</button>
+        </div>
+      </div>
+
+      <div class="v10-panel-card">
+        <div class="v10-card-head"><h4>🌟 مكتبة المشايخ (اضغط لفتح الخطب والدروس الصوتية)</h4></div>
+        <div class="v10-stories-grid">
+          ${SCHOLARS_ALL.map(s => `
+            <div class="v10-story-item" data-open-scholar="${s.id}">
+              <div class="v10-story-t">🎙️ ${s.name}</div>
+              <div class="v10-story-s">${s.title}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="v10-panel-card">
+        <div class="v10-card-head"><h4>📻 إذاعات الدروس والتفسير والفتاوى المباشرة (24 ساعة)</h4></div>
+        <div class="v10-stories-grid">
+          ${liveLectures.map((l, i) => `
+            <div class="v10-story-item" data-live-lec="${i}">
+              <div class="v10-story-t">▶ ${l.name}</div>
+              <div class="v10-story-s">${l.desc}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      ${customList.length ? `
+        <div class="v10-panel-card">
+          <div class="v10-card-head"><h4>📌 خطبي ودروسي المضافة (${customList.length})</h4></div>
+          <div class="v10-stories-grid">
+            ${customList.map((c, i) => `
+              <div class="v10-story-item" data-cust-serm="${i}">
+                <div class="v10-story-t">▶ ${c.name}</div>
+                <div class="v10-story-s">درس مضاف بواسطة المستخدم</div>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}`;
+
+    panel.querySelectorAll('[data-open-scholar]').forEach(el => {
+      el.onclick = () => { activeScholarId = el.getAttribute('data-open-scholar'); window.v10RenderSermonsView(); };
+    });
+    panel.querySelectorAll('[data-live-lec]').forEach(el => {
+      el.onclick = () => {
+        const l = liveLectures[parseInt(el.getAttribute('data-live-lec'), 10)];
+        if (l) playStation({ id: l.id, name: l.name, url: l.url, group: 'خطب ودروس المشايخ' });
+      };
+    });
+    panel.querySelectorAll('[data-cust-serm]').forEach(el => {
+      el.onclick = () => {
+        const idx = parseInt(el.getAttribute('data-cust-serm'), 10);
+        const c = customList[idx];
+        if (c) playStation({ id: 'cserm_' + idx, name: c.name, url: c.url, group: 'خطب ودروس المشايخ' });
+      };
+    });
+    const addBtn = document.getElementById('v10AddCustomSermonBtn');
+    if (addBtn) addBtn.onclick = () => {
+      const name = prompt('اسم الخطبة أو الدرس والشيخ:');
+      if (!name) return;
+      const url = prompt('رابط الصوت المباشر (HTTPS MP3 / M3U8):');
+      if (!url) return;
+      const list = getCustomSermons();
+      list.unshift({ name: name.trim(), url: url.trim() });
+      localStorage.setItem(CUSTOM_SERMONS_KEY, JSON.stringify(list));
+      window.v10RenderSermonsView();
+      if (typeof showToast === 'function') showToast('✅ تمت إضافة الدرس بنجاح');
+    };
+  };
+
+  // --------------------------------------------------------------------------
+  // 5. Add Clean Quick-Jump Strip on Home View for the 3 New Standalone Sections
+  // --------------------------------------------------------------------------
+  function injectHomeQuickShortcuts() {
+    const homeEl = document.getElementById('homePanel');
+    if (!homeEl || document.getElementById('v101HomeQuickRow')) return;
+    const row = document.createElement('div');
+    row.id = 'v101HomeQuickRow';
+    row.className = 'v101-home-quick-row';
+    row.innerHTML = `
+      <button type="button" class="v101-qbtn" data-go-cat="DAWLAT_TILAWA"><span>👑</span><span>دولة التلاوة (7)</span></button>
+      <button type="button" class="v101-qbtn" data-go-cat="STORIES"><span>📖</span><span>القصص (50)</span></button>
+      <button type="button" class="v101-qbtn" data-go-cat="SERMONS"><span>🎙️</span><span>خطب ودروس</span></button>`;
+    row.querySelectorAll('[data-go-cat]').forEach(b => {
+      b.onclick = () => { if (typeof switchCategory === 'function') switchCategory(b.getAttribute('data-go-cat')); };
+    });
+    homeEl.appendChild(row);
+  }
+
+  if (typeof window.v8RenderHomeView === 'function') {
+    const origH = window.v8RenderHomeView;
+    window.v8RenderHomeView = function() { origH(); injectHomeQuickShortcuts(); };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { bindV101StudioLivePreview(); injectHomeQuickShortcuts(); });
+  else { bindV101StudioLivePreview(); injectHomeQuickShortcuts(); }
 })();

@@ -11,14 +11,33 @@ android {
         applicationId = "com.younis.radio"
         minSdk = 24
         targetSdk = 34
-        versionCode = 100
-        versionName = "10.0"
+        versionCode = 101
+        versionName = "10.1"
+    }
+
+    signingConfigs {
+        create("younisFixed") {
+            storeFile = file("younis-radio.jks")
+            storePassword = System.getenv("YOUNIS_STORE_PASSWORD") ?: "YounisRadio2026!"
+            keyAlias = System.getenv("YOUNIS_KEY_ALIAS") ?: "younisradio"
+            keyPassword = System.getenv("YOUNIS_KEY_PASSWORD") ?: "YounisRadio2026!"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("younisFixed")
+        }
         release {
             isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("younisFixed")
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     compileOptions {

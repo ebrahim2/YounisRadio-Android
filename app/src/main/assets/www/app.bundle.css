@@ -6096,3 +6096,128 @@ body.v10-has-bg .card, body.v10-has-bg .station-card, body.v10-has-bg .v8-home-h
 .v10-sr-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border-radius:10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); margin-bottom:6px; cursor:pointer; font-size:13.5px; font-weight:700; }
 .v10-sr-row:hover { border-color:var(--accent,#14b8a6); }
 .v10-sr-row small { color:var(--text-secondary); font-weight:600; font-size:11.5px; }
+
+
+/* ===== v10.1 FIXED BACKGROUNDS, DIMMING, GLASS BLUR & LIVE VISUALIZER STUDIO ===== */
+#v10BgLayer { z-index: 0 !important; }
+#v10BgDim { z-index: 1 !important; pointer-events: none !important; }
+body.v10-has-bg::before { opacity: 0 !important; display: none !important; }
+.app-shell { position: relative !important; z-index: 2 !important; }
+body.v10-has-bg, body.v10-has-bg .app-shell, body.v10-has-bg main.main { background: transparent !important; }
+.player-bar { z-index: 60 !important; }
+.mobile-bottom-nav { z-index: 65 !important; }
+.sidebar { z-index: 70 !important; }
+.modal-backdrop { z-index: 200 !important; }
+.fullscreen-overlay { z-index: 250 !important; }
+
+/* Glass Blur applies immediately to ALL cards/surfaces even on default 22 themes */
+.station-card, .v8-home-hero, .v8-hub-card, .v8-gem-card, .v98-last-played-card,
+.v10-panel-card, .v10-dawlat-card, .v10-hub-hero, .prayer-bar, .sidebar, .player-bar, .modal {
+  backdrop-filter: blur(var(--v10-glass-blur, 14px)) !important;
+  -webkit-backdrop-filter: blur(var(--v10-glass-blur, 14px)) !important;
+}
+body.v10-has-bg .station-card,
+body.v10-has-bg .v8-home-hero,
+body.v10-has-bg .v8-hub-card,
+body.v10-has-bg .v8-gem-card,
+body.v10-has-bg .v98-last-played-card,
+body.v10-has-bg .v10-panel-card,
+body.v10-has-bg .v10-dawlat-card,
+body.v10-has-bg .v10-hub-hero,
+body.v10-has-bg .sidebar,
+body.v10-has-bg .player-bar {
+  background: rgba(6, 22, 24, 0.56) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Live Visualizer Preview Box inside Studio */
+.v10-viz-preview-wrap {
+  margin-top: 8px;
+  padding: 8px 10px 6px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  text-align: center;
+}
+#v10VizPreview {
+  width: 100%;
+  height: 62px;
+  display: block;
+}
+.v10-viz-preview-lbl {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+/* Standalone Sections Hero & Dawlat Al-Tilawa Cards */
+.v10-hub-hero {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.12));
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  border-radius: 20px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.v10-hub-hero h3 { margin: 6px 0 4px; font-size: clamp(1.05rem, 3.4vw, 1.35rem); color: var(--gold, #fbbf24); }
+.v10-hub-hero p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.65; }
+.v10-hub-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.22);
+  color: #fde68a;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.v10-dawlat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.v10-dawlat-card {
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v10-dawlat-top { display: flex; align-items: center; gap: 10px; }
+.v10-dawlat-avatar {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(16, 185, 129, 0.25));
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.v10-dawlat-name { font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+.v10-dawlat-tag { font-size: 11.5px; color: var(--gold, #fbbf24); font-weight: 700; margin-top: 2px; }
+.v10-dawlat-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.v10-dawlat-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Home 3-Chip Quick Shortcuts for the 3 New Sections */
+.v101-home-quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.v101-qbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: clamp(11.5px, 2.9vw, 13px);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v101-qbtn:hover { background: rgba(16, 185, 129, 0.26); border-color: #fbbf24; }
