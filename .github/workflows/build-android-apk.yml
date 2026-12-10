@@ -1,4 +1,4 @@
-name: Build & Publish Younis Radio Android APK (v10.3 Signed)
+name: Build & Publish Younis Radio Android APK (v10.4 Signed)
 
 on:
   push:
@@ -38,21 +38,21 @@ jobs:
 
       - name: Prepare Output APKs (Versioned + Stable Direct Link)
         run: |
-          cp app/build/outputs/apk/release/app-release.apk ./Younis-Radio-v10.3.apk
+          cp app/build/outputs/apk/release/app-release.apk ./Younis-Radio-v10.4.apk
           cp app/build/outputs/apk/release/app-release.apk ./Younis-Radio-Android.apk
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Younis-Radio-v10.3-Android-APK
-          path: ./Younis-Radio-v10.3.apk
+          name: Younis-Radio-v10.4-Android-APK
+          path: ./Younis-Radio-v10.4.apk
 
       - name: Publish Direct Download Release (Latest APK Link)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v10.3
-          name: "يونس راديو للأندرويد v10.3"
+          tag_name: v10.4
+          name: "يونس راديو للأندرويد v10.4"
           make_latest: true
           files: |
             ./Younis-Radio-Android.apk
-            ./Younis-Radio-v10.3.apk
+            ./Younis-Radio-v10.4.apk
