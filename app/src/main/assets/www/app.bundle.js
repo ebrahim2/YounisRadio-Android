@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v10.1';
+const APP_VERSION = 'v10.2';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -8073,7 +8073,7 @@ window.V9_RAQAIQ_QUOTES = [{"id": "rq01", "cat": "الوقت والعمر", "aut
 
 window.V9_BUILTIN_HADITHS = [{"id": "nw-01", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 1, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "عمر بن الخطاب رضي الله عنه", "text": "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله، ومن كانت هجرته لدنيا يصيبها أو امرأة ينكحها فهجرته إلى ما هاجر إليه."}, {"id": "nw-02", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 2, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "عمر بن الخطاب رضي الله عنه", "text": "حديث جبريل الطويل في الإسلام والإيمان والإحسان: الإحسان أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."}, {"id": "nw-03", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 3, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "عبد الله بن عمر رضي الله عنهما", "text": "بني الإسلام على خمس: شهادة أن لا إله إلا الله وأن محمداً رسول الله، وإقام الصلاة، وإيتاء الزكاة، وحج البيت، وصوم رمضان."}, {"id": "nw-04", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 4, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "عبد الله بن مسعود رضي الله عنه", "text": "إن أحدكم يُجمع خلقه في بطن أمه أربعين يوماً نطفة، ثم يكون علقة مثل ذلك، ثم يكون مضغة مثل ذلك، ثم يُرسل إليه الملك فينفخ فيه الروح، ويُؤمر بأربع كلمات: بكتب رزقه وأجله وعمله وشقي أو سعيد."}, {"id": "nw-05", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 5, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أم المؤمنين عائشة رضي الله عنها", "text": "من أحدث في أمرنا هذا ما ليس منه فهو ردٌّ."}, {"id": "nw-06", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 6, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "النعمان بن بشير رضي الله عنهما", "text": "إن الحلال بيّن وإن الحرام بيّن، وبينهما أمور مشتبهات لا يعلمهن كثير من الناس، فمن اتقى الشبهات فقد استبرأ لدينه وعرضه... ألا وإن في الجسد مضغة إذا صلحت صلح الجسد كله، وإذا فسدت فسد الجسد كله، ألا وهي القلب."}, {"id": "nw-07", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 7, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "تميم الداري رضي الله عنه", "text": "الدين النصيحة. قلنا: لمن؟ قال: لله، ولكتابه، ولرسوله، ولأئمة المسلمين وعامتهم."}, {"id": "nw-08", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 8, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "عبد الله بن عمر رضي الله عنهما", "text": "أُمرت أن أقاتل الناس حتى يشهدوا أن لا إله إلا الله وأن محمداً رسول الله، ويقيموا الصلاة، ويؤتوا الزكاة؛ فإذا فعلوا ذلك عصموا مني دماءهم وأموالهم إلا بحق الإسلام، وحسابهم على الله تعالى."}, {"id": "nw-09", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 9, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "ما نهيتكم عنه فاجتنبوه، وما أمرتكم به فأتوا منه ما استطعتم؛ فإنما أهلك الذين من قبلكم كثرة مسائلهم واختلافهم على أنبيائهم."}, {"id": "nw-10", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 10, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "إن الله تعالى طيب لا يقبل إلا طيباً، وإن الله أمر المؤمنين بما أمر به المرسلين فقال تعالى: ﴿يا أيها الرسل كلوا من الطيبات واعملوا صالحاً﴾."}, {"id": "nw-11", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 11, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "الحسن بن علي رضي الله عنهما", "text": "دع ما يريبك إلى ما لا يريبك."}, {"id": "nw-12", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 12, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "أبو هريرة رضي الله عنه", "text": "من حسن إسلام المرء تركه ما لا يعنيه."}, {"id": "nw-13", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 13, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أنس بن مالك رضي الله عنه", "text": "لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه."}, {"id": "nw-14", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 14, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "عبد الله بن مسعود رضي الله عنه", "text": "لا يحل دم امرئ مسلم يشهد أن لا إله إلا الله وأني رسول الله إلا بإحدى ثلاث: الثيّب الزاني، والنفس بالنفس، والتارك لدينه المفارق للجماعة."}, {"id": "nw-15", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 15, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "من كان يؤمن بالله واليوم الآخر فليقل خيراً أو ليصمت، ومن كان يؤمن بالله واليوم الآخر فليكرم جاره، ومن كان يؤمن بالله واليوم الآخر فليكرم ضيفه."}, {"id": "nw-16", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 16, "grade": "صحيح البخاري", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "أن رجلاً قال للنبي ﷺ: أوصني. قال: لا تغضب، فردد مراراً، قال: لا تغضب."}, {"id": "nw-17", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 17, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "شداد بن أوس رضي الله عنه", "text": "إن الله كتب الإحسان على كل شيء؛ فإذا قتلتم فأحسنوا القتلة، وإذا ذبحتم فأحسنوا الذبحة، وليحدّ أحدكم شفرته وليرح ذبيحته."}, {"id": "nw-18", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 18, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "أبو ذر ومعاذ رضي الله عنهما", "text": "اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن."}, {"id": "nw-19", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 19, "grade": "حديث حسن صحيح", "gradeKey": "hasan", "narrator": "عبد الله بن عباس رضي الله عنهما", "text": "يا غلام إني أعلّمك كلمات: احفظ الله يحفظك، احفظ الله تجده تجاهك، إذا سألت فاسأل الله، وإذا استعنت فاستعن بالله، واعلم أن الأمة لو اجتمعت على أن ينفعوك بشيء لم ينفعوك إلا بشيء قد كتبه الله لك."}, {"id": "nw-20", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 20, "grade": "صحيح البخاري", "gradeKey": "sahih", "narrator": "أبو مسعود البدري رضي الله عنه", "text": "إن مما أدرك الناس من كلام النبوة الأولى: إذا لم تستحِ فاصنع ما شئت."}, {"id": "nw-21", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 21, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "سفيان بن عبد الله الثقفي رضي الله عنه", "text": "قلت: يا رسول الله قل لي في الإسلام قولاً لا أسأل عنه أحداً غيرك. قال: قل آمنت بالله ثم استقم."}, {"id": "nw-22", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 22, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "جابر بن عبد الله رضي الله عنهما", "text": "أرأيت إذا صليت المكتوبات، وصمت رمضان، وأحللت الحلال، وحرمت الحرام، ولم أزد على ذلك شيئاً، أأدخل الجنة؟ قال: نعم."}, {"id": "nw-23", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 23, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو مالك الأشعري رضي الله عنه", "text": "الطهور شطر الإيمان، والحمد لله تملأ الميزان، وسبحان الله والحمد لله تملآن ما بين السماوات والأرض، والصلاة نور، والصدقة برهان، والصبر ضياء، والقرآن حجة لك أو عليك."}, {"id": "nw-24", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 24, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو ذر الغفاري رضي الله عنه", "text": "يا عبادي إني حرمت الظلم على نفسي وجعلته بينكم محرماً فلا تظالموا، يا عبادي كلكم ضال إلا من هديته فاستهدوني أهدكم، يا عبادي كلكم جائع إلا من أطعمته فاستطعموني أطعمكم."}, {"id": "nw-25", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 25, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو ذر الغفاري رضي الله عنه", "text": "أوليس قد جعل الله لكم ما تصدقون؟ إن بكل تسبيحة صدقة، وكل تكبيرة صدقة، وكل تحميدة صدقة، وكل تهليلة صدقة، وأمر بالمعروف صدقة، ونهي عن منكر صدقة."}, {"id": "nw-26", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 26, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "كل سلامى من الناس عليه صدقة كل يوم تطلع فيه الشمس: تعدل بين اثنين صدقة، وتعين الرجل في دابته فتحمله عليها أو ترفع له عليها متاعه صدقة، والكلمة الطيبة صدقة، وبكل خطوة تمشيها إلى الصلاة صدقة، وتميط الأذى عن الطريق صدقة."}, {"id": "nw-27", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 27, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "النواس بن سمعان رضي الله عنه", "text": "البر حسن الخلق، والإثم ما حاك في نفسك وكرهت أن يطلع عليه الناس."}, {"id": "nw-28", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 28, "grade": "حديث حسن صحيح", "gradeKey": "sahih", "narrator": "العرباض بن سارية رضي الله عنه", "text": "أوصيكم بتقوى الله والسمع والطاعة وإن تأمّر عليكم عبد، فإنه من يعش منكم فسيرى اختلافاً كثيراً، فعليكم بسنتي وسنة الخلفاء الراشدين المهديين عضّوا عليها بالنواجذ."}, {"id": "nw-29", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 29, "grade": "حديث حسن صحيح", "gradeKey": "sahih", "narrator": "معاذ بن جبل رضي الله عنه", "text": "ألا أخبرك برأس الأمر وعموده وذروة سنامه؟ قلت: بلى يا رسول الله. قال: رأس الأمر الإسلام، وعموده الصلاة، وذروة سنامه الجهاد... ألا أخبرك بملاك ذلك كله؟ كفّ عليك هذا (وأشار إلى لسانه)."}, {"id": "nw-30", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 30, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "أبو ثعلبة الخشني رضي الله عنه", "text": "إن الله تعالى فرض فرائض فلا تضيّعوها، وحدّ حدوداً فلا تعتدوها، وحرّم أشياء فلا تنتهكوها، وسكت عن أشياء رحمةً بكم غير نسيان فلا تبحثوا عنها."}, {"id": "nw-31", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 31, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "سهل بن سعد الساعدي رضي الله عنه", "text": "ازهد في الدنيا يحبك الله، وازهد فيما عند الناس يحبك الناس."}, {"id": "nw-32", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 32, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "أبو سعيد الخدري رضي الله عنه", "text": "لا ضرر ولا ضرار."}, {"id": "nw-33", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 33, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "عبد الله بن عباس رضي الله عنهما", "text": "لو يُعطى الناس بدعواهم لادّعى رجال أموال قوم ودماءهم، لكن البينة على المدّعي واليمين على من أنكر."}, {"id": "nw-34", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 34, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو سعيد الخدري رضي الله عنه", "text": "من رأى منكم منكراً فليغيّره بيده، فإن لم يستطع فبلسانه، فإن لم يستطع فبقلبه، وذلك أضعف الإيمان."}, {"id": "nw-35", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 35, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "لا تحاسدوا، ولا تناجشوا، ولا تباغضوا، ولا تدابروا، ولا يبع بعضكم على بيع بعض، وكونوا عباد الله إخواناً؛ المسلم أخو المسلم لا يظلمه ولا يخذله ولا يكذبه ولا يحقره. التقوى هاهنا — ويشير إلى صدره ثلاث مرات."}, {"id": "nw-36", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 36, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "من نفّس عن مؤمن كربة من كرب الدنيا نفّس الله عنه كربة من كرب يوم القيامة، ومن يسّر على معسر يسّر الله عليه في الدنيا والآخرة، ومن ستر مسلماً ستره الله في الدنيا والآخرة، والله في عون العبد ما كان العبد في عون أخيه."}, {"id": "nw-37", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 37, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "عبد الله بن عباس رضي الله عنهما", "text": "إن الله كتب الحسنات والسيئات ثم بيّن ذلك: فمن همّ بحسنة فلم يعملها كتبها الله عنده حسنة كاملة، وإن همّ بها فعملها كتبها الله عنده عشر حسنات إلى سبعمائة ضعف إلى أضعاف كثيرة."}, {"id": "nw-38", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 38, "grade": "صحيح البخاري", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "إن الله تعالى قال: من عادى لي ولياً فقد آذنته بالحرب، وما تقرب إليّ عبدي بشيء أحبّ إليّ مما افترضت عليه، وما يزال عبدي يتقرب إليّ بالنوافل حتى أحبه."}, {"id": "nw-39", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 39, "grade": "حديث حسن", "gradeKey": "hasan", "narrator": "عبد الله بن عباس رضي الله عنهما", "text": "إن الله تجاوز لي عن أمتي الخطأ والنسيان وما استُكرهوا عليه."}, {"id": "nw-40", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 40, "grade": "صحيح البخاري", "gradeKey": "sahih", "narrator": "عبد الله بن عمر رضي الله عنهما", "text": "كن في الدنيا كأنك غريب أو عابر سبيل."}, {"id": "nw-41", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 41, "grade": "حديث حسن صحيح", "gradeKey": "sahih", "narrator": "عبد الله بن عمرو رضي الله عنهما", "text": "لا يؤمن أحدكم حتى يكون هواه تبعاً لما جئت به."}, {"id": "nw-42", "book": "nawawi", "bookAr": "الأربعون النووية", "num": 42, "grade": "حديث حسن صحيح", "gradeKey": "sahih", "narrator": "أنس بن مالك رضي الله عنه", "text": "قال الله تعالى: يا ابن آدم إنك ما دعوتني ورجوتني غفرت لك على ما كان فيك ولا أبالي، يا ابن آدم لو بلغت ذنوبك عنان السماء ثم استغفرتني غفرت لك ولا أبالي."}, {"id": "qd-01", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 1, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "يقول الله تعالى: أنا عند ظن عبدي بي، وأنا معه إذا ذكرني، فإن ذكرني في نفسه ذكرته في نفسي، وإن ذكرني في ملإ ذكرته في ملإ خير منهم، وإن تقرب إلي شبراً تقربت إليه ذراعاً."}, {"id": "qd-02", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 2, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "لما قضى الله الخلق كتب في كتابه فهو عنده فوق العرش: إن رحمتي غلبت غضبي."}, {"id": "qd-03", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 3, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "كل عمل ابن آدم له إلا الصيام فإنه لي وأنا أجزي به."}, {"id": "qd-04", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 4, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "أعددت لعبادي الصالحين ما لا عين رأت، ولا أذن سمعت، ولا خطر على قلب بشر."}, {"id": "qd-05", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 5, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر يقول: من يدعوني فأستجيب له، من يسألني فأعطيه، من يستغفرني فأغفر له."}, {"id": "qd-06", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 6, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "قسمت الصلاة بيني وبين عبدي نصفين ولعبدي ما سأل؛ فإذا قال العبد: ﴿الحمد لله رب العالمين﴾ قال الله تعالى: حمدني عبدي..."}, {"id": "qd-07", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 7, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "يقول الله تعالى: ما لعبدي المؤمن عندي جزاء إذا قبضت صفيّه من أهل الدنيا ثم احتسبه إلا الجنة."}, {"id": "qd-08", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 8, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "إن الله عز وجل يقول يوم القيامة: يا ابن آدم مرضت فلم تعدني... أما علمت أن عبدي فلاناً مرض فلم تعده، أما إنك لو عدته لوجدتني عنده."}, {"id": "qd-09", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 9, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "قال الله تبارك وتعالى: أنا أغنى الشركاء عن الشرك، من عمل عملاً أشرك فيه معي غيري تركته وشركه."}, {"id": "qd-10", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 10, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو سعيد الخدري رضي الله عنه", "text": "إن الله يقول لأهل الجنة: يا أهل الجنة! فيقولون: لبيك ربنا وسعديك... فيقول: أحلّ عليكم رضواني فلا أسخط عليكم بعده أبداً."}, {"id": "qd-11", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 11, "grade": "صحيح البخاري", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "قال الله تعالى: أنفق يا ابن آدم أُنفق عليك."}, {"id": "qd-12", "book": "qudsi", "bookAr": "الأحاديث القدسية", "num": 12, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "يقول الله تعالى: إذا أراد عبدي أن يعمل سيئة فلا تكتبوها عليه حتى يعملها، فإن عملها فاكتبوها بمثلها، وإن تركها من أجلي فاكتبوها له حسنة."}, {"id": "ry-01", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 1, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم."}, {"id": "ry-02", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 2, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "صهيب الرومي رضي الله عنه", "text": "عجباً لأمر المؤمن إن أمره كله خير، وليس ذاك لأحد إلا للمؤمن؛ إن أصابته سراء شكر فكان خيراً له، وإن أصابته ضراء صبر فكان خيراً له."}, {"id": "ry-03", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 3, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو موسى الأشعري رضي الله عنه", "text": "مثل الذي يذكر ربه والذي لا يذكر ربه مثل الحي والميت."}, {"id": "ry-04", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 4, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "من سلك طريقاً يلتمس فيه علماً سهّل الله له به طريقاً إلى الجنة."}, {"id": "ry-05", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 5, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "عائشة رضي الله عنها", "text": "أحبّ الأعمال إلى الله تعالى أدومها وإن قلّ."}, {"id": "ry-06", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 6, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "إذا مات ابن آدم انقطع عمله إلا من ثلاث: صدقة جارية، أو علم يُنتفع به، أو ولد صالح يدعو له."}, {"id": "ry-07", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 7, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أبو هريرة رضي الله عنه", "text": "سبعة يظلهم الله في ظله يوم لا ظل إلا ظله: إمام عادل، وشاب نشأ في عبادة الله، ورجل قلبه معلق بالمساجد، ورجلان تحابا في الله اجتمعا عليه وتفرقا عليه..."}, {"id": "ry-08", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 8, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو الدرداء رضي الله عنه", "text": "ما من عبد مسلم يدعو لأخيه بظهر الغيب إلا قال الملك: ولك بمثل."}, {"id": "ry-09", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 9, "grade": "متفق عليه", "gradeKey": "muttafaq", "narrator": "أنس بن مالك رضي الله عنه", "text": "يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا."}, {"id": "ry-10", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 10, "grade": "صحيح البخاري", "gradeKey": "sahih", "narrator": "عثمان بن عفان رضي الله عنه", "text": "خيركم من تعلّم القرآن وعلّمه."}, {"id": "ry-11", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 11, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو أمامة الباهلي رضي الله عنه", "text": "اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعاً لأصحابه."}, {"id": "ry-12", "book": "riyad_offline", "bookAr": "مختارات رياض الصالحين", "num": 12, "grade": "صحيح مسلم", "gradeKey": "sahih", "narrator": "أبو هريرة رضي الله عنه", "text": "ما نقصت صدقة من مال، وما زاد الله عبداً بعفوٍ إلا عزّاً، وما تواضع أحد لله إلا رفعه الله."}, {"id": "mt-01", "book": "mutun", "bookAr": "متون ورسائل نافعة", "num": 1, "grade": "عقيدة وتوحيد", "gradeKey": "muttafaq", "narrator": "الأصول الثلاثة", "text": "اعلم رحمك الله أنه يجب علينا تعلم أربع مسائل: الأولى: العلم وهو معرفة الله ومعرفة نبيه ومعرفة دين الإسلام بالأدلة. الثانية: العمل به. الثالثة: الدعوة إليه. الرابعة: الصبر على الأذى فيه."}, {"id": "mt-02", "book": "mutun", "bookAr": "متون ورسائل نافعة", "num": 2, "grade": "عقيدة وتوحيد", "gradeKey": "muttafaq", "narrator": "الأصول الثلاثة", "text": "الأصول الثلاثة التي يجب على الإنسان معرفتها: معرفة العبد ربه، ودينه، ونبيه محمداً ﷺ. فإذا قيل لك: من ربك؟ فقل: ربي الله الذي ربّاني وربّى جميع العالمين بنعمته."}, {"id": "mt-03", "book": "mutun", "bookAr": "متون ورسائل نافعة", "num": 3, "grade": "عقيدة وتوحيد", "gradeKey": "sahih", "narrator": "القواعد الأربع", "text": "اعلم أرشدك الله لطاعته أن الحنيفية ملة إبراهيم أن تعبد الله وحده مخلصاً له الدين؛ فإذا عرفت أن الله خلقك لعبادته فاعلم أن العبادة لا تسمى عبادة إلا مع التوحيد، كما أن الصلاة لا تسمى صلاة إلا مع الطهارة."}, {"id": "mt-04", "book": "mutun", "bookAr": "متون ورسائل نافعة", "num": 4, "grade": "فقه العبادات", "gradeKey": "sahih", "narrator": "شروط الصلاة وأركانها", "text": "أركان الصلاة أربعة عشر: القيام مع القدرة، وتكبيرة الإحرام، وقراءة الفاتحة، والركوع، والاعتدال بعد الركوع، والسجود على الأعضاء السبعة، والرفع منه، والجلسة بين السجدتين، والطمأنينة في جميع الأفعال، والترتيب، والتشهد الأخير، والجلوس له، والصلاة على النبي ﷺ، والتسليمتان."}, {"id": "mt-05", "book": "mutun", "bookAr": "متون ورسائل نافعة", "num": 5, "grade": "السيرة النبوية", "gradeKey": "sahih", "narrator": "مختصر السيرة العطرة", "text": "وُلد نبينا محمد ﷺ بمكة عام الفيل (571م)، وبُعث بالرسالة وعمره أربعون سنة، فدعا إلى التوحيد بمكة ثلاث عشرة سنة، ثم هاجر إلى المدينة المنورة وعاش فيها عشر سنين أتمّ الله بها الدين، وتُوفي ﷺ في ربيع الأول سنة 11 هـ عن ثلاث وستين سنة."}, {"id": "mt-06", "book": "mutun", "bookAr": "متون ورسائل نافعة", "num": 6, "grade": "آداب وأخلاق", "gradeKey": "hasan", "narrator": "جامع الآداب الإسلامية", "text": "مفاتيح البركة في يوم المسلم: البسملة عند كل أمر ذي بال، وإفشاء السلام، وحفظ اللسان، وبرّ الوالدين، وصلة الرحم، وقراءة ورد يومي من القرآن الكريم بتدبّر وعمل."}];
 
-window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخاري (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.min.json", "defaultGrade": "صحيح البخاري", "gradeKey": "sahih"}, {"id": "muslim", "name": "صحيح مسلم (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.min.json", "defaultGrade": "صحيح مسلم", "gradeKey": "sahih"}, {"id": "riyad", "name": "رياض الصالحين (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-riyadussalihin.min.json", "defaultGrade": "رياض الصالحين", "gradeKey": "muttafaq"}, {"id": "abudawud", "name": "سنن أبي داود (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-abudawud.min.json", "defaultGrade": "سنن أبي داود", "gradeKey": "hasan"}, {"id": "tirmidhi", "name": "جامع الترمذي (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-tirmidhi.min.json", "defaultGrade": "جامع الترمذي", "gradeKey": "hasan"}, {"id": "nasai", "name": "سنن النسائي (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nasai.min.json", "defaultGrade": "سنن النسائي", "gradeKey": "sahih"}, {"id": "ibnmajah", "name": "سنن ابن ماجه (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-ibnmajah.min.json", "defaultGrade": "سنن ابن ماجه", "gradeKey": "hasan"}, {"id": "malik", "name": "موطأ مالك (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-malik.min.json", "defaultGrade": "موطأ مالك", "gradeKey": "sahih"}];
+window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخاري (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.min.json", "defaultGrade": "صحيح البخاري", "gradeKey": "sahih"}, {"id": "muslim", "name": "صحيح مسلم (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.min.json", "defaultGrade": "صحيح مسلم", "gradeKey": "sahih"}, {"id": "riyad", "name": "رياض الصالحين (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/riyad_assalihin.json", "mirrors": ["https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/riyad_assalihin.json", "https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/other_books/riyad_assalihin.json"], "defaultGrade": "رياض الصالحين", "gradeKey": "muttafaq"}, {"id": "abudawud", "name": "سنن أبي داود (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-abudawud.min.json", "defaultGrade": "سنن أبي داود", "gradeKey": "hasan"}, {"id": "tirmidhi", "name": "جامع الترمذي (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-tirmidhi.min.json", "defaultGrade": "جامع الترمذي", "gradeKey": "hasan"}, {"id": "nasai", "name": "سنن النسائي (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nasai.min.json", "defaultGrade": "سنن النسائي", "gradeKey": "sahih"}, {"id": "ibnmajah", "name": "سنن ابن ماجه (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-ibnmajah.min.json", "defaultGrade": "سنن ابن ماجه", "gradeKey": "hasan"}, {"id": "malik", "name": "موطأ مالك (كاملاً)", "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-malik.min.json", "defaultGrade": "موطأ مالك", "gradeKey": "sahih"}];
 ;
 
 /* ===== MODULE: v7-ultimate.js ===== */
@@ -9845,6 +9845,34 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     window.v7RenderLibraryView();
   }
 
+  function parseHadithBookJson(json, bookMeta) {
+    const raw = (json && Array.isArray(json.hadiths)) ? json.hadiths : (Array.isArray(json) ? json : []);
+    const chapterMap = {};
+    if (json && Array.isArray(json.chapters)) {
+      json.chapters.forEach(ch => {
+        if (ch && ch.id != null) chapterMap[String(ch.id)] = (ch.arabic || ch.english || '').trim();
+      });
+    }
+    const baseName = bookMeta.name.replace(' (كاملاً)', '');
+    return raw
+      .map((h, idx) => {
+        const txt = (h && (h.text || h.arabic || h.arab || '')).toString().trim();
+        const num = (h && (h.hadithnumber || h.idInBook || h.number || h.id)) || (idx + 1);
+        const chap = (h && h.chapterId != null && chapterMap[String(h.chapterId)]) ? chapterMap[String(h.chapterId)] : '';
+        return {
+          id: `${bookMeta.id}-${num}`,
+          book: bookMeta.id,
+          bookAr: baseName,
+          num,
+          grade: bookMeta.defaultGrade,
+          gradeKey: bookMeta.gradeKey,
+          narrator: chap ? `${baseName} • ${chap}` : baseName,
+          text: txt
+        };
+      })
+      .filter(h => h.text && h.text.length > 8);
+  }
+
   async function downloadHadithBook(bookMeta) {
     if (!('caches' in window)) { showToast('المتصفح لا يدعم الحفظ بدون إنترنت'); return; }
     ui.hadithDownloading = bookMeta.id;
@@ -9853,16 +9881,18 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       const cache = await caches.open(HADITH_CACHE);
       let res = await cache.match(bookMeta.url);
       if (!res) {
-        const mirrors = [
-          bookMeta.url,
-          bookMeta.url.replace('@1/', '@latest/'),
-          bookMeta.url.replace('.min.json', '.json'),
-          bookMeta.url.replace('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/', 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/')
-        ];
+        const mirrors = Array.isArray(bookMeta.mirrors) && bookMeta.mirrors.length
+          ? bookMeta.mirrors
+          : [
+              bookMeta.url,
+              bookMeta.url.replace('@1/', '@latest/'),
+              bookMeta.url.replace('.min.json', '.json'),
+              bookMeta.url.replace('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/', 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/')
+            ];
         for (const mUrl of mirrors) {
           try {
             const ctrl = new AbortController();
-            const tid = setTimeout(() => ctrl.abort(), 14000);
+            const tid = setTimeout(() => ctrl.abort(), 18000);
             const r = await fetch(mUrl, { signal: ctrl.signal });
             clearTimeout(tid);
             if (r && r.ok) {
@@ -9875,27 +9905,16 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
         if (!res) throw new Error('All mirrors failed');
       }
       const json = await res.json();
-      const raw = json.hadiths || [];
-      if (!raw.length) throw new Error('Empty book payload');
-      ui.hadithLoadedBooks[bookMeta.id] = raw
-        .filter(h => h.text && h.text.trim().length > 8)
-        .map(h => ({
-          id: `${bookMeta.id}-${h.hadithnumber}`,
-          book: bookMeta.id,
-          bookAr: bookMeta.name.replace(' (كاملاً)', ''),
-          num: h.hadithnumber,
-          grade: bookMeta.defaultGrade,
-          gradeKey: bookMeta.gradeKey,
-          narrator: bookMeta.name.replace(' (كاملاً)', ''),
-          text: h.text.trim()
-        }));
+      const parsed = parseHadithBookJson(json, bookMeta);
+      if (!parsed.length) throw new Error('Empty book payload');
+      ui.hadithLoadedBooks[bookMeta.id] = parsed;
       if (!v7.downloadedBooks.includes(bookMeta.id)) {
         v7.downloadedBooks.push(bookMeta.id);
         saveV7();
       }
       ui.hadithBook = bookMeta.id;
       ui.hadithLimit = 25;
-      showToast(`✅ تم حفظ "${bookMeta.name}" (${ui.hadithLoadedBooks[bookMeta.id].length} حديث) بدون إنترنت`);
+      showToast(`✅ تم حفظ "${bookMeta.name}" (${parsed.length} حديث) بدون إنترنت`);
     } catch {
       showToast(`تعذر تنزيل "${bookMeta.name}" حالياً — تأكد من الاتصال بالإنترنت`);
     } finally {
@@ -9912,18 +9931,8 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       const match = await cache.match(meta.url);
       if (match) {
         const json = await match.json();
-        ui.hadithLoadedBooks[bookId] = (json.hadiths || [])
-          .filter(h => h.text && h.text.trim().length > 8)
-          .map(h => ({
-            id: `${meta.id}-${h.hadithnumber}`,
-            book: meta.id,
-            bookAr: meta.name.replace(' (كاملاً)', ''),
-            num: h.hadithnumber,
-            grade: meta.defaultGrade,
-            gradeKey: meta.gradeKey,
-            narrator: meta.name.replace(' (كاملاً)', ''),
-            text: h.text.trim()
-          }));
+        const parsed = parseHadithBookJson(json, meta);
+        if (parsed.length) ui.hadithLoadedBooks[bookId] = parsed;
       }
     }
   }
@@ -13058,7 +13067,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       });
     }
     const resetBtn = document.getElementById('v10ResetBgBtn');
-    if (resetBtn && !resetBtn.dataset.wired) { resetBtn.dataset.wired = '1'; resetBtn.onclick = () => { localStorage.setItem('younis_v10_bg_id', 'theme'); applyV10BackdropAndGlass(); if (typeof showToast === 'function') showToast('تمت العودة لخلفية الثيم الافتراضية'); }; }
+    if (resetBtn && !resetBtn.dataset.wired) { resetBtn.dataset.wired = '1'; resetBtn.onclick = () => { localStorage.setItem('younis_v10_bg_id', 'theme'); localStorage.removeItem('younis_v10_dim_touched'); localStorage.setItem('younis_v10_dim', '0'); applyV10BackdropAndGlass(); if (typeof showToast === 'function') showToast('تمت العودة لخلفية الثيم الافتراضية'); }; }
     const dimSlider = document.getElementById('v10DimSlider');
     if (dimSlider && !dimSlider.dataset.wired) { dimSlider.dataset.wired = '1'; dimSlider.addEventListener('input', () => { localStorage.setItem('younis_v10_dim', dimSlider.value); applyV10BackdropAndGlass(); }); }
     const blurSlider = document.getElementById('v10BlurSlider');
@@ -13315,9 +13324,11 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const blurPx = parseInt(localStorage.getItem('younis_v10_blur') || '14', 10);
 
     document.documentElement.style.setProperty('--v10-glass-blur', blurPx + 'px');
-    // Dimming ALWAYS works smoothly (even on default themes when > 0!)
+    // Never darken the 22 default themes unless user explicitly chose a background or dragged Dimming!
+    const userTouchedDim = localStorage.getItem('younis_v10_dim_touched') === '1';
     if (dimLayer) {
-      dimLayer.style.opacity = String(Math.max(0, Math.min(0.85, dimPct / 100)));
+      const effDim = (bgId === 'theme' && !userTouchedDim) ? 0 : Math.max(0, Math.min(0.85, dimPct / 100));
+      dimLayer.style.opacity = String(effDim);
     }
     // Ensure body.v10-has-bg toggles cleanly so body::before doesn't cover chosen backdrop
     if (bgId !== 'theme' && bgLayer && bgLayer.style.backgroundImage) {
@@ -13333,7 +13344,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
   function bindV101StudioLivePreview() {
     const dimS = document.getElementById('v10DimSlider');
     const blurS = document.getElementById('v10BlurSlider');
-    if (dimS) dimS.addEventListener('input', () => { localStorage.setItem('younis_v10_dim', dimS.value); applyV101VisualStudio(); });
+    if (dimS) dimS.addEventListener('input', () => { localStorage.setItem('younis_v10_dim', dimS.value); localStorage.setItem('younis_v10_dim_touched', '1'); applyV101VisualStudio(); });
     if (blurS) blurS.addEventListener('input', () => { localStorage.setItem('younis_v10_blur', blurS.value); applyV101VisualStudio(); });
     const bgPres = document.getElementById('v10BgPresets');
     if (bgPres) bgPres.addEventListener('click', () => setTimeout(applyV101VisualStudio, 30));
@@ -13726,11 +13737,22 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     homeEl.appendChild(row);
   }
 
-  if (typeof window.v8RenderHomeView === 'function') {
-    const origH = window.v8RenderHomeView;
-    window.v8RenderHomeView = function() { origH(); injectHomeQuickShortcuts(); };
+  function balanceDesktopHomeLayout() {
+    const homeEl = document.getElementById('homePanel');
+    if (!homeEl) return;
+    const grid = homeEl.querySelector('.v8-home-grid');
+    const gem = homeEl.querySelector('.v8-gem-card');
+    if (grid && gem && gem.parentElement !== homeEl) {
+      // Place "نفحة اليوم" cleanly full-width right after the balanced 2-column Hero + 4-Cards grid!
+      grid.insertAdjacentElement('afterend', gem);
+    }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { bindV101StudioLivePreview(); injectHomeQuickShortcuts(); });
-  else { bindV101StudioLivePreview(); injectHomeQuickShortcuts(); }
+  if (typeof window.v8RenderHomeView === 'function') {
+    const origH = window.v8RenderHomeView;
+    window.v8RenderHomeView = function() { origH(); balanceDesktopHomeLayout(); injectHomeQuickShortcuts(); };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { bindV101StudioLivePreview(); balanceDesktopHomeLayout(); injectHomeQuickShortcuts(); });
+  else { bindV101StudioLivePreview(); balanceDesktopHomeLayout(); injectHomeQuickShortcuts(); }
 })();

@@ -51,7 +51,7 @@ class MainActivity : AppCompatActivity() {
         const val PRAYER_NOTIF_ID = 5102
         const val UPDATE_NOTIF_ID = 5103
         private const val REQ_PERMS = 5110
-        private const val CURRENT_VERSION_NUM = 10.1
+        private const val CURRENT_VERSION_NUM = 10.2
     }
 
     private lateinit var webView: WebView
@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
                 Thread.sleep(5000L)
                 val conn = URL("https://api.github.com/repos/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection
                 conn.connectTimeout = 8000; conn.readTimeout = 8000
-                conn.setRequestProperty("User-Agent", "YounisRadioAndroid/10.1")
+                conn.setRequestProperty("User-Agent", "YounisRadioAndroid/10.2")
                 if (conn.responseCode != 200) return@Thread
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val tag = JSONObject(body).optString("tag_name", "").trim()

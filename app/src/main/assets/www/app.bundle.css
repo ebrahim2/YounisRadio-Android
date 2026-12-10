@@ -6221,3 +6221,70 @@ body.v10-has-bg .player-bar {
   white-space: nowrap;
 }
 .v101-qbtn:hover { background: rgba(16, 185, 129, 0.26); border-color: #fbbf24; }
+
+
+/* ===== v10.2 DESKTOP HOME BALANCE, SLEEK DARK SCROLLBARS & VISUAL POLISH ===== */
+:root { color-scheme: dark; }
+[data-theme="light"], [data-theme="parchment"], [data-theme="azhar-marble"], [data-theme="mughal-jade"] {
+  color-scheme: light;
+}
+
+/* Eliminate ugly bright-white Windows scrollbars across sidebar, main, and modals */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(52, 211, 153, 0.34) transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.28);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.55);
+}
+
+/* Balanced Desktop Home Dashboard — ZERO empty void on left column! */
+@media (min-width: 860px) {
+  .v8-home-panel {
+    max-width: 1120px !important;
+    gap: 14px !important;
+  }
+  .v8-home-grid {
+    display: grid !important;
+    grid-template-columns: 1.02fr 1.12fr !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  .v8-home-col {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+  }
+  .v8-hero-prayer {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  .v8-gateways-grid {
+    flex: 1 !important;
+  }
+  #homePanel > .v8-gem-card {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+}
+
+/* Ensure Sidebar never clips bottom items awkwardly on desktop */
+@media (min-width: 960px) {
+  .sidebar {
+    padding-bottom: 32px !important;
+  }
+}
