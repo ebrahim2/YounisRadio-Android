@@ -161,7 +161,7 @@ class MainActivity : AppCompatActivity() {
 
         val filter = IntentFilter(BROADCAST_CMD)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(cmdReceiver, filter, Context.RECEIVER_NOTEXPORTED)
+            registerReceiver(cmdReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(cmdReceiver, filter)
