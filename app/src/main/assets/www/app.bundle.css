@@ -6288,3 +6288,63 @@ body.v10-has-bg .player-bar {
     padding-bottom: 32px !important;
   }
 }
+
+
+/* ===== v10.4 FULL PAGE SYMMETRY, DESKTOP INTERNAL SCROLL & ANDROID ISLAND CLEANUP ===== */
+/* Hide duplicate web-side floating island inside Android APK (Native Dynamic Island Pro handles it!) */
+body.v10-android-apk #dynamicIsland {
+  display: none !important;
+}
+
+/* Unified Pixel-Aligned Symmetry Across EVERY Section & Header */
+.main > .topbar,
+.main > .prayer-bar,
+.main > .section-header,
+.main > .quick-tabs,
+.main > #speedDialBar,
+.main > #homePanel,
+.main > .v7-hub-panel,
+.main > #stationsContainer,
+.main > #playlistsPanel,
+.main > #podcastsPanel,
+.main > #directoryPanel {
+  width: 100% !important;
+  max-width: 1180px !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* Desktop Full-Height Symmetrical Shell with Smooth Internal Content Scroll (Matches Sidebar!) */
+@media (min-width: 960px) {
+  html, body {
+    height: 100vh !important;
+    overflow: hidden !important;
+  }
+  .app-shell {
+    height: calc(100vh - var(--player-h)) !important;
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+  .sidebar {
+    height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-bottom: 24px !important;
+  }
+  main.main {
+    height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 16px 24px 36px !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+}
+
+/* Friday Card on Home Screen */
+.v104-home-friday {
+  width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}

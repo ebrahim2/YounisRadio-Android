@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v10.3';
+const APP_VERSION = 'v10.4';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -14163,4 +14163,447 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireV103Compass);
   else wireV103Compass();
+})();
+
+
+/* ===== MODULE: v10.4-stories-scholars-friday-updater-symmetry.js ===== */
+(function initV104Upgrade() {
+  const STORY_SCHOLARS = [{"id": "st_awadi", "name": "الشيخ نبيل العوضي", "title": "سلسلة قصص الأنبياء الكاملة (MP3 مباشر)", "archiveIds": ["Nabil_Al_Awadi_Stories_Of_The_Prophets", "qasas-anbiya", "way_12_20160523"], "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D9%86%D8%A8%D9%8A%D9%84+%D8%A7%D9%84%D8%B9%D9%88%D8%B6%D9%8A"}, {"id": "st_nawaf", "name": "الشيخ نواف السالم", "title": "قصص الأنبياء شرح مبسط وممتع", "archiveIds": ["20240222_20240222_1914"], "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D9%86%D9%88%D8%A7%D9%81+%D8%A7%D9%84%D8%B3%D8%A7%D9%84%D9%85"}, {"id": "st_suwaidan", "name": "د. طارق السويدان", "title": "السيرة النبوية (22 حلقة) وقصص الأنبياء", "archiveIds": ["scrom.miui.gallery", "1_20210202_20210202_0732"], "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D8%B7%D8%A7%D8%B1%D9%82+%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%AF%D8%A7%D9%86"}, {"id": "st_khamees", "name": "الشيخ عثمان الخميس", "title": "قصص الأنبياء والتاريخ وسير الصحابة", "archiveIds": ["Qisas_al_Anbiya", "Last_515"], "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D8%B9%D8%AB%D9%85%D8%A7%D9%86+%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3"}, {"id": "st_mashari", "name": "الشيخ بدر المشاري", "title": "مواقف الصحابة وسيرة النبي ﷺ بأسلوب مؤثر", "archiveIds": ["way2sona_20160410"], "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%B5%D8%AD%D8%A7%D8%A8%D8%A9+%D8%A8%D8%AF%D8%B1+%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A"}, {"id": "st_abdelkafi", "name": "د. عمر عبد الكافي", "title": "صفوة الصفوة وقصص الأنبياء والصحابة", "archiveIds": ["Safwat_Assafwa_Mp3_H.Q_up-by-muslem", "Al9alb-Assalim_Omar-abdlkafi-mp3"], "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D8%B9%D9%85%D8%B1+%D8%B9%D8%A8%D8%AF+%D8%A7%D9%84%D9%83%D8%A7%D9%81%D9%8A"}, {"id": "st_masry", "name": "الشيخ محمود المصري", "title": "قصص الرسول ﷺ وأصحاب الرسول", "archiveIds": ["way2sona_20170607_0840"], "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D9%85%D8%AD%D9%85%D9%88%D8%AF+%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A"}];
+  const FRIDAY_DUAS = ["اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ، عَدَدَ مَا ذَكَرَهُ الذَّاكِرُونَ، وَغَفَلَ عَنْ ذِكْرِهِ الْغَافِلُونَ.", "اللَّهُمَّ فِي يَوْمِ الْجُمُعَةِ اجْعَلْ لَنَا مِنْ كُلِّ هَمٍّ فَرَجًا، وَمِنْ كُلِّ ضِيقٍ مَخْرَجًا، وَمِنْ كُلِّ بَلَاءٍ عَافِيَةً، وَارْزُقْنَا مِنْ حَيْثُ لَا نَحْتَسِبُ.", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.", "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", "اللَّهُمَّ اغْفِرْ لَنَا وَلِوَالِدِينَا وَلِأَهْلِنَا وَلِجَمِيعِ الْمُسْلِمِينَ، وَاشْفِ مَرْضَانَا، وَارْحَمْ مَوْتَانَا، وَبَارِكْ لَنَا فِي أَعْمَارِنَا وَأَرْزَاقِنَا.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى، وَحُسْنَ الْخَاتِمَةِ وَالْفِرْدَوْسَ الْأَعْلَى بِغَيْرِ حِسَابٍ."];
+
+  // Tag body when running inside Android APK to hide duplicate Web floating island
+  if (window.AndroidBridge) {
+    document.body.classList.add('v10-android-apk');
+  }
+
+  // --------------------------------------------------------------------------
+  // 1. MULTI-SCHOLAR AUDIO STORIES (KEEPING LIVE RADIO LINKS + ALL 50 OFFLINE STORIES!)
+  // --------------------------------------------------------------------------
+  const storyAudioCache = {};
+  let v104StoryTab = 'prophets'; // 'prophets' | 'companions' | 'all' | 'audio'
+  let v104StorySearch = '';
+  let v104ActiveAudioScholar = null;
+  let v104AudioSearch = '';
+  let v104AudioLimit = 24;
+
+  function cleanTitle(rawName, metaTitle) {
+    let t = (metaTitle || rawName || '').toString().trim();
+    t = t.replace(/\.(mp3|ogg|m4a|wav)$/i, '').replace(/_64kb$/i, '').replace(/[_]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    return t || 'قصة صوتية';
+  }
+
+  function fmtLen(val) {
+    if (!val) return '';
+    if (String(val).includes(':')) return String(val);
+    const sec = Math.round(parseFloat(val) || 0);
+    if (sec <= 0) return '';
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} د`;
+  }
+
+  async function fetchStoryArchive(identifier) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tmr = ctrl ? setTimeout(() => ctrl.abort(), 14000) : null;
+    const r = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`, ctrl ? { signal: ctrl.signal } : undefined);
+    if (tmr) clearTimeout(tmr);
+    if (!r.ok) throw new Error('HTTP');
+    const data = await r.json();
+    const files = Array.isArray(data.files) ? data.files : [];
+    const mp3s = files.filter(f => f && f.name && /\.mp3$/i.test(f.name) && !/_64kb\.mp3$/i.test(f.name));
+    const audioFiles = (mp3s.length ? mp3s : files.filter(f => f && f.name && /\.(mp3|ogg|m4a)$/i.test(f.name)))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar', { numeric: true }));
+    return audioFiles.map((f, i) => ({
+      id: `starc_${identifier}_${i}`,
+      title: cleanTitle(f.name, f.title),
+      dur: fmtLen(f.length),
+      sizeMb: f.size ? (parseFloat(f.size) / 1048576).toFixed(1) + ' MB' : '',
+      url: `https://archive.org/download/${encodeURIComponent(identifier)}/${f.name.split('/').map(encodeURIComponent).join('/')}`
+    }));
+  }
+
+  async function loadStoryScholar(sch) {
+    const box = document.getElementById('v104StoryScholarEps');
+    if (!box) return;
+    if (storyAudioCache[sch.id]) {
+      renderStoryScholarEps(sch, storyAudioCache[sch.id]);
+      return;
+    }
+    box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-secondary);">⏳ جاري جلب قصص <strong>${sch.name}</strong> من الأرشيف الصوتي...</div>`;
+    let items = [];
+    for (const aid of sch.archiveIds) {
+      try {
+        const list = await fetchStoryArchive(aid);
+        if (list.length > 0) { items = list; break; }
+      } catch {}
+    }
+    storyAudioCache[sch.id] = items;
+    renderStoryScholarEps(sch, items);
+  }
+
+  function renderStoryScholarEps(sch, allEps) {
+    const box = document.getElementById('v104StoryScholarEps');
+    if (!box) return;
+    if (!allEps.length) {
+      box.innerHTML = `<div class="v10-panel-card" style="text-align:center;">
+        <div style="margin-bottom:10px;color:var(--text-secondary);">تعذّر جلب حلقات هذا الشيخ حالياً — جرّب الإذاعة المباشرة أو إعادة المحاولة:</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary" id="v104RetryStSch">🔄 إعادة المحاولة</button>
+          <a class="btn btn-sm btn-gold" href="${sch.yt}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ يوتيوب</a>
+        </div></div>`;
+      const rt = document.getElementById('v104RetryStSch');
+      if (rt) rt.onclick = () => { delete storyAudioCache[sch.id]; loadStoryScholar(sch); };
+      return;
+    }
+    const q = v104AudioSearch.trim().toLowerCase();
+    const filtered = q ? allEps.filter(e => e.title.toLowerCase().includes(q)) : allEps;
+    const shown = filtered.slice(0, v104AudioLimit);
+
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <span style="font-size:12.5px;color:var(--gold,#fbbf24);font-weight:800;">🎧 متاح ${filtered.length} قصة وحلقة صوتية MP3</span>
+        <input type="search" id="v104AudioStorySearch" class="v10-search-input" style="max-width:260px;margin:0;" placeholder="ابحث باسم القصة أو النبي..." value="${v104AudioSearch.replace(/"/g, '&quot;')}" />
+      </div>
+      <div class="v10-stories-grid">
+        ${shown.map((ep, idx) => `
+          <div class="v10-story-item">
+            <div class="v10-story-t">${idx + 1}. ${ep.title}</div>
+            <div class="v10-story-s" style="margin-bottom:8px;">${[ep.dur, ep.sizeMb, 'MP3 مباشر'].filter(Boolean).join(' • ')}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" data-step-play="${idx}">▶ تشغيل</button>
+              <button type="button" class="btn btn-sm" data-step-q="${idx}">+ طابور</button>
+              <a class="btn btn-sm" href="${ep.url}" target="_blank" rel="noopener" style="text-decoration:none;">⬇️ MP3</a>
+            </div>
+          </div>`).join('') || '<div style="padding:12px;color:var(--text-secondary);">لا توجد قصة مطابقة للبحث</div>'}
+      </div>
+      ${shown.length < filtered.length ? `<div style="text-align:center;margin-top:12px;"><button type="button" class="btn btn-sm btn-gold" id="v104MoreStEps">عرض المزيد (${shown.length} من ${filtered.length}) ⌄</button></div>` : ''}`;
+
+    const si = document.getElementById('v104AudioStorySearch');
+    if (si) {
+      si.oninput = () => {
+        v104AudioSearch = si.value; v104AudioLimit = 24;
+        const pos = si.selectionStart;
+        renderStoryScholarEps(sch, allEps);
+        const ni = document.getElementById('v104AudioStorySearch');
+        if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} }
+      };
+    }
+    const lm = document.getElementById('v104MoreStEps');
+    if (lm) lm.onclick = () => { v104AudioLimit += 24; renderStoryScholarEps(sch, allEps); };
+
+    box.querySelectorAll('[data-step-play]').forEach(b => {
+      b.onclick = () => {
+        const ep = shown[parseInt(b.getAttribute('data-step-play'), 10)];
+        if (ep) playStation({ id: ep.id, name: `${ep.title} — ${sch.name}`, url: ep.url, group: 'قصص الأنبياء والصحابة', isRecorded: true });
+      };
+    });
+    box.querySelectorAll('[data-step-q]').forEach(b => {
+      b.onclick = () => {
+        const ep = shown[parseInt(b.getAttribute('data-step-q'), 10)];
+        if (ep && window.v10AddToQueue) window.v10AddToQueue({ id: ep.id, name: `${ep.title} — ${sch.name}`, url: ep.url, group: 'قصص الأنبياء والصحابة', isRecorded: true });
+      };
+    });
+  }
+
+  // Override v10OpenStory to also wire "🎙️ اسمعها بصوت شيخ" button
+  const origOpenStory = window.v10OpenStory;
+  window.v10OpenStory = function(storyId) {
+    if (origOpenStory) origOpenStory(storyId);
+    const schBtn = document.getElementById('v10StoryScholarsBtn');
+    if (schBtn) {
+      schBtn.onclick = () => {
+        const titleTxt = (document.getElementById('v10StoryTitle')?.textContent || '').replace(/عليه السلام|رضي الله عنه|رضي الله عنها|ﷺ|خاتم الأنبياء|أم المؤمنين|قصة نبي الله|قصة خليل الله|قصة كليم الله|سيرة/g, '').trim();
+        const firstWord = titleTxt.split(/\s+/)[0] || '';
+        if (typeof closeModal === 'function') closeModal('v10StoryModal');
+        v104StoryTab = 'audio';
+        v104ActiveAudioScholar = STORY_SCHOLARS[0].id;
+        v104AudioSearch = firstWord;
+        v104AudioLimit = 24;
+        if (typeof switchCategory === 'function') switchCategory('STORIES');
+        else window.v10RenderStoriesView();
+      };
+    }
+  };
+
+  window.v10RenderStoriesView = function() {
+    const panel = document.getElementById('storiesPanel');
+    if (!panel) return;
+    const prophets = (window.V10_STORIES && window.V10_STORIES.prophets) || [];
+    const companions = (window.V10_STORIES && window.V10_STORIES.companions) || [];
+
+    // Live Radio Banner ALWAYS preserved at the top!
+    let innerBody = '';
+    if (v104StoryTab === 'audio') {
+      if (v104ActiveAudioScholar) {
+        const sch = STORY_SCHOLARS.find(x => x.id === v104ActiveAudioScholar) || STORY_SCHOLARS[0];
+        innerBody = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <strong style="color:var(--gold,#fbbf24);font-size:15px;">🎙️ ${sch.name}</strong>
+              <div style="font-size:12px;color:var(--text-secondary);">${sch.title}</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="v104BackStorySch">← كل مشايخ القصص (${STORY_SCHOLARS.length})</button>
+          </div>
+          <div id="v104StoryScholarEps"></div>`;
+      } else {
+        innerBody = `
+          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">اختر الشيخ المفضل لديك لعرض كل قصص الأنبياء والصحابة والسيرة بصوته (MP3 مباشر داخل الراديو):</div>
+          <div class="v10-stories-grid">
+            ${STORY_SCHOLARS.map(s => `
+              <div class="v10-story-item" data-st-sch="${s.id}">
+                <div class="v10-story-t">🎙️ ${s.name}</div>
+                <div class="v10-story-s">${s.title}</div>
+              </div>`).join('')}
+          </div>`;
+      }
+    } else {
+      let list = v104StoryTab === 'prophets' ? prophets : (v104StoryTab === 'companions' ? companions : [...prophets, ...companions]);
+      const q = v104StorySearch.trim();
+      if (q) list = list.filter(x => x.title.includes(q) || x.sub.includes(q) || x.body.includes(q));
+      innerBody = `
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <input type="search" id="v104StoriesSearch" class="v10-search-input" style="max-width:280px;margin:0;" placeholder="ابحث باسم نبي أو صحابي..." value="${v104StorySearch.replace(/"/g, '&quot;')}" />
+        </div>
+        <div class="v10-stories-grid">
+          ${list.map((st, idx) => `
+            <div class="v10-story-item" onclick="window.v10OpenStory('${st.id}')">
+              <div class="v10-story-t">${idx + 1}. ${st.title}</div>
+              <div class="v10-story-s">${st.sub}</div>
+            </div>`).join('') || '<div style="color:var(--text-secondary);padding:12px;">لا توجد قصة مطابقة للبحث</div>'}
+        </div>`;
+    }
+
+    panel.innerHTML = `
+      <div class="v10-hub-hero">
+        <div class="v10-hub-badge">📖 50 قصة أوفلاين • 🎧 7 مشايخ MP3 • 📻 بث إذاعي مباشر</div>
+        <h3>موسوعة قصص الأنبياء والصحابة (مقروءة وصوتية)</h3>
+        <p>اقرأ جميع قصص الأنبياء الـ 25 والصحابة الـ 25 أوفلاين مع العِبرة، أو استمع لها بصوت 7 مشايخ مختلفين أو عبر البث الإذاعي المباشر 24 ساعة.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-sm btn-primary" id="v104LiveAnbiya">📻 إذاعة قصص الأنبياء (مباشر)</button>
+          <button type="button" class="btn btn-sm btn-gold" id="v104LiveSahaba">📻 إذاعة صور من حياة الصحابة (مباشر)</button>
+        </div>
+      </div>
+
+      <div class="v10-panel-card" style="margin-top:0;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="btn btn-sm ${v104StoryTab==='prophets'?'btn-primary':''}" data-v104-sttab="prophets">🕌 قصص الأنبياء (${prophets.length})</button>
+          <button type="button" class="btn btn-sm ${v104StoryTab==='companions'?'btn-primary':''}" data-v104-sttab="companions">⚔️ قصص الصحابة (${companions.length})</button>
+          <button type="button" class="btn btn-sm ${v104StoryTab==='audio'?'btn-primary':''}" data-v104-sttab="audio">🎧 قصص صوتية بمشايخ مختلفين (${STORY_SCHOLARS.length})</button>
+          <button type="button" class="btn btn-sm ${v104StoryTab==='all'?'btn-primary':''}" data-v104-sttab="all">الكل (${prophets.length + companions.length})</button>
+        </div>
+        ${innerBody}
+      </div>`;
+
+    document.getElementById('v104LiveAnbiya').onclick = () => playStation({ id:'alanbiya', name:'إذاعة قصص الأنبياء', url:'https://backup.qurango.net/radio/alanbiya', group:'قصص الأنبياء والصحابة' });
+    document.getElementById('v104LiveSahaba').onclick = () => playStation({ id:'sahabah', name:'صور من حياة الصحابة والتابعين', url:'https://backup.qurango.net/radio/sahabah', group:'قصص الأنبياء والصحابة' });
+
+    panel.querySelectorAll('[data-v104-sttab]').forEach(b => {
+      b.onclick = () => {
+        v104StoryTab = b.getAttribute('data-v104-sttab');
+        if (v104StoryTab !== 'audio') v104ActiveAudioScholar = null;
+        window.v10RenderStoriesView();
+      };
+    });
+
+    const si = document.getElementById('v104StoriesSearch');
+    if (si) {
+      si.oninput = () => {
+        v104StorySearch = si.value;
+        const pos = si.selectionStart;
+        window.v10RenderStoriesView();
+        const ni = document.getElementById('v104StoriesSearch');
+        if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} }
+      };
+    }
+
+    panel.querySelectorAll('[data-st-sch]').forEach(el => {
+      el.onclick = () => {
+        v104ActiveAudioScholar = el.getAttribute('data-st-sch');
+        v104AudioSearch = ''; v104AudioLimit = 24;
+        window.v10RenderStoriesView();
+      };
+    });
+
+    const bk = document.getElementById('v104BackStorySch');
+    if (bk) bk.onclick = () => { v104ActiveAudioScholar = null; v104AudioSearch = ''; window.v10RenderStoriesView(); };
+
+    if (v104StoryTab === 'audio' && v104ActiveAudioScholar) {
+      const sch = STORY_SCHOLARS.find(x => x.id === v104ActiveAudioScholar) || STORY_SCHOLARS[0];
+      loadStoryScholar(sch);
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // 2. FRIDAY BLESSING CARD ON HOME SCREEN + AUTOMATIC FRIDAY NOTIFICATION
+  // --------------------------------------------------------------------------
+  function isFridayBlessingTime() {
+    const now = new Date();
+    const day = now.getDay(); // 4 = Thu, 5 = Fri
+    return (day === 5) || (day === 4 && now.getHours() >= 17);
+  }
+
+  function openFridayDuasModal() {
+    const body = document.getElementById('v104FridayDuaBody');
+    if (!body) return;
+    body.innerHTML = FRIDAY_DUAS.map((d, i) => `
+      <div class="v10-panel-card" style="margin-top:${i===0?0:10}px;">
+        <div style="font-family:Amiri,Cairo,serif;font-size:18px;line-height:1.9;margin-bottom:8px;">${d}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" data-fdua-copy="${i}">📋 نسخ الدعاء</button>
+          <button type="button" class="btn btn-sm btn-primary" data-fdua-share="${i}">📤 مشاركة كتذكرة</button>
+        </div>
+      </div>`).join('');
+    body.querySelectorAll('[data-fdua-copy]').forEach(b => {
+      b.onclick = () => {
+        const txt = FRIDAY_DUAS[parseInt(b.getAttribute('data-fdua-copy'), 10)];
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        if (typeof showToast === 'function') showToast('📋 تم نسخ الدعاء');
+      };
+    });
+    body.querySelectorAll('[data-fdua-share]').forEach(b => {
+      b.onclick = () => {
+        const txt = FRIDAY_DUAS[parseInt(b.getAttribute('data-fdua-share'), 10)];
+        if (typeof window.v8OpenShareSheet === 'function') {
+          window.v8OpenShareSheet({ header: '🕌 دعاء يوم الجمعة المبارك', body: txt, footer: 'ساعة الاستجابة', plainText: txt + '\n— يونس راديو' });
+        }
+      };
+    });
+    document.getElementById('v104FridayDuaModal').classList.add('open');
+  }
+
+  function injectHomeFridayCard() {
+    const homeEl = document.getElementById('homePanel');
+    if (!homeEl || !isFridayBlessingTime()) return;
+    if (document.getElementById('v104HomeFridayCard')) return;
+
+    const salKey = 'younis_fri_salawat_' + new Date().toISOString().slice(0, 10);
+    let salCount = parseInt(localStorage.getItem(salKey) || '0', 10) || 0;
+
+    const card = document.createElement('div');
+    card.id = 'v104HomeFridayCard';
+    card.className = 'friday-special-card v104-home-friday';
+    card.innerHTML = `
+      <div class="myday-card-head">
+        <div>
+          <div class="myday-card-title">🕌 جمعة مباركة — لا تنسَ سورة الكهف وساعة الاستجابة</div>
+          <div style="font-size:12.5px; color:var(--text-secondary);">«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين» • أكثر من الصلاة على النبي ﷺ</div>
+        </div>
+        <span class="pill" style="color:var(--gold); border-color:rgba(251,191,36,0.5);">جمعة مباركة ✨</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+        <button type="button" class="btn btn-sm btn-primary" id="v104FriReadKahf">📖 قراءة سورة الكهف</button>
+        <button type="button" class="btn btn-sm btn-gold" id="v104FriListenKahf">🎧 سماع سورة الكهف</button>
+        <button type="button" class="btn btn-sm" id="v104FriDuasBtn">🤲 أدعية ساعة الاستجابة</button>
+        <button type="button" class="btn btn-sm" id="v104FriSalawatBtn">🤍 صلّيت على النبي ﷺ (${salCount})</button>
+      </div>`;
+
+    const lastPlayed = document.getElementById('v98HomeLastPlayedCard');
+    if (lastPlayed && lastPlayed.parentElement === homeEl) {
+      lastPlayed.insertAdjacentElement('afterend', card);
+    } else {
+      homeEl.insertBefore(card, homeEl.firstChild);
+    }
+
+    document.getElementById('v104FriReadKahf').onclick = () => {
+      if (typeof switchCategory === 'function') switchCategory('MUSHAF');
+      setTimeout(() => {
+        if (typeof window.v7OpenMushafSurah === 'function') window.v7OpenMushafSurah(18);
+        else if (typeof window.v7GoToMushafPage === 'function') window.v7GoToMushafPage(293);
+      }, 200);
+    };
+    document.getElementById('v104FriListenKahf').onclick = () => {
+      const all = (typeof getAllLocalStations === 'function') ? getAllLocalStations() : [];
+      const rec = all.find(s => s.id === 'mohammed-siddiq-alminshawi') || all.find(s => s.surahs);
+      if (rec && typeof playSurah === 'function') playSurah(rec, 18);
+      else playStation({ id:'kahf_quick', name:'سورة الكهف كاملة — ماهر المعيقلي', url:'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/018.mp3', group:'يوم الجمعة', isRecorded: true });
+    };
+    document.getElementById('v104FriDuasBtn').onclick = openFridayDuasModal;
+    document.getElementById('v104FriSalawatBtn').onclick = function() {
+      salCount++;
+      localStorage.setItem(salKey, String(salCount));
+      this.textContent = `🤍 صلّيت على النبي ﷺ (${salCount})`;
+      if (typeof showToast === 'function' && salCount % 10 === 0) showToast(`✨ اللهم صلِّ وسلم على نبينا محمد (${salCount})`);
+    };
+  }
+
+  function triggerFridayNotificationOnceToday() {
+    if (!isFridayBlessingTime()) return;
+    const todayKey = 'younis_fri_notif_' + new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem(todayKey)) return;
+    localStorage.setItem(todayKey, '1');
+
+    const title = '🕌 جمعة مباركة — تذكير سورة الكهف والدعاء';
+    const body = 'لا تنسَ قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ وتحرّي ساعة الاستجابة قبل المغرب.';
+    setTimeout(() => {
+      if (typeof showToast === 'function') showToast(title);
+      if (window.AndroidBridge && typeof window.AndroidBridge.postFridayNotification === 'function') {
+        try { window.AndroidBridge.postFridayNotification(title, body); } catch {}
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.notifyIslandEvent === 'function') {
+        try { window.AndroidBridge.notifyIslandEvent('friday', title, body, ''); } catch {}
+      }
+      if (window.chrome && window.chrome.webview) {
+        try { window.chrome.webview.postMessage({ type: 'prayerAlert', payload: { kind: 'friday', prayerName: title, message: body, seq: Date.now() } }); } catch {}
+      }
+    }, 2200);
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. IN-APP ANDROID APK UPDATER WITH REAL LIVE PROGRESS (0% -> 100% -> INSTALL!)
+  // --------------------------------------------------------------------------
+  window.v10OnUpdateProgress = function(pct, statusMsg) {
+    const bar = document.getElementById('v10UpdateBanner');
+    if (!bar) return;
+    bar.style.display = 'flex';
+    const txtEl = bar.querySelector('.v104-upd-txt');
+    const btnEl = bar.querySelector('.v104-upd-btn');
+    if (txtEl) txtEl.textContent = statusMsg || `⏳ جاري تحميل التحديث... ${pct}%`;
+    if (btnEl) {
+      if (pct >= 0 && pct < 100) {
+        btnEl.textContent = `${pct}%`;
+        btnEl.disabled = true;
+      } else {
+        btnEl.disabled = false;
+        btnEl.textContent = pct === 100 ? '✅ تثبيت الآن' : '🔄 إعادة المحاولة';
+      }
+    }
+  };
+
+  window.v10ShowUpdateBanner = function(tag, url, label) {
+    const bar = document.getElementById('v10UpdateBanner');
+    if (!bar) return;
+    bar.style.display = 'flex';
+    const isNativeAnd = !!(window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallUpdate === 'function');
+    if (isNativeAnd) {
+      bar.innerHTML = `
+        <span class="v104-upd-txt">🚀 ${label || ('تحديث جديد متاح ليونس راديو: ' + tag)}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn btn-sm btn-gold v104-upd-btn" id="v104NativeUpdBtn">⬇️ تحديث وتثبيت الآن</button>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('v10UpdateBanner').style.display='none'">✕</button>
+        </div>`;
+      const nb = document.getElementById('v104NativeUpdBtn');
+      if (nb) nb.onclick = () => {
+        nb.disabled = true; nb.textContent = '0%';
+        window.AndroidBridge.downloadAndInstallUpdate(url, tag || 'latest');
+      };
+    } else {
+      bar.innerHTML = `
+        <span class="v104-upd-txt">🚀 ${label || ('تحديث جديد متاح ليونس راديو: ' + tag)}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <a class="btn btn-sm btn-gold" href="${url}" target="_blank" rel="noopener" style="text-decoration:none;">⬇️ تحديث الآن</a>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('v10UpdateBanner').style.display='none'">✕</button>
+        </div>`;
+    }
+  };
+
+  // Hook Home view so Friday card appears automatically whenever Home renders
+  if (typeof window.v8RenderHomeView === 'function') {
+    const origH4 = window.v8RenderHomeView;
+    window.v8RenderHomeView = function() { origH4(); injectHomeFridayCard(); };
+  }
+
+  function bootV104() {
+    injectHomeFridayCard();
+    triggerFridayNotificationOnceToday();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV104);
+  else bootV104();
 })();

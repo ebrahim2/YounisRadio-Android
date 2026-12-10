@@ -1,4 +1,4 @@
-const CACHE_NAME = 'younis-radio-v10.3';
+const CACHE_NAME = 'younis-radio-v10.4';
 const OFFLINE_AUDIO_CACHE = 'younis-offline-surahs-v4';
 const APP_SHELL = [
   './',
