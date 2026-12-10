@@ -51,17 +51,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     companion object {
         const val BROADCAST_CMD = "com.younis.radio.HOST_CMD"
         const val PRAYER_CHANNEL_ID = "younis_prayer_persistent_v8"
-        const val UPDATE_CHANNEL_ID = "younis_updates_v10"
+        const val UPDATE_CHANNEL_ID = "younis_updates_v11"
+        const val EXTRA_AUTO_UPDATE_URL = "auto_update_url"
+        const val EXTRA_AUTO_UPDATE_TAG = "auto_update_tag"
         const val PRAYER_NOTIF_ID = 5102
         const val UPDATE_NOTIF_ID = 5103
         private const val REQ_PERMS = 5110
-        private const val CURRENT_VERSION_NUM = 10.4
-        private const val CURRENT_VERSION_CODE = 104
+        private const val CURRENT_VERSION_NUM = 11.0
+        private const val CURRENT_VERSION_CODE = 110
         private const val FRIDAY_NOTIF_ID = 5104
     }
 
     private lateinit var webView: WebView
     private var serviceStarted = false
+    private var lastUpdateCheckMs = 0L
+    private var pendingAutoUpdateUrl: String? = null
+    private var pendingAutoUpdateTag: String? = null
     private var customVideoView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -186,7 +191,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             metaPrefs.edit().putInt("last_ver", CURRENT_VERSION_CODE).apply()
         }
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
-        checkGitHubUpdateInBackground()
+        checkGitHubUpdateInBackground(manual = false)
     }
 
     // --- Native Compass Sensor Callbacks ---
@@ -256,6 +261,29 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
+    override fun onResume() {
+        super.onResume()
+        val now = System.currentTimeMillis()
+        if (now - lastUpdateCheckMs > 2 * 60 * 60 * 1000L) {
+            checkGitHubUpdateInBackground(manual = false)
+        }
+        handleUpdateIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleUpdateIntent(intent)
+    }
+
+    private fun handleUpdateIntent(inIntent: Intent?) {
+        val u = inIntent?.getStringExtra(EXTRA_AUTO_UPDATE_URL) ?: return
+        val t = inIntent.getStringExtra(EXTRA_AUTO_UPDATE_TAG) ?: "latest"
+        inIntent.removeExtra(EXTRA_AUTO_UPDATE_URL)
+        inIntent.removeExtra(EXTRA_AUTO_UPDATE_TAG)
+        startInAppApkDownload(u, t)
+    }
+
     override fun onPause() {
         stopNativeCompass()
         super.onPause()
@@ -265,25 +293,58 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(PRAYER_CHANNEL_ID, "مواقيت الصلاة الدائمة (العداد التنازلي)", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
-            nm.createNotificationChannel(NotificationChannel(UPDATE_CHANNEL_ID, "تحديثات يونس راديو", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(UPDATE_CHANNEL_ID, "تحديثات يونس راديو (مهمة)", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) })
         }
     }
 
-    private fun checkGitHubUpdateInBackground() {
+    private fun fetchLatestReleaseTagDualSource(): String {
+        // Source 1: Direct GitHub /releases/latest HTTP 302 redirect (ZERO API Rate Limit 403!)
+        try {
+            val conn = URL("https://github.com/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 9000
+            conn.readTimeout = 9000
+            conn.setRequestProperty("User-Agent", "YounisRadioAndroid/11.0")
+            val code = conn.responseCode
+            val loc = conn.getHeaderField("Location") ?: ""
+            conn.disconnect()
+            if (code in 301..308 && loc.contains("/tag/")) {
+                val tag = loc.substringAfterLast("/tag/").substringBefore("?").trim()
+                if (tag.isNotBlank()) return tag
+            }
+        } catch (_: Exception) {}
+
+        // Source 2: GitHub REST API fallback
+        try {
+            val conn = URL("https://api.github.com/repos/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection
+            conn.connectTimeout = 9000
+            conn.readTimeout = 9000
+            conn.setRequestProperty("User-Agent", "YounisRadioAndroid/11.0")
+            if (conn.responseCode == 200) {
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
+                val tag = JSONObject(body).optString("tag_name", "").trim()
+                if (tag.isNotBlank()) return tag
+            }
+        } catch (_: Exception) {}
+        return ""
+    }
+
+    private fun checkGitHubUpdateInBackground(manual: Boolean = false) {
+        lastUpdateCheckMs = System.currentTimeMillis()
         Thread {
             try {
-                Thread.sleep(5000L)
-                val conn = URL("https://api.github.com/repos/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection
-                conn.connectTimeout = 8000; conn.readTimeout = 8000
-                conn.setRequestProperty("User-Agent", "YounisRadioAndroid/10.4")
-                if (conn.responseCode != 200) return@Thread
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
-                val tag = JSONObject(body).optString("tag_name", "").trim()
+                if (!manual) Thread.sleep(3500L)
+                val tag = fetchLatestReleaseTagDualSource()
                 val num = tag.replace("v", "", ignoreCase = true).toDoubleOrNull() ?: 0.0
                 if (num > CURRENT_VERSION_NUM) {
                     val apkUrl = "https://github.com/ebrahim2/YounisRadio-Android/releases/latest/download/Younis-Radio-Android.apk"
                     runOnUiThread {
                         postUpdateNotification(tag, apkUrl)
+                        webView.evaluateJavascript(
+                            "if (window.v10ShowUpdateBanner) window.v10ShowUpdateBanner(${JSONObject.quote(tag)}, ${JSONObject.quote(apkUrl)}, ${JSONObject.quote("🚀 تحديث جديد متاح ليونس راديو ($tag)!")});",
+                            null
+                        )
                         if (FloatingIslandService.isRunning) {
                             val bSvc = Intent(this, FloatingIslandService::class.java).apply {
                                 action = FloatingIslandService.ACTION_EVENT
@@ -295,8 +356,18 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                             try { startService(bSvc) } catch (_: Exception) {}
                         }
                     }
+                } else if (manual) {
+                    runOnUiThread {
+                        Toast.makeText(this, "✅ أنت تستخدم أحدث إصدار حالياً (v$CURRENT_VERSION_NUM)", Toast.LENGTH_SHORT).show()
+                    }
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+                if (manual) {
+                    runOnUiThread {
+                        Toast.makeText(this, "تعذّر فحص التحديثات — تأكد من الاتصال بالإنترنت", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
         }.start()
     }
 
@@ -304,12 +375,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-        val dlPi = PendingIntent.getActivity(this, 25, Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        // Tapping notification opens MainActivity and launches In-App APK Downloader directly!
+        val tapIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_AUTO_UPDATE_URL, apkUrl)
+            putExtra(EXTRA_AUTO_UPDATE_TAG, tag)
+        }
+        val dlPi = PendingIntent.getActivity(this, 25, tapIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notif = NotificationCompat.Builder(this, UPDATE_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("🚀 تحديث جديد ليونس راديو ($tag)")
-            .setContentText("اضغط هنا لتحميل وتثبيت أحدث إصدار مباشرة")
-            .setAutoCancel(true).setContentIntent(dlPi).build()
+            .setContentText("اضغط هنا للتحميل والتثبيت المباشر داخل التطبيق")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setAutoCancel(true)
+            .setContentIntent(dlPi)
+            .build()
         getSystemService(NotificationManager::class.java).notify(UPDATE_NOTIF_ID, notif)
     }
 
@@ -440,79 +521,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         @JavascriptInterface
+        fun checkUpdateNow() {
+            checkGitHubUpdateInBackground(manual = true)
+        }
+
+        @JavascriptInterface
         fun downloadAndInstallUpdate(apkUrl: String, versionTag: String) {
-            Thread {
-                try {
-                    emitUpdateProgress(2, "⏳ جاري الاتصال بخادم التحديث...")
-                    val dir = File(cacheDir, "updates").apply { if (!exists()) mkdirs() }
-                    val apkFile = File(dir, "younis-update.apk")
-                    if (apkFile.exists()) apkFile.delete()
-
-                    // Follow GitHub Release redirects reliably
-                    var currentUrl = apkUrl
-                    var conn: HttpURLConnection? = null
-                    for (hop in 0..6) {
-                        val c = URL(currentUrl).openConnection() as HttpURLConnection
-                        c.instanceFollowRedirects = false
-                        c.connectTimeout = 15000
-                        c.readTimeout = 30000
-                        c.setRequestProperty("User-Agent", "YounisRadioAndroid/10.4")
-                        val code = c.responseCode
-                        if (code in 301..308) {
-                            val loc = c.getHeaderField("Location") ?: break
-                            currentUrl = URL(URL(currentUrl), loc).toString()
-                            c.disconnect()
-                        } else {
-                            conn = c
-                            break
-                        }
-                    }
-
-                    val activeConn = conn ?: throw Exception("Connection failed")
-                    if (activeConn.responseCode !in 200..299) throw Exception("HTTP ${activeConn.responseCode}")
-                    val totalBytes = activeConn.contentLengthLong
-                    var downloaded = 0L
-                    var lastPct = -1
-
-                    activeConn.inputStream.use { input ->
-                        FileOutputStream(apkFile).use { out ->
-                            val buf = ByteArray(16384)
-                            while (true) {
-                                val read = input.read(buf)
-                                if (read <= 0) break
-                                out.write(buf, 0, read)
-                                downloaded += read
-                                val pct = if (totalBytes > 0L) ((downloaded * 100L) / totalBytes).toInt().coerceIn(1, 99) else 50
-                                if (pct != lastPct) {
-                                    lastPct = pct
-                                    emitUpdateProgress(pct, "⬇️ جاري تحميل التحديث ($versionTag)... $pct%")
-                                }
-                            }
-                            out.flush()
-                        }
-                    }
-                    activeConn.disconnect()
-
-                    if (!apkFile.exists() || apkFile.length() < 100_000L) throw Exception("Incomplete APK")
-                    emitUpdateProgress(100, "✅ اكتمل التحميل — جاري فتح شاشة التثبيت...")
-
-                    runOnUiThread {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-                            Toast.makeText(this@MainActivity, "فعّل السماح بتثبيت التحديثات لـ يونس راديو ثم ارجع واضغط تثبيت الآن", Toast.LENGTH_LONG).show()
-                            try {
-                                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-                            } catch (_: Exception) {}
-                            return@runOnUiThread
-                        }
-                        launchApkInstaller(apkFile)
-                    }
-                } catch (_: Exception) {
-                    emitUpdateProgress(-1, "تعذّر إكمال التحميل التلقائي — جاري الفتح عبر المتصفح")
-                    runOnUiThread {
-                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))) } catch (_: Exception) {}
-                    }
-                }
-            }.start()
+            startInAppApkDownload(apkUrl, versionTag)
         }
 
         @JavascriptInterface
@@ -562,6 +577,82 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     override fun onBackPressed() {
         webView.evaluateJavascript("window.v8HandleAndroidBack ? window.v8HandleAndroidBack() : false;") { result -> if (result != "true") moveTaskToBack(true) }
     }
+
+    private fun startInAppApkDownload(apkUrl: String, versionTag: String) {
+            Thread {
+                try {
+                    emitUpdateProgress(2, "⏳ جاري الاتصال بخادم التحديث...")
+                    val dir = File(cacheDir, "updates").apply { if (!exists()) mkdirs() }
+                    val apkFile = File(dir, "younis-update.apk")
+                    if (apkFile.exists()) apkFile.delete()
+
+                    // Follow GitHub Release redirects reliably
+                    var currentUrl = apkUrl
+                    var conn: HttpURLConnection? = null
+                    for (hop in 0..6) {
+                        val c = URL(currentUrl).openConnection() as HttpURLConnection
+                        c.instanceFollowRedirects = false
+                        c.connectTimeout = 15000
+                        c.readTimeout = 30000
+                        c.setRequestProperty("User-Agent", "YounisRadioAndroid/11.0")
+                        val code = c.responseCode
+                        if (code in 301..308) {
+                            val loc = c.getHeaderField("Location") ?: break
+                            currentUrl = URL(URL(currentUrl), loc).toString()
+                            c.disconnect()
+                        } else {
+                            conn = c
+                            break
+                        }
+                    }
+
+                    val activeConn = conn ?: throw Exception("Connection failed")
+                    if (activeConn.responseCode !in 200..299) throw Exception("HTTP ${activeConn.responseCode}")
+                    val totalBytes = activeConn.contentLengthLong
+                    var downloaded = 0L
+                    var lastPct = -1
+
+                    activeConn.inputStream.use { input ->
+                        FileOutputStream(apkFile).use { out ->
+                            val buf = ByteArray(16384)
+                            while (true) {
+                                val read = input.read(buf)
+                                if (read <= 0) break
+                                out.write(buf, 0, read)
+                                downloaded += read
+                                val pct = if (totalBytes > 0L) ((downloaded * 100L) / totalBytes).toInt().coerceIn(1, 99) else 50
+                                if (pct != lastPct) {
+                                    lastPct = pct
+                                    emitUpdateProgress(pct, "⬇️ جاري تحميل التحديث ($versionTag)... $pct%")
+                                }
+                            }
+                            out.flush()
+                        }
+                    }
+                    activeConn.disconnect()
+
+                    if (!apkFile.exists() || apkFile.length() < 100_000L) throw Exception("Incomplete APK")
+                    emitUpdateProgress(100, "✅ اكتمل التحميل — جاري فتح شاشة التثبيت...")
+
+                    runOnUiThread {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+                            Toast.makeText(this, "فعّل السماح بتثبيت التحديثات لـ يونس راديو ثم ارجع واضغط تثبيت الآن", Toast.LENGTH_LONG).show()
+                            try {
+                                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                            } catch (_: Exception) {}
+                            return@runOnUiThread
+                        }
+                        launchApkInstaller(apkFile)
+                    }
+                } catch (_: Exception) {
+                    emitUpdateProgress(-1, "تعذّر إكمال التحميل التلقائي — جاري الفتح عبر المتصفح")
+                    runOnUiThread {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))) } catch (_: Exception) {}
+                    }
+                }
+            }.start()
+        }
+
 
     private fun emitUpdateProgress(pct: Int, msg: String) {
         runOnUiThread {

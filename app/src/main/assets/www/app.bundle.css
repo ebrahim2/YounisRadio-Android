@@ -6348,3 +6348,465 @@ body.v10-android-apk #dynamicIsland {
   margin: 0 !important;
   box-sizing: border-box !important;
 }
+
+
+/* ===== v11.0 SIDEBAR ACCORDIONS, RECLAIMED BOTTOM 96px, 3-MODE VISUAL GRID/LIST & HERITAGE ===== */
+
+/* 1. Reclaim 96px Empty Space at Bottom When Player is Hidden + Slimmer 244px Desktop Sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    grid-template-columns: 244px 1fr !important;
+    transition: height 0.24s ease;
+  }
+  body.v8-player-hidden .app-shell {
+    height: 100vh !important;
+  }
+  body:not(.v8-player-hidden) .app-shell {
+    height: calc(100vh - var(--player-h)) !important;
+  }
+}
+
+/* 2. Collapsible Sidebar Accordions (Clean & Compact) */
+.nav-acc-group {
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+  margin-bottom: 4px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.nav-acc-group.has-active {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.07);
+}
+.nav-acc-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: right;
+}
+.nav-acc-head:hover { background: rgba(255, 255, 255, 0.05); }
+.nav-acc-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.nav-acc-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.nav-acc-chevron {
+  display: inline-block;
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: transform 0.22s ease;
+}
+.nav-acc-group.is-open .nav-acc-chevron,
+.v11-tools-acc-head.is-open .nav-acc-chevron {
+  transform: rotate(180deg);
+  color: var(--accent, #34d399);
+}
+.nav-acc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 5px 5px;
+}
+.nav-acc-group:not(.is-open) .nav-acc-body { display: none; }
+.nav-item.nav-sub-item {
+  padding: 7px 10px !important;
+  font-size: 12.5px !important;
+  border-radius: 10px !important;
+}
+.v11-tools-acc-head {
+  margin-top: 8px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+}
+.sidebar-tools.v11-tools-collapsed {
+  display: none !important;
+}
+
+/* 3. Quick Filter Pills Strip Above Radio Stations */
+.v11-quick-filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  scrollbar-width: none;
+}
+.v11-quick-filters::-webkit-scrollbar { display: none; }
+.v11-view-toggle-btn {
+  border: 1px solid rgba(52, 211, 153, 0.4) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: var(--text-primary) !important;
+  font-weight: 800 !important;
+  white-space: nowrap;
+}
+
+/* 4. Station Square Cover Art / Logos + Monogram Fallback */
+.v11-cover-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px !important;
+  padding: 0 !important;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+.v11-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #ffffff;
+}
+.v11-cover-art-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  box-sizing: border-box;
+  color: #ffffff;
+  gap: 2px;
+}
+.v11-cover-icon { font-size: 20px; line-height: 1; }
+.v11-cover-abbr {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v11-cover-sub {
+  font-size: 9px;
+  opacity: 0.84;
+  font-weight: 700;
+}
+
+/* ==================== VIEW MODE A: ☰ قائمة بالطول (SLEEK RADIO-EGYPT LIST) ==================== */
+body[data-view-mode="list"] .stations-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+body[data-view-mode="list"] .station-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 9px 12px !important;
+  border-radius: 15px !important;
+  cursor: pointer;
+}
+body[data-view-mode="list"] .station-card .card-top {
+  flex: 1 !important;
+  min-width: 0 !important;
+  margin-bottom: 0 !important;
+}
+body[data-view-mode="list"] .station-card .v11-cover-box {
+  width: 52px !important;
+  height: 52px !important;
+}
+body[data-view-mode="list"] .station-card .v11-cover-abbr,
+body[data-view-mode="list"] .station-card .v11-cover-sub { display: none !important; }
+body[data-view-mode="list"] .station-card .v11-cover-icon { font-size: 22px !important; }
+body[data-view-mode="list"] .station-card .card-actions {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+  flex-shrink: 0 !important;
+  gap: 5px !important;
+}
+body[data-view-mode="list"] .station-card .btn-play-main span:last-child { display: none; }
+body[data-view-mode="list"] .station-card .btn-play-main {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 99px !important;
+  justify-content: center !important;
+}
+
+/* ==================== VIEW MODE B: ⊞ شبكة صور كبيرة (LARGE COVER GRID) ==================== */
+body[data-view-mode="grid-lg"] .stations-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)) !important;
+  gap: 11px !important;
+}
+@media (max-width: 640px) {
+  body[data-view-mode="grid-lg"] .stations-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+body[data-view-mode="grid-lg"] .station-card,
+body[data-view-mode="grid-sm"] .station-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 8px !important;
+  gap: 7px !important;
+  border-radius: 16px !important;
+  cursor: pointer;
+}
+body[data-view-mode="grid-lg"] .station-card .card-top,
+body[data-view-mode="grid-sm"] .station-card .card-top {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  margin-bottom: 0 !important;
+}
+body[data-view-mode="grid-lg"] .station-card .card-title-group,
+body[data-view-mode="grid-sm"] .station-card .card-title-group {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+}
+body[data-view-mode="grid-lg"] .station-card .v11-cover-box,
+body[data-view-mode="grid-sm"] .station-card .v11-cover-box {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+}
+body[data-view-mode="grid-lg"] .station-card .v11-cover-icon { font-size: 32px !important; }
+body[data-view-mode="grid-lg"] .station-card .v11-cover-abbr { font-size: 12px !important; }
+body[data-view-mode="grid-lg"] .station-card .card-top-right,
+body[data-view-mode="grid-sm"] .station-card .card-top-right {
+  position: absolute !important;
+  top: 12px !important;
+  left: 12px !important;
+  z-index: 3 !important;
+}
+body[data-view-mode="grid-lg"] .station-card .fav-btn,
+body[data-view-mode="grid-sm"] .station-card .fav-btn {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 99px !important;
+  background: rgba(2, 10, 14, 0.72) !important;
+  backdrop-filter: blur(6px);
+  font-size: 13px !important;
+}
+body[data-view-mode="grid-lg"] .station-card .station-title {
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  min-height: 2.7em;
+}
+body[data-view-mode="grid-lg"] .station-card .station-group-tag {
+  justify-content: center !important;
+  font-size: 10.5px !important;
+}
+body[data-view-mode="grid-lg"] .station-card .card-actions {
+  justify-content: center !important;
+  gap: 5px !important;
+  padding-top: 4px !important;
+  margin-top: auto !important;
+}
+body[data-view-mode="grid-lg"] .station-card .btn-play-main {
+  flex: 1 !important;
+  font-size: 11.5px !important;
+  padding: 5px 6px !important;
+}
+body[data-view-mode="grid-lg"] .station-card .btn-pl-st,
+body[data-view-mode="grid-lg"] .station-card .btn-share-st { display: none !important; }
+
+/* ==================== VIEW MODE C: ▦ شبكة صور صغيرة مكثفة (COMPACT COVER GRID) ==================== */
+body[data-view-mode="grid-sm"] .stations-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (max-width: 640px) {
+  body[data-view-mode="grid-sm"] .stations-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+}
+body[data-view-mode="grid-sm"] .station-card {
+  padding: 6px !important;
+  gap: 5px !important;
+  border-radius: 13px !important;
+}
+body[data-view-mode="grid-sm"] .station-card .v11-cover-icon { font-size: 24px !important; }
+body[data-view-mode="grid-sm"] .station-card .v11-cover-abbr { font-size: 9.5px !important; }
+body[data-view-mode="grid-sm"] .station-card .v11-cover-sub { display: none !important; }
+body[data-view-mode="grid-sm"] .station-card .station-title {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+body[data-view-mode="grid-sm"] .station-card .station-group-tag { display: none !important; }
+body[data-view-mode="grid-sm"] .station-card .card-actions {
+  justify-content: center !important;
+  padding-top: 2px !important;
+  border-top: none !important;
+}
+body[data-view-mode="grid-sm"] .station-card .btn-play-main,
+body[data-view-mode="grid-sm"] .station-card .btn-pl-st,
+body[data-view-mode="grid-sm"] .station-card .btn-share-st { display: none !important; }
+body[data-view-mode="grid-sm"] .station-card .btn-surahs,
+body[data-view-mode="grid-sm"] .station-card .btn-save-dir {
+  width: 100% !important;
+  font-size: 10px !important;
+  padding: 3px 4px !important;
+}
+body[data-view-mode="grid-sm"] .station-card.playing {
+  box-shadow: 0 0 0 2px var(--accent, #34d399), 0 8px 20px rgba(16, 185, 129, 0.28) !important;
+}
+
+/* 5. Egyptian Radio Heritage & Audiobooks Visual Poster Grid (Respects 3-Mode Switcher!) */
+.v11-heritage-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.v11-heritage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.v11-heritage-head h4 {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--gold, #fbbf24);
+}
+.v11-cover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .v11-cover-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}
+body[data-view-mode="grid-sm"] .v11-cover-grid {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  body[data-view-mode="grid-sm"] .v11-cover-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+}
+body[data-view-mode="list"] .v11-cover-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.v11-poster-card {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 15px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.v11-poster-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold, #fbbf24);
+}
+.v11-poster-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.v11-poster-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v11-poster-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
+  padding: 8px;
+  text-align: center;
+}
+.v11-pf-icon { font-size: 32px; line-height: 1; }
+.v11-pf-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.v11-poster-play-dot {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  width: 28px;
+  height: 28px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.92);
+  color: #021a15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+}
+.v11-poster-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: center;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.v11-poster-sub {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+body[data-view-mode="list"] .v11-poster-card {
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 8px 10px !important;
+}
+body[data-view-mode="list"] .v11-poster-art {
+  width: 52px !important;
+  height: 52px !important;
+  flex-shrink: 0 !important;
+}
+body[data-view-mode="list"] .v11-poster-play-dot,
+body[data-view-mode="list"] .v11-pf-badge { display: none !important; }
+body[data-view-mode="list"] .v11-pf-icon { font-size: 22px !important; }
+body[data-view-mode="list"] .v11-poster-meta { flex: 1; min-width: 0; }
+body[data-view-mode="list"] .v11-poster-title,
+body[data-view-mode="list"] .v11-poster-sub { text-align: right !important; }

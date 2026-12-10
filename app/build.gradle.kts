@@ -11,8 +11,8 @@ android {
         applicationId = "com.younis.radio"
         minSdk = 24
         targetSdk = 34
-        versionCode = 104
-        versionName = "10.4"
+        versionCode = 110
+        versionName = "11.0"
     }
 
     signingConfigs {

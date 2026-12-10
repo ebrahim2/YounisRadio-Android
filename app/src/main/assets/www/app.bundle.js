@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v10.4';
+const APP_VERSION = 'v11.0';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -1178,6 +1178,20 @@ function switchCategory(catId, opts) {
   if (window.v98OnNavigate) window.v98OnNavigate(catId, opts);
 }
 
+const V11_NAV_GROUPS = [
+  { id: 'quran', icon: '📖', title: 'القرآن والتلاوة', cats: ['MUSHAF', 'DAWLAT_TILAWA', 'القرّاء', 'إذاعات القرآن الكريم', 'تلاوات متنوعة', 'ترجمات المعاني'] },
+  { id: 'islamic', icon: '🕌', title: 'الإسلاميات والقصص', cats: ['MY_DAY', 'WORSHIP', 'STORIES', 'SERMONS', 'LIBRARY', 'التفسير والسيرة والحديث', 'الأذكار والرقية'] },
+  { id: 'variety', icon: '🎧', title: 'المنوعات والبودكاست', cats: ['PODCASTS', 'أغاني وترفيه', 'أخبار ومنوعات', 'DIRECTORY'] },
+  { id: 'mine', icon: '⭐', title: 'مفضلتي وقوائمي', cats: ['FAVS', 'PLAYLISTS', 'RECENT', 'CUSTOM'] }
+];
+
+function v11GetOpenNavGroup() {
+  return localStorage.getItem('younis_v11_open_nav_grp') || '';
+}
+function v11SetOpenNavGroup(gid) {
+  localStorage.setItem('younis_v11_open_nav_grp', gid || '');
+}
+
 function renderNavAndTabs(centerTabs = false) {
   const all = getAllLocalStations();
   const sbEl = document.getElementById('sidebar');
@@ -1186,42 +1200,106 @@ function renderNavAndTabs(centerTabs = false) {
   navList.innerHTML = '';
   quickTabs.innerHTML = '';
 
-  CATEGORY_META.forEach(cat => {
-    let count = '';
-    if (cat.id === 'HOME') count = '✨';
-    else if (cat.id === 'ALL') count = all.length;
-    else if (cat.id === 'MUSHAF') count = '114';
-    else if (cat.id === 'MY_DAY') count = (window.v6GetMyDayBadge ? window.v6GetMyDayBadge() : '✨');
-    else if (cat.id === 'WORSHIP') count = (window.v7GetWorshipBadge ? window.v7GetWorshipBadge() : '🕌');
-    else if (cat.id === 'LIBRARY') count = 'جديد';
-    else if (cat.id === 'DAWLAT_TILAWA') count = '7';
-    else if (cat.id === 'STORIES') count = '50';
-    else if (cat.id === 'SERMONS') count = 'جديد';
-    else if (cat.id === 'FAVS') count = state.favorites.length;
-    else if (cat.id === 'RECENT') count = state.recentIds.length;
-    else if (cat.id === 'CUSTOM') count = state.customStations.length;
-    else if (cat.id === 'PLAYLISTS') count = (window.v4GetPlaylistsCount ? window.v4GetPlaylistsCount() : 4);
-    else if (cat.id === 'PODCASTS') count = 'RSS';
-    else if (cat.id === 'DIRECTORY') count = 'مباشر';
-    else count = all.filter(s => s.group === cat.id).length;
+  const getCatBadge = (cat) => {
+    if (cat.id === 'HOME') return '✨';
+    if (cat.id === 'ALL') return all.length;
+    if (cat.id === 'MUSHAF') return '114';
+    if (cat.id === 'MY_DAY') return (window.v6GetMyDayBadge ? window.v6GetMyDayBadge() : '✨');
+    if (cat.id === 'WORSHIP') return (window.v7GetWorshipBadge ? window.v7GetWorshipBadge() : '🕌');
+    if (cat.id === 'LIBRARY') return 'جديد';
+    if (cat.id === 'DAWLAT_TILAWA') return '7';
+    if (cat.id === 'STORIES') return '50';
+    if (cat.id === 'SERMONS') return 'جديد';
+    if (cat.id === 'FAVS') return state.favorites.length;
+    if (cat.id === 'RECENT') return state.recentIds.length;
+    if (cat.id === 'CUSTOM') return state.customStations.length;
+    if (cat.id === 'PLAYLISTS') return (window.v4GetPlaylistsCount ? window.v4GetPlaylistsCount() : 4);
+    if (cat.id === 'PODCASTS') return 'تراث';
+    if (cat.id === 'DIRECTORY') return 'مباشر';
+    return all.filter(s => s.group === cat.id).length;
+  };
 
+  const makeNavBtn = (cat, isChild = false) => {
     const btn = document.createElement('button');
-    btn.className = 'nav-item' + (state.activeCategory === cat.id ? ' active' : '');
+    btn.type = 'button';
+    btn.className = 'nav-item' + (isChild ? ' nav-sub-item' : '') + (state.activeCategory === cat.id ? ' active' : '');
     btn.innerHTML = `
       <span class="nav-label"><span>${cat.icon}</span><span>${cat.label}</span></span>
-      <span class="nav-badge">${count}</span>
+      <span class="nav-badge">${getCatBadge(cat)}</span>
     `;
     btn.onclick = () => switchCategory(cat.id);
-    navList.appendChild(btn);
+    return btn;
+  };
 
+  // Build quick tabs horizontally as before (for fast top switching in Radio view)
+  CATEGORY_META.forEach(cat => {
     if (!['HOME', 'MUSHAF', 'MY_DAY', 'WORSHIP', 'LIBRARY'].includes(cat.id)) {
       const qbtn = document.createElement('button');
+      qbtn.type = 'button';
       qbtn.className = 'qtab' + (state.activeCategory === cat.id ? ' active' : '');
       qbtn.innerHTML = `<span>${cat.icon}</span><span>${cat.short}</span>`;
       qbtn.onclick = () => switchCategory(cat.id);
       quickTabs.appendChild(qbtn);
     }
   });
+
+  // 1. Pinned Top Items (HOME & ALL Radio)
+  ['HOME', 'ALL'].forEach(pid => {
+    const cat = CATEGORY_META.find(c => c.id === pid);
+    if (cat) navList.appendChild(makeNavBtn(cat, false));
+  });
+
+  // 2. Determine which Accordion group is open (auto-highlight active category's group)
+  const activeGrp = V11_NAV_GROUPS.find(g => g.cats.includes(state.activeCategory));
+  let openGrpId = v11GetOpenNavGroup();
+  if (openGrpId === '' && activeGrp) openGrpId = activeGrp.id;
+
+  const placedIds = new Set(['HOME', 'ALL']);
+
+  V11_NAV_GROUPS.forEach(grp => {
+    const groupCats = grp.cats.map(cid => CATEGORY_META.find(c => c.id === cid)).filter(Boolean);
+    groupCats.forEach(c => placedIds.add(c.id));
+    if (!groupCats.length) return;
+
+    const isOpen = (openGrpId === grp.id);
+    const hasActive = groupCats.some(c => c.id === state.activeCategory);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'nav-acc-group' + (isOpen ? ' is-open' : '') + (hasActive ? ' has-active' : '');
+
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'nav-acc-head';
+    head.setAttribute('aria-expanded', String(isOpen));
+    head.innerHTML = `
+      <span class="nav-acc-title"><span>${grp.icon}</span><span>${grp.title}</span></span>
+      <span class="nav-acc-right">
+        <span class="nav-badge">${groupCats.length}</span>
+        <span class="nav-acc-chevron">⌄</span>
+      </span>
+    `;
+    head.onclick = () => {
+      const nextOpen = isOpen ? '__none__' : grp.id;
+      v11SetOpenNavGroup(nextOpen);
+      renderNavAndTabs(false);
+    };
+
+    const body = document.createElement('div');
+    body.className = 'nav-acc-body';
+    if (isOpen) {
+      groupCats.forEach(c => body.appendChild(makeNavBtn(c, true)));
+    }
+
+    wrap.appendChild(head);
+    wrap.appendChild(body);
+    navList.appendChild(wrap);
+  });
+
+  // Safety net: render any ungrouped categories if added in future
+  CATEGORY_META.forEach(cat => {
+    if (!placedIds.has(cat.id)) navList.appendChild(makeNavBtn(cat, false));
+  });
+
   if (sbEl) sbEl.scrollTop = prevSbScroll;
   if (centerTabs && window.v91CenterActiveTab) window.v91CenterActiveTab(quickTabs);
   else if (quickTabs) quickTabs.scrollLeft = prevQtScroll;
@@ -1294,7 +1372,7 @@ function createStationCard(station, queueRef, idxInList = -1, totalInList = 0) {
   card.innerHTML = `
     <div class="card-top">
       <div class="card-title-group">
-        <div class="station-avatar ${avatarMeta.cls}" aria-hidden="true">${avatarMeta.svg}</div>
+        ${window.v11BuildStationCover ? window.v11BuildStationCover(station, avatarMeta) : `<div class="station-avatar ${avatarMeta.cls}" aria-hidden="true">${avatarMeta.svg}</div>`}
         <div style="min-width:0; flex:1;">
           <div class="station-title">${escapeHtml(station.name)}</div>
           <div class="station-group-tag">
@@ -1323,7 +1401,7 @@ function createStationCard(station, queueRef, idxInList = -1, totalInList = 0) {
     </div>
   `;
 
-  card.querySelector('.btn-play-main').onclick = () => {
+  const triggerPlayStation = () => {
     const activeNow = state.currentStation && state.currentStation.id === station.id && !state.currentSurah;
     if (activeNow && state.isPlaying) {
       pauseAudio();
@@ -1332,6 +1410,11 @@ function createStationCard(station, queueRef, idxInList = -1, totalInList = 0) {
       playStation(station);
     }
   };
+  card.querySelector('.btn-play-main').onclick = (e) => { e.stopPropagation(); triggerPlayStation(); };
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, input')) return;
+    triggerPlayStation();
+  });
 
   const favBtn = card.querySelector('.fav-btn');
   if (favBtn) favBtn.onclick = () => toggleFavorite(station.id);
@@ -2168,6 +2251,7 @@ async function fetchDirectory(type, value) {
       bitrate: item.bitrate || 0,
       codec: item.codec || '',
       tags: item.tags || '',
+      favicon: (item.favicon || '').trim(),
       isDirectory: true
     }));
 
@@ -10670,12 +10754,15 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     requestAnimationFrame(() => {
       const active = container.querySelector('.active');
       if (!active) return;
+      // v11.0 FIX: Pure horizontal-only centering (NEVER touches vertical page scroll!)
       try {
-        active.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
-      } catch {
-        const targetLeft = active.offsetLeft - (container.clientWidth - active.clientWidth) / 2;
-        container.scrollLeft = targetLeft;
-      }
+        const cRect = container.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (cRect.width > 0 && aRect.width > 0) {
+          const delta = (aRect.left + aRect.width / 2) - (cRect.left + cRect.width / 2);
+          container.scrollLeft += delta;
+        }
+      } catch {}
     });
   };
 
@@ -11523,6 +11610,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     });
 
     setInterval(() => {
+      if (window.v10NativeActive) return;
       if (!state.isPlaying || state.userPausedManually || !state.currentStation || state.currentSurah) return;
       if (navigator.onLine === false) return;
       const now = Date.now();
@@ -12955,23 +13043,34 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 (function initV10UltimateUpgrade() {
   try { const img = new Image(); img.src = './icons/logo-branded.png'; window.v10BrandedLogoImg = img; } catch {}
 
+  let v11LastNativePlaying = null;
+  let v11LastNativeBuffering = null;
   window.v10OnNativeAudioState = function(isPlaying, isBuffering, posMs, durMs) {
     if (!window.v10NativeActive) return;
-    state.isPlaying = !!isPlaying;
-    const pb = document.getElementById('playPauseBtn');
-    if (pb) pb.textContent = state.isPlaying ? '⏸' : '▶';
-    if (isBuffering) setPlayerStatus('loading', 'جاري الاتصال بالبث...', false);
-    else if (state.isPlaying) setPlayerStatus('playing', state.currentSurah ? 'جاري تشغيل السورة' : 'بث مباشر شغال الآن', true);
-    else setPlayerStatus('', 'متوقف مؤقتاً', false);
-    if (state.currentSurah && durMs > 0) {
+    const playingNow = !!isPlaying;
+    const bufNow = !!isBuffering;
+    const stateChanged = (playingNow !== v11LastNativePlaying) || (bufNow !== v11LastNativeBuffering);
+    v11LastNativePlaying = playingNow;
+    v11LastNativeBuffering = bufNow;
+    state.isPlaying = playingNow;
+
+    if (stateChanged) {
+      const pb = document.getElementById('playPauseBtn');
+      if (pb) pb.textContent = state.isPlaying ? '⏸' : '▶';
+      if (bufNow) setPlayerStatus('loading', 'جاري الاتصال بالبث...', false);
+      else if (state.isPlaying) setPlayerStatus('playing', state.currentSurah ? 'جاري تشغيل السورة' : 'بث مباشر شغال الآن', true);
+      else setPlayerStatus('', 'متوقف مؤقتاً', false);
+      if (typeof syncPlayingCardUI === 'function') syncPlayingCardUI();
+      if (typeof updateCarOverlayUI === 'function') { try { updateCarOverlayUI(); } catch {} }
+    }
+
+    if ((state.currentSurah || (state.currentStation && state.currentStation.isRecorded)) && durMs > 0) {
       const curSec = Math.floor(posMs / 1000), durSec = Math.floor(durMs / 1000);
       const cEl = document.getElementById('surahCurrentTime'), dEl = document.getElementById('surahDuration'), sEl = document.getElementById('surahSeekSlider');
       if (cEl && typeof formatTimeMMSS === 'function') cEl.textContent = formatTimeMMSS(curSec);
       if (dEl && typeof formatTimeMMSS === 'function') dEl.textContent = formatTimeMMSS(durSec);
       if (sEl) sEl.value = String(Math.min(100, Math.round((curSec / durSec) * 100)));
     }
-    if (typeof syncPlayingCardUI === 'function') syncPlayingCardUI();
-    if (typeof updateCarOverlayUI === 'function') { try { updateCarOverlayUI(); } catch {} }
   };
 
   ['volumeSlider', 'carVolumeSlider', 'sheetVolumeSlider'].forEach(id => {
@@ -13249,7 +13348,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       const curNum = parseFloat(APP_VERSION.replace(/^v/i, '')) || 10.0, latNum = parseFloat(latestTag.replace(/^v/i, '')) || 0;
       if (latNum > curNum) {
         const directUrl = isAnd ? 'https://github.com/ebrahim2/YounisRadio-Android/releases/latest/download/Younis-Radio-Android.apk' : 'https://github.com/ebrahim2/Younis-Radio-Desktop/releases/latest/download/Younis-Radio-Setup.exe';
-        showV10UpdateBanner(latestTag, directUrl, `تحديث جديد متاح (${latestTag})!`);
+        if (window.v10ShowUpdateBanner) window.v10ShowUpdateBanner(latestTag, directUrl, `تحديث جديد متاح (${latestTag})!`);
         if (isAnd && typeof window.AndroidBridge.notifyIslandEvent === 'function') { try { window.AndroidBridge.notifyIslandEvent('update', `تحديث جديد ليونس راديو ${latestTag}`, 'اضغط هنا لتحميل وتثبيت أحدث نسخة', directUrl); } catch {} }
       }
     } catch {}
@@ -14606,4 +14705,424 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV104);
   else bootV104();
+})();
+
+
+/* ===== MODULE: v11.0-grid-view-heritage-filters-accordions.js ===== */
+(function initV11ProExperience() {
+  const HERITAGE_SERIES = [{"id": "her_science_faith", "name": "العلم والإيمان — د. مصطفى محمود", "cat": "علم وفكر", "badge": "أشهر الحلقات", "grad": "linear-gradient(135deg,#0f4c5c,#1b263b)", "icon": "🔭", "archiveIds": ["nordarby_20161221", "nordarby_20161222"], "img": "https://archive.org/services/img/nordarby_20161221"}, {"id": "her_alf_leila", "name": "ألف ليلة وليلة (الإذاعة المصرية)", "cat": "تراث إذاعي", "badge": "زوزو نبيل", "grad": "linear-gradient(135deg,#5b2333,#2c1654)", "icon": "🌙", "archiveIds": ["samir_cat0304_yahoo_20160307_1554", "10-2022_20220429_1327", "20220415_20220415_0133"], "img": "https://archive.org/services/img/samir_cat0304_yahoo_20160307_1554"}, {"id": "her_saa_lealbak", "name": "ساعة لقلبك (البرنامج العام)", "cat": "كوميديا زمان", "badge": "تراث القاهرة", "grad": "linear-gradient(135deg,#9a3412,#78350f)", "icon": "🎭", "archiveIds": ["LaughHour_Radio_Of_Cairo", "Zekrayat_Mar_18_2009"], "img": "https://archive.org/services/img/LaughHour_Radio_Of_Cairo"}, {"id": "her_radio_zaman", "name": "مسلسلات وبرامج راديو زمان", "cat": "دراما إذاعية", "badge": "نوستالجيا مصرية", "grad": "linear-gradient(135deg,#065f46,#1e293b)", "icon": "📻", "archiveIds": ["22._20211115", "11-12-2023_20231230"], "img": "https://archive.org/services/img/22._20211115"}, {"id": "her_ramadan_mem", "name": "ذكريات رمضانية إذاعية", "cat": "تراث رمضان", "badge": "البرنامج العام", "grad": "linear-gradient(135deg,#713f12,#064e3b)", "icon": "🏮", "archiveIds": ["ZekreyatRamdaneya_Sep_09_2009", "Zekrayat_Mar_18_2009"], "img": "https://archive.org/services/img/ZekreyatRamdaneya_Sep_09_2009"}, {"id": "her_audiobooks", "name": "موسوعة الكتب والمتون الصوتية", "cat": "كتب صوتية", "badge": "مكتبة ضخمة", "grad": "linear-gradient(135deg,#1e3a8a,#312e81)", "icon": "📚", "archiveIds": ["soundbooks01", "sawt-other-books"], "img": "https://archive.org/services/img/soundbooks01"}, {"id": "her_kalila", "name": "كليلة ودمنة (كتاب صوتي كامل)", "cat": "أدب وحكمة", "badge": "كتاب مسموع", "grad": "linear-gradient(135deg,#14532d,#365314)", "icon": "🦁", "archiveIds": ["kalilawadimna_2608_librivox"], "img": "https://archive.org/services/img/kalilawadimna_2608_librivox"}, {"id": "her_mawraa", "name": "ما وراء الطبيعة — أحمد خالد توفيق", "cat": "روايات صوتية", "badge": "بودكاست وروايات", "grad": "linear-gradient(135deg,#3b0764,#111827)", "icon": "🕯️", "itunesSearch": "ما وراء الطبيعة احمد خالد توفيق", "img": ""}, {"id": "her_daheeh", "name": "الدحيح وعلوم مبسّطة", "cat": "ثقافة ومعرفة", "badge": "بودكاست عربي", "grad": "linear-gradient(135deg,#1e293b,#0f766e)", "icon": "🧠", "itunesSearch": "الدحيح", "img": ""}, {"id": "her_aqlia", "name": "بودكاست عقلية وتطوير الذات", "cat": "وعي وتطوير", "badge": "حلقات ملهمة", "grad": "linear-gradient(135deg,#0f172a,#334155)", "icon": "💡", "itunesSearch": "عقلية", "img": ""}, {"id": "her_qadaya", "name": "أغرب القضايا والقصص الواقعية", "cat": "قصص وتحقيقات", "badge": "مشوّق", "grad": "linear-gradient(135deg,#450a0a,#1f2937)", "icon": "⚖️", "itunesSearch": "أغرب القضايا", "img": ""}, {"id": "her_waai", "name": "بودكاست وعي والرقائق", "cat": "ديني وتربوي", "badge": "تزكية النفس", "grad": "linear-gradient(135deg,#064e3b,#022c22)", "icon": "🌿", "itunesSearch": "بودكاست وعي", "img": ""}];
+  const STATION_VISUAL_BADGES = {"cairo": {"bg": "linear-gradient(135deg,#047857,#064e3b)", "abbr": "القرآن • القاهرة", "freq": "98.2 FM", "icon": "🕌"}, "saudi": {"bg": "linear-gradient(135deg,#065f46,#0f766e)", "abbr": "القرآن • السعودية", "freq": "100.0 FM", "icon": "🕋"}, "nogoum-fm": {"bg": "linear-gradient(135deg,#1d4ed8,#1e3a8a)", "abbr": "نجوم FM", "freq": "100.6", "icon": "⭐"}, "nile-fm": {"bg": "linear-gradient(135deg,#0369a1,#0c4a6e)", "abbr": "Nile FM", "freq": "104.2", "icon": "🌊"}, "radio-9090": {"bg": "linear-gradient(135deg,#b91c1c,#7f1d1d)", "abbr": "الراديو 9090", "freq": "90.90", "icon": "📻"}, "mega-fm": {"bg": "linear-gradient(135deg,#d97706,#9a3412)", "abbr": "Mega FM", "freq": "92.7", "icon": "🔥"}, "nagham-fm": {"bg": "linear-gradient(135deg,#7c3aed,#4c1d95)", "abbr": "نغم FM", "freq": "105.3", "icon": "🎵"}, "sha3by-fm": {"bg": "linear-gradient(135deg,#dc2626,#991b1b)", "abbr": "شعبي FM", "freq": "95.0", "icon": "🥁"}, "umm-kulthum": {"bg": "linear-gradient(135deg,#78350f,#451a03)", "abbr": "أم كلثوم", "freq": "طرب أصيل", "icon": "🎤"}, "rotana-fm": {"bg": "linear-gradient(135deg,#15803d,#14532d)", "abbr": "روتانا FM", "freq": "السعودية", "icon": "🎶"}, "mbc-fm": {"bg": "linear-gradient(135deg,#be123c,#881337)", "abbr": "MBC FM", "freq": "السعودية", "icon": "🎙️"}, "panorama-fm": {"bg": "linear-gradient(135deg,#4338ca,#1e1b4b)", "abbr": "Panorama", "freq": "FM", "icon": "🎧"}, "mix-fm-ksa": {"bg": "linear-gradient(135deg,#0f766e,#115e59)", "abbr": "Mix FM", "freq": "السعودية", "icon": "🎛️"}, "radio-masr": {"bg": "linear-gradient(135deg,#991b1b,#450a0a)", "abbr": "راديو مصر", "freq": "88.7 FM", "icon": "📰"}, "bbc-arabic": {"bg": "linear-gradient(135deg,#b91c1c,#450a0a)", "abbr": "BBC عربي", "freq": "أخبار", "icon": "🌍"}, "monte-carlo": {"bg": "linear-gradient(135deg,#dc2626,#7f1d1d)", "abbr": "MCD", "freq": "مونت كارلو", "icon": "📡"}, "skynews-arabia": {"bg": "linear-gradient(135deg,#1d4ed8,#b91c1c)", "abbr": "Sky News", "freq": "عربية", "icon": "📺"}, "aljazeera-audio": {"bg": "linear-gradient(135deg,#b45309,#78350f)", "abbr": "الجزيرة", "freq": "بث صوتي", "icon": "🌐"}, "al-arabiya-fm": {"bg": "linear-gradient(135deg,#6d28d9,#4c1d95)", "abbr": "العربية FM", "freq": "أخبار", "icon": "🗞️"}, "sawt-el-arab": {"bg": "linear-gradient(135deg,#065f46,#1e293b)", "abbr": "البرنامج العام", "freq": "مصر", "icon": "🏛️"}};
+
+  // --------------------------------------------------------------------------
+  // 1. 3-MODE SMART VIEW SWITCHER (قائمة بالطول / شبكة صور كبيرة / شبكة صور صغيرة)
+  // --------------------------------------------------------------------------
+  const VIEW_MODES = [
+    { id: 'grid-lg', label: '⊞ شبكة كبيرة', nextHint: 'اضغط للتبديل إلى شبكة صغيرة' },
+    { id: 'grid-sm', label: '▦ شبكة صغيرة', nextHint: 'اضغط للتبديل إلى قائمة بالطول' },
+    { id: 'list',    label: '☰ قائمة بالطول', nextHint: 'اضغط للتبديل إلى شبكة كبيرة' }
+  ];
+  const VIEW_MODE_KEY = 'younis_v11_view_mode';
+
+  function getViewMode() {
+    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    return VIEW_MODES.some(m => m.id === saved) ? saved : 'grid-lg';
+  }
+
+  function applyViewMode(modeId) {
+    const m = VIEW_MODES.find(x => x.id === modeId) || VIEW_MODES[0];
+    document.body.setAttribute('data-view-mode', m.id);
+    localStorage.setItem(VIEW_MODE_KEY, m.id);
+    const btn = document.getElementById('v11ViewModeBtn');
+    if (btn) {
+      btn.textContent = m.label;
+      btn.title = m.nextHint;
+    }
+    document.querySelectorAll('.v11-inline-view-btn').forEach(b => { b.textContent = m.label; });
+  }
+
+  function cycleViewMode() {
+    const cur = getViewMode();
+    const idx = VIEW_MODES.findIndex(x => x.id === cur);
+    const next = VIEW_MODES[(idx + 1) % VIEW_MODES.length];
+    applyViewMode(next.id);
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. STATION COVER ART / REAL LOGOS + ARTISTIC FALLBACK TILE (ZERO BROKEN IMAGES)
+  // --------------------------------------------------------------------------
+  function pickCategoryStyle(station) {
+    const g = (station.group || '').toString();
+    if (station.surahs || g.includes('القرّاء') || g.includes('القرآن') || g.includes('تلاوات')) {
+      return { bg: 'linear-gradient(135deg,#065f46,#0f766e)', icon: '🕌', tag: station.surahs ? '114 سورة' : 'قرآن كريم' };
+    }
+    if (g.includes('الأذكار') || g.includes('التفسير') || g.includes('القصص') || g.includes('خطب')) {
+      return { bg: 'linear-gradient(135deg,#78350f,#064e3b)', icon: '📿', tag: 'إسلاميات' };
+    }
+    if (g.includes('أخبار')) {
+      return { bg: 'linear-gradient(135deg,#1e3a8a,#0f172a)', icon: '📰', tag: 'أخبار' };
+    }
+    if (g.includes('أغاني') || g.includes('ترفيه')) {
+      return { bg: 'linear-gradient(135deg,#6d28d9,#1e1b4b)', icon: '🎵', tag: 'FM' };
+    }
+    if (g.includes('ترجمات')) {
+      return { bg: 'linear-gradient(135deg,#0369a1,#1e293b)', icon: '🌍', tag: 'ترجمة' };
+    }
+    return { bg: 'linear-gradient(135deg,#0f766e,#1e293b)', icon: '📻', tag: 'بث مباشر' };
+  }
+
+  window.v11BuildStationCover = function(station, avatarMeta) {
+    const custom = STATION_VISUAL_BADGES[station.id];
+    const catSty = pickCategoryStyle(station);
+    const bg = custom ? custom.bg : catSty.bg;
+    const icon = custom ? custom.icon : catSty.icon;
+    const subTag = custom ? custom.freq : (station.country || catSty.tag);
+    const shortName = custom ? custom.abbr : (station.name || '').replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).join(' ');
+    const imgUrl = (station.favicon || station.image || '').trim();
+    const safeUrl = (imgUrl.startsWith('https://') || imgUrl.startsWith('http://')) ? imgUrl : '';
+
+    const fallbackTile = `
+      <div class="v11-cover-art-fallback" style="background:${bg};${safeUrl ? 'display:none;' : 'display:flex;'}">
+        <span class="v11-cover-icon">${icon}</span>
+        <span class="v11-cover-abbr">${escapeHtml(shortName)}</span>
+        <span class="v11-cover-sub">${escapeHtml(subTag)}</span>
+      </div>`;
+
+    const imgTag = safeUrl
+      ? `<img class="v11-cover-img" src="${escapeHtml(safeUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';" />`
+      : '';
+
+    return `<div class="station-avatar v11-cover-box ${avatarMeta ? avatarMeta.cls : ''}" aria-hidden="true">${imgTag}${fallbackTile}</div>`;
+  };
+
+  // --------------------------------------------------------------------------
+  // 3. QUICK RADIO FILTER PILLS (أفضل المحطات / القرآن / محلي القرب مني / ترفيه / اكتشف)
+  // --------------------------------------------------------------------------
+  let v11RadioFilter = 'all';
+
+  function getUserLocalKeywords() {
+    const city = (state && state.prayerCfg && state.prayerCfg.cityVal) ? String(state.prayerCfg.cityVal).toLowerCase() : '';
+    const isSaudi = /abha|khamis|riyadh|jeddah|makkah|madinah|dammam|saudi|ksa|عسير|أبها|خميس|الرياض|جدة|مكة|المدينة/.test(city);
+    if (isSaudi) return { label: '📍 محلي (السعودية)', keys: ['السعودية', 'mbc', 'روتانا', 'بانوراما', 'مكس', 'العربية', 'القرآن الكريم من السعودية'] };
+    return { label: '📍 محلي (مصر)', keys: ['مصر', 'القاهرة', 'نجوم', 'نايل', '9090', 'ميجا', 'نغم', 'شعبي', 'البرنامج العام', 'أم كلثوم'] };
+  }
+
+  function renderQuickFiltersBar() {
+    const bar = document.getElementById('v11QuickFilters');
+    if (!bar) return;
+    const show = (state.activeCategory === 'ALL' && !state.searchQuery.trim());
+    bar.style.display = show ? 'flex' : 'none';
+    if (!show) return;
+
+    const locInfo = getUserLocalKeywords();
+    const pills = [
+      { id: 'all', label: '⭐ أفضل المحطات' },
+      { id: 'quran', label: '🕌 القرآن الكريم' },
+      { id: 'local', label: locInfo.label },
+      { id: 'variety', label: '🎵 ترفيه وأخبار' },
+      { id: 'discover', label: '🌐 اكتشف عالمياً' }
+    ];
+    bar.innerHTML = pills.map(p => `<button type="button" class="chip ${v11RadioFilter === p.id ? 'active' : ''}" data-v11-rf="${p.id}">${p.label}</button>`).join('');
+    bar.querySelectorAll('[data-v11-rf]').forEach(btn => {
+      btn.onclick = () => {
+        const fid = btn.getAttribute('data-v11-rf');
+        if (fid === 'discover') {
+          if (typeof switchCategory === 'function') switchCategory('DIRECTORY');
+          return;
+        }
+        v11RadioFilter = fid;
+        renderQuickFiltersBar();
+        applyQuickFilterToDom();
+      };
+    });
+    applyQuickFilterToDom();
+  }
+
+  function applyQuickFilterToDom() {
+    if (state.activeCategory !== 'ALL' || state.searchQuery.trim()) return;
+    const container = document.getElementById('stationsContainer');
+    if (!container) return;
+    const locKeys = getUserLocalKeywords().keys;
+    container.querySelectorAll('.group-block').forEach(block => {
+      const hTxt = (block.querySelector('.group-heading')?.textContent || '');
+      if (v11RadioFilter === 'all') {
+        block.style.display = '';
+        block.querySelectorAll('.station-card').forEach(c => c.style.display = '');
+      } else if (v11RadioFilter === 'quran') {
+        const match = /قرآن|قرّاء|تلاوات|أذكار|تفسير|ترجمات/.test(hTxt);
+        block.style.display = match ? '' : 'none';
+        block.querySelectorAll('.station-card').forEach(c => c.style.display = '');
+      } else if (v11RadioFilter === 'variety') {
+        const match = /أغاني|ترفيه|أخبار|منوعات|محطاتي/.test(hTxt);
+        block.style.display = match ? '' : 'none';
+        block.querySelectorAll('.station-card').forEach(c => c.style.display = '');
+      } else if (v11RadioFilter === 'local') {
+        let anyVisible = false;
+        block.querySelectorAll('.station-card').forEach(c => {
+          const nm = (c.querySelector('.station-title')?.textContent || '').toLowerCase();
+          const ok = locKeys.some(k => nm.includes(k.toLowerCase()));
+          c.style.display = ok ? '' : 'none';
+          if (ok) anyVisible = true;
+        });
+        block.style.display = anyVisible ? '' : 'none';
+      }
+    });
+  }
+
+  // Wrap renderStations so Quick Filters stay in sync
+  if (typeof window.renderStations === 'function' || typeof renderStations === 'function') {
+    const origRS = typeof renderStations === 'function' ? renderStations : window.renderStations;
+    renderStations = function v11WrappedRenderStations() {
+      origRS();
+      renderQuickFiltersBar();
+    };
+    window.renderStations = renderStations;
+  }
+
+  // --------------------------------------------------------------------------
+  // 4. EGYPTIAN RADIO HERITAGE & AUDIOBOOKS VISUAL GALLERY IN PODCASTS PANEL
+  // --------------------------------------------------------------------------
+  const heritageCache = {};
+  let activeHeritageId = null;
+  let heritageSearch = '';
+  let heritageLimit = 24;
+
+  function cleanArchTitle(rawName, metaTitle) {
+    let t = (metaTitle || rawName || '').toString().trim();
+    t = t.replace(/\.(mp3|ogg|m4a|wav)$/i, '').replace(/_64kb$/i, '').replace(/[_]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    return t || 'حلقة صوتية';
+  }
+
+  async function fetchHeritageArchive(identifier) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tmr = ctrl ? setTimeout(() => ctrl.abort(), 14000) : null;
+    const r = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`, ctrl ? { signal: ctrl.signal } : undefined);
+    if (tmr) clearTimeout(tmr);
+    if (!r.ok) throw new Error('HTTP');
+    const data = await r.json();
+    const files = Array.isArray(data.files) ? data.files : [];
+    const mp3s = files.filter(f => f && f.name && /\.mp3$/i.test(f.name) && !/_64kb\.mp3$/i.test(f.name));
+    const list = (mp3s.length ? mp3s : files.filter(f => f && f.name && /\.(mp3|ogg|m4a)$/i.test(f.name)))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar', { numeric: true }));
+    return list.map((f, i) => ({
+      id: `her_${identifier}_${i}`,
+      title: cleanArchTitle(f.name, f.title),
+      sizeMb: f.size ? (parseFloat(f.size) / 1048576).toFixed(1) + ' MB' : '',
+      url: `https://archive.org/download/${encodeURIComponent(identifier)}/${f.name.split('/').map(encodeURIComponent).join('/')}`
+    }));
+  }
+
+  async function openHeritageSeries(item) {
+    if (item.itunesSearch) {
+      const inp = document.getElementById('customRssInput');
+      const btn = document.getElementById('searchItunesPodBtn');
+      if (inp && btn) {
+        inp.value = item.itunesSearch;
+        btn.click();
+        if (typeof showToast === 'function') showToast(`🔍 جاري جلب حلقات "${item.name}"...`);
+      }
+      return;
+    }
+    activeHeritageId = item.id;
+    heritageSearch = '';
+    heritageLimit = 24;
+    renderHeritageGallery();
+
+    const box = document.getElementById('v11HeritageEpisodesBox');
+    if (!box) return;
+    if (heritageCache[item.id]) {
+      renderHeritageEpisodes(item, heritageCache[item.id]);
+      return;
+    }
+    box.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-secondary);">⏳ جاري جلب حلقات <strong>${item.name}</strong> من الأرشيف الصوتي...</div>`;
+    let eps = [];
+    for (const aid of (item.archiveIds || [])) {
+      try {
+        const got = await fetchHeritageArchive(aid);
+        if (got.length > 0) { eps = got; break; }
+      } catch {}
+    }
+    heritageCache[item.id] = eps;
+    renderHeritageEpisodes(item, eps);
+  }
+
+  function renderHeritageEpisodes(item, allEps) {
+    const box = document.getElementById('v11HeritageEpisodesBox');
+    if (!box) return;
+    if (!allEps.length) {
+      box.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-secondary);">تعذّر تحميل حلقات هذه السلسلة حالياً — تأكد من الاتصال بالإنترنت وأعد المحاولة.</div>`;
+      return;
+    }
+    const q = heritageSearch.trim().toLowerCase();
+    const filtered = q ? allEps.filter(e => e.title.toLowerCase().includes(q)) : allEps;
+    const shown = filtered.slice(0, heritageLimit);
+
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <span style="font-size:12.5px;color:var(--gold,#fbbf24);font-weight:800;">🎧 متاح ${filtered.length} حلقة MP3 للتشغيل الفوري</span>
+        <input type="search" id="v11HerSearch" class="v10-search-input" style="max-width:250px;margin:0;" placeholder="ابحث باسم الحلقة..." value="${heritageSearch.replace(/"/g, '&quot;')}" />
+      </div>
+      <div class="v10-stories-grid">
+        ${shown.map((ep, i) => `
+          <div class="v10-story-item">
+            <div class="v10-story-t">${i + 1}. ${ep.title}</div>
+            <div class="v10-story-s" style="margin-bottom:8px;">${[ep.sizeMb, 'MP3 مباشر'].filter(Boolean).join(' • ')}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" data-hep-play="${i}">▶ تشغيل</button>
+              <button type="button" class="btn btn-sm" data-hep-q="${i}">+ طابور</button>
+              <a class="btn btn-sm" href="${ep.url}" target="_blank" rel="noopener" style="text-decoration:none;">⬇️ تحميل</a>
+            </div>
+          </div>`).join('')}
+      </div>
+      ${shown.length < filtered.length ? `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-sm btn-gold" id="v11HerMore">عرض المزيد (${shown.length} من ${filtered.length}) ⌄</button></div>` : ''}`;
+
+    const si = document.getElementById('v11HerSearch');
+    if (si) {
+      si.oninput = () => {
+        heritageSearch = si.value; heritageLimit = 24;
+        const pos = si.selectionStart;
+        renderHeritageEpisodes(item, allEps);
+        const ni = document.getElementById('v11HerSearch');
+        if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} }
+      };
+    }
+    const mb = document.getElementById('v11HerMore');
+    if (mb) mb.onclick = () => { heritageLimit += 24; renderHeritageEpisodes(item, allEps); };
+
+    box.querySelectorAll('[data-hep-play]').forEach(b => {
+      b.onclick = () => {
+        const ep = shown[parseInt(b.getAttribute('data-hep-play'), 10)];
+        if (ep) playStation({ id: ep.id, name: `${ep.title} — ${item.name}`, url: ep.url, group: 'تراث الإذاعة والبودكاست', isRecorded: true });
+      };
+    });
+    box.querySelectorAll('[data-hep-q]').forEach(b => {
+      b.onclick = () => {
+        const ep = shown[parseInt(b.getAttribute('data-hep-q'), 10)];
+        if (ep && window.v10AddToQueue) window.v10AddToQueue({ id: ep.id, name: `${ep.title} — ${item.name}`, url: ep.url, group: 'تراث الإذاعة والبودكاست', isRecorded: true });
+      };
+    });
+  }
+
+  function renderHeritageGallery() {
+    const mount = document.getElementById('v11HeritageMount');
+    if (!mount) return;
+    const curMode = VIEW_MODES.find(m => m.id === getViewMode()) || VIEW_MODES[0];
+
+    if (activeHeritageId) {
+      const item = HERITAGE_SERIES.find(x => x.id === activeHeritageId);
+      if (!item) { activeHeritageId = null; renderHeritageGallery(); return; }
+      mount.innerHTML = `
+        <div class="v10-panel-card" style="margin-top:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <strong style="color:var(--gold,#fbbf24);font-size:15px;">${item.icon} ${item.name}</strong>
+              <div style="font-size:12px;color:var(--text-secondary);">${item.cat} • ${item.badge}</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="v11HerBackBtn">← كل مكتبة التراث والبودكاست</button>
+          </div>
+          <div id="v11HeritageEpisodesBox"></div>
+        </div>`;
+      document.getElementById('v11HerBackBtn').onclick = () => { activeHeritageId = null; renderHeritageGallery(); };
+      if (heritageCache[item.id]) renderHeritageEpisodes(item, heritageCache[item.id]);
+      return;
+    }
+
+    mount.innerHTML = `
+      <div class="v11-heritage-wrap">
+        <div class="v11-heritage-head">
+          <h4>📻 تراث الإذاعة المصرية والكتب الصوتية والبودكاست</h4>
+          <button type="button" class="btn btn-sm v11-inline-view-btn">${curMode.label}</button>
+        </div>
+        <div class="v11-cover-grid">
+          ${HERITAGE_SERIES.map(item => `
+            <div class="v11-poster-card" data-her-id="${item.id}" role="button" tabindex="0">
+              <div class="v11-poster-art" style="background:${item.grad};">
+                ${item.img ? `<img src="${item.img}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />` : ''}
+                <div class="v11-poster-fallback" style="${item.img ? 'display:none;' : 'display:flex;'}">
+                  <span class="v11-pf-icon">${item.icon}</span>
+                  <span class="v11-pf-badge">${item.badge}</span>
+                </div>
+                <span class="v11-poster-play-dot">▶</span>
+              </div>
+              <div class="v11-poster-meta">
+                <div class="v11-poster-title">${item.name}</div>
+                <div class="v11-poster-sub">${item.cat}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+
+    mount.querySelectorAll('.v11-inline-view-btn').forEach(b => { b.onclick = cycleViewMode; });
+    mount.querySelectorAll('[data-her-id]').forEach(el => {
+      el.onclick = () => {
+        const it = HERITAGE_SERIES.find(x => x.id === el.getAttribute('data-her-id'));
+        if (it) openHeritageSeries(it);
+      };
+    });
+  }
+
+  if (typeof window.v4RenderPodcastsView === 'function') {
+    const origPod = window.v4RenderPodcastsView;
+    window.v4RenderPodcastsView = function() { origPod(); renderHeritageGallery(); };
+  }
+
+  // --------------------------------------------------------------------------
+  // 5. SIDEBAR TOOLS ACCORDION + MANUAL UPDATE CHECKER BUTTON
+  // --------------------------------------------------------------------------
+  function wireV11Controls() {
+    applyViewMode(getViewMode());
+
+    const vmBtn = document.getElementById('v11ViewModeBtn');
+    if (vmBtn) vmBtn.onclick = cycleViewMode;
+
+    // Collapsible Sidebar Tools Accordion (collapsed by default!)
+    const tHead = document.getElementById('v11ToolsAccHead');
+    const tBody = document.getElementById('v11SidebarTools');
+    if (tHead && tBody) {
+      const setToolsOpen = (open) => {
+        tBody.classList.toggle('v11-tools-collapsed', !open);
+        tHead.classList.toggle('is-open', open);
+        tHead.setAttribute('aria-expanded', String(open));
+      };
+      setToolsOpen(false);
+      tHead.onclick = () => setToolsOpen(tBody.classList.contains('v11-tools-collapsed'));
+    }
+
+    // Manual Update Check Button (Android Native + Desktop + Web)
+    const updBtn = document.getElementById('v11CheckUpdateBtn');
+    if (updBtn) {
+      updBtn.onclick = async () => {
+        if (window.AndroidBridge && typeof window.AndroidBridge.checkUpdateNow === 'function') {
+          if (typeof showToast === 'function') showToast('🔄 جاري فحص أحدث إصدار للأندرويد...');
+          try { window.AndroidBridge.checkUpdateNow(); } catch {}
+          return;
+        }
+        if (typeof showToast === 'function') showToast('🔄 جاري فحص التحديثات...');
+        const isDesk = !!(window.chrome && window.chrome.webview);
+        const repo = isDesk ? 'ebrahim2/YounisRadioDesktop' : 'ebrahim2/Younis-Radio-Web';
+        try {
+          const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
+          if (r.ok) {
+            const d = await r.json();
+            const tag = (d.tag_name || '').trim();
+            const lat = parseFloat(tag.replace(/^v/i, '')) || 0;
+            const cur = parseFloat((typeof APP_VERSION !== 'undefined' ? APP_VERSION : '11.0').replace(/^v/i, '')) || 11.0;
+            if (lat > cur && window.v10ShowUpdateBanner) {
+              const dl = isDesk
+                ? 'https://github.com/ebrahim2/YounisRadioDesktop/releases/latest/download/Younis-Radio-Setup.exe'
+                : 'https://ebrahim2.github.io/Younis-Radio-Web/';
+              window.v10ShowUpdateBanner(tag, dl, `تحديث جديد متاح (${tag})!`);
+              return;
+            }
+          }
+        } catch {}
+        if (typeof showToast === 'function') showToast(`✅ أنت تستخدم أحدث إصدار حالياً (${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v11.0'})`);
+      };
+    }
+
+    renderQuickFiltersBar();
+    renderHeritageGallery();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireV11Controls);
+  else wireV11Controls();
 })();
