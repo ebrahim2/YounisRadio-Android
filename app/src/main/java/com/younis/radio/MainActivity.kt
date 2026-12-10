@@ -3,6 +3,9 @@ package com.younis.radio
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -12,6 +15,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Base64
+import android.view.View
+import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -21,53 +27,58 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.OnBackPressedCallback
+import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        const val BROADCAST_CMD = "com.younis.radio.HOST_CMD"
+        const val PRAYER_CHANNEL_ID = "younis_prayer_persistent_v8"
+        const val UPDATE_CHANNEL_ID = "younis_updates_v10"
+        const val PRAYER_NOTIF_ID = 5102
+        const val UPDATE_NOTIF_ID = 5103
+        private const val REQ_PERMS = 5110
+        private const val CURRENT_VERSION_NUM = 10.0
+    }
+
     private lateinit var webView: WebView
+    private var serviceStarted = false
+    private var customVideoView: View? = null
+    private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        val uris = if (result.resultCode == Activity.RESULT_OK && result.data?.data != null) {
-            arrayOf(result.data!!.data!!)
-        } else {
-            null
-        }
+        val uris = if (result.resultCode == Activity.RESULT_OK && result.data?.data != null) arrayOf(result.data!!.data!!) else null
         filePathCallback?.onReceiveValue(uris)
         filePathCallback = null
     }
 
-    private val serviceReceiver = object : BroadcastReceiver() {
+    private val cmdReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
-                RadioForegroundService.ACTION_STATE_CHANGED -> {
+                BROADCAST_CMD -> intent.getStringExtra(RadioForegroundService.EXTRA_CMD)?.let { runJsCommand(it, null) }
+                RadioForegroundService.ACTION_STATE_BROADCAST -> {
                     val playing = intent.getBooleanExtra(RadioForegroundService.EXTRA_PLAYING, false)
                     val buffering = intent.getBooleanExtra(RadioForegroundService.EXTRA_BUFFERING, false)
                     val posMs = intent.getLongExtra(RadioForegroundService.EXTRA_POS_MS, 0L)
                     val durMs = intent.getLongExtra(RadioForegroundService.EXTRA_DUR_MS, 0L)
-                    webView.post {
-                        webView.evaluateJavascript(
-                            "window.YounisNativeSync && window.YounisNativeSync($playing,$buffering,$posMs,$durMs);",
-                            null
-                        )
-                    }
-                }
-                RadioForegroundService.ACTION_HOST_CMD -> {
-                    val cmd = intent.getStringExtra(RadioForegroundService.EXTRA_CMD) ?: return
-                    val safeCmd = cmd.replace("'", "")
-                    webView.post {
-                        webView.evaluateJavascript(
-                            "window.YounisHostCommand && window.YounisHostCommand('$safeCmd');",
-                            null
-                        )
+                    runOnUiThread {
+                        webView.evaluateJavascript("if (window.v10OnNativeAudioState) window.v10OnNativeAudioState($playing,$buffering,$posMs,$durMs);", null)
                     }
                 }
             }
@@ -77,202 +88,255 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        requestRuntimePermissionsIfNeeded()
+        createNotificationChannels()
+        requestRuntimePermissions()
 
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
         webView = WebView(this).apply {
+            setBackgroundColor(android.graphics.Color.parseColor("#061314"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.databaseEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
+            settings.allowFileAccess = true
+            settings.databaseEnabled = true
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             settings.setGeolocationEnabled(true)
-            settings.allowFileAccess = true
 
-            addJavascriptInterface(YounisBridge(), "YounisAndroid")
+            addJavascriptInterface(AndroidJsBridge(), "AndroidBridge")
 
             webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(
-                    view: WebView,
-                    request: WebResourceRequest
-                ): WebResourceResponse? {
-                    return assetLoader.shouldInterceptRequest(request.url)
+                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest): WebResourceResponse? =
+                    assetLoader.shouldInterceptRequest(request.url)
+
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean {
+                    val url = request.url.toString()
+                    if (url.startsWith("https://appassets.androidplatform.net/")) return false
+                    if (url.contains("youtube.com/embed/")) return false
+                    if (url.startsWith("http://") || url.startsWith("https://")) {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))); return true } catch (_: Exception) {}
+                    }
+                    return false
                 }
             }
 
             webChromeClient = object : WebChromeClient() {
-                override fun onGeolocationPermissionsShowPrompt(
-                    origin: String?,
-                    callback: GeolocationPermissions.Callback?
-                ) {
+                override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
                     callback?.invoke(origin, true, false)
                 }
 
-                override fun onShowFileChooser(
-                    webView: WebView?,
-                    filePathCallback: ValueCallback<Array<Uri>>?,
-                    fileChooserParams: FileChooserParams?
-                ): Boolean {
+                override fun onShowFileChooser(webView: WebView?, filePathCallback: ValueCallback<Array<Uri>>?, fileChooserParams: FileChooserParams?): Boolean {
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
-                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "image/*"
-                    }
-                    fileChooserLauncher.launch(Intent.createChooser(intent, "اختر صورة خلفية"))
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
+                    fileChooserLauncher.launch(Intent.createChooser(intent, "اختر ملفاً أو صورة خلفية"))
                     return true
+                }
+
+                override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                    if (customVideoView != null) { callback?.onCustomViewHidden(); return }
+                    customVideoView = view; customViewCallback = callback
+                    (window.decorView as FrameLayout).addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                }
+
+                override fun onHideCustomView() {
+                    customVideoView?.let { (window.decorView as FrameLayout).removeView(it) }
+                    customVideoView = null; customViewCallback?.onCustomViewHidden(); customViewCallback = null
                 }
             }
         }
 
         setContentView(webView)
-        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
-
         val filter = IntentFilter().apply {
-            addAction(RadioForegroundService.ACTION_STATE_CHANGED)
-            addAction(RadioForegroundService.ACTION_HOST_CMD)
+            addAction(BROADCAST_CMD)
+            addAction(RadioForegroundService.ACTION_STATE_BROADCAST)
         }
-        ContextCompat.registerReceiver(this, serviceReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(this, cmdReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    moveTaskToBack(true)
-                }
-            }
-        })
+        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+        checkGitHubUpdateInBackground()
     }
 
-    private fun requestRuntimePermissionsIfNeeded() {
-        val perms = mutableListOf<String>()
+    private fun createNotificationChannels() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(NotificationChannel(PRAYER_CHANNEL_ID, "مواقيت الصلاة الدائمة (العداد التنازلي)", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            nm.createNotificationChannel(NotificationChannel(UPDATE_CHANNEL_ID, "تحديثات يونس راديو", NotificationManager.IMPORTANCE_DEFAULT))
+        }
+    }
+
+    private fun checkGitHubUpdateInBackground() {
+        Thread {
+            try {
+                Thread.sleep(5000L)
+                val conn = URL("https://api.github.com/repos/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection
+                conn.connectTimeout = 8000; conn.readTimeout = 8000
+                conn.setRequestProperty("User-Agent", "YounisRadioAndroid/10.0")
+                if (conn.responseCode != 200) return@Thread
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val tag = JSONObject(body).optString("tag_name", "").trim()
+                val num = tag.replace("v", "", ignoreCase = true).toDoubleOrNull() ?: 0.0
+                if (num > CURRENT_VERSION_NUM) {
+                    val apkUrl = "https://github.com/ebrahim2/YounisRadio-Android/releases/latest/download/Younis-Radio-Android.apk"
+                    runOnUiThread {
+                        postUpdateNotification(tag, apkUrl)
+                        if (FloatingIslandService.isRunning) {
+                            val bSvc = Intent(this, FloatingIslandService::class.java).apply {
+                                action = FloatingIslandService.ACTION_EVENT
+                                putExtra(FloatingIslandService.EXTRA_EVENT_KIND, "update")
+                                putExtra(FloatingIslandService.EXTRA_EVENT_TITLE, "🚀 تحديث جديد ليونس راديو $tag")
+                                putExtra(FloatingIslandService.EXTRA_EVENT_BODY, "اضغط لتحميل أحدث نسخة APK مباشرة")
+                                putExtra(FloatingIslandService.EXTRA_EVENT_URL, apkUrl)
+                            }
+                            try { startService(bSvc) } catch (_: Exception) {}
+                        }
+                    }
+                }
+            } catch (_: Exception) {}
+        }.start()
+    }
+
+    private fun postUpdateNotification(tag: String, apkUrl: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            perms.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        if (perms.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, perms.toTypedArray(), 101)
+        ) return
+        val dlPi = PendingIntent.getActivity(this, 25, Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notif = NotificationCompat.Builder(this, UPDATE_CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("🚀 تحديث جديد ليونس راديو ($tag)")
+            .setContentText("اضغط هنا لتحميل وتثبيت أحدث إصدار مباشرة")
+            .setAutoCancel(true).setContentIntent(dlPi).build()
+        getSystemService(NotificationManager::class.java).notify(UPDATE_NOTIF_ID, notif)
+    }
+
+    private fun postPersistentPrayerNotification(city: String, hijri: String, greg: String, prayerName: String, prayerTime: String, nextEpochMs: Long) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val openPi = PendingIntent.getActivity(this, 10, Intent(this, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val refreshLocPi = PendingIntent.getService(this, 11, Intent(this, RadioForegroundService::class.java).apply { action = RadioForegroundService.ACTION_CMD; putExtra(RadioForegroundService.EXTRA_CMD, "refreshLocation") }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val datePart = listOf(hijri, greg).filter { it.isNotBlank() }.joinToString(" • ")
+        val builder = NotificationCompat.Builder(this, PRAYER_CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher).setSubText("يونس راديو")
+            .setContentTitle(if (datePart.isNotBlank()) "$city | $datePart" else city)
+            .setContentText("$prayerName، $prayerTime")
+            .setContentIntent(openPi).setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .addAction(0, "افتح يونس راديو", openPi).addAction(0, "تحديث الموقع", refreshLocPi)
+        if (nextEpochMs > System.currentTimeMillis()) builder.setWhen(nextEpochMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+        getSystemService(NotificationManager::class.java).notify(PRAYER_NOTIF_ID, builder.build())
+    }
+
+    private fun requestRuntimePermissions() {
+        val needed = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (needed.isNotEmpty()) ActivityCompat.requestPermissions(this, needed.toTypedArray(), REQ_PERMS)
+    }
+
+    private fun runJsCommand(cmd: String, value: String?) {
+        runOnUiThread {
+            val arg = if (value == null) "null" else JSONObject.quote(value)
+            webView.evaluateJavascript("if (window.younisHostCommand) window.younisHostCommand(${JSONObject.quote(cmd)}, $arg);", null)
         }
     }
 
-    inner class YounisBridge {
-
+    inner class AndroidJsBridge {
         @JavascriptInterface
-        fun playAudio(url: String, title: String, subtitle: String, isLive: Boolean, startMs: Long) {
-            val intent = Intent(this@MainActivity, RadioForegroundService::class.java).apply {
-                action = RadioForegroundService.ACTION_PLAY_URL
-                putExtra(RadioForegroundService.EXTRA_URL, url)
-                putExtra(RadioForegroundService.EXTRA_TITLE, title)
-                putExtra(RadioForegroundService.EXTRA_SUBTITLE, subtitle)
-                putExtra(RadioForegroundService.EXTRA_IS_LIVE, isLive)
+        fun exoPlay(url: String, title: String, subtitle: String, isLive: Boolean, startMs: Long) {
+            serviceStarted = true
+            val svc = Intent(this@MainActivity, RadioForegroundService::class.java).apply {
+                action = RadioForegroundService.ACTION_EXO_PLAY
+                putExtra(RadioForegroundService.EXTRA_URL, url); putExtra(RadioForegroundService.EXTRA_STATION, title)
+                putExtra(RadioForegroundService.EXTRA_STATUS, subtitle); putExtra(RadioForegroundService.EXTRA_IS_LIVE, isLive)
                 putExtra(RadioForegroundService.EXTRA_START_MS, startMs)
             }
-            ContextCompat.startForegroundService(this@MainActivity, intent)
+            ContextCompat.startForegroundService(this@MainActivity, svc)
         }
+        @JavascriptInterface fun exoPause() { startService(Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_EXO_PAUSE)) }
+        @JavascriptInterface fun exoResume() { ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_EXO_RESUME)) }
+        @JavascriptInterface fun exoSeek(ms: Long) { startService(Intent(this@MainActivity, RadioForegroundService::class.java).apply { action = RadioForegroundService.ACTION_EXO_SEEK; putExtra(RadioForegroundService.EXTRA_SEEK_MS, ms) }) }
+        @JavascriptInterface fun exoSetVolume(vol: Float) { startService(Intent(this@MainActivity, RadioForegroundService::class.java).apply { action = RadioForegroundService.ACTION_EXO_VOL; putExtra(RadioForegroundService.EXTRA_VOL, vol) }) }
 
         @JavascriptInterface
-        fun pauseAudio() {
-            startService(Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_PAUSE))
-        }
-
-        @JavascriptInterface
-        fun resumeAudio() {
-            ContextCompat.startForegroundService(
-                this@MainActivity,
-                Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_RESUME)
-            )
-        }
-
-        @JavascriptInterface
-        fun stopAudio() {
-            startService(Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_STOP))
-        }
-
-        @JavascriptInterface
-        fun setVolume(vol: Float) {
-            val intent = Intent(this@MainActivity, RadioForegroundService::class.java).apply {
-                action = RadioForegroundService.ACTION_VOLUME
-                putExtra(RadioForegroundService.EXTRA_VOLUME, vol)
-            }
-            startService(intent)
-        }
-
-        @JavascriptInterface
-        fun seekTo(ms: Long) {
-            val intent = Intent(this@MainActivity, RadioForegroundService::class.java).apply {
-                action = RadioForegroundService.ACTION_SEEK
-                putExtra(RadioForegroundService.EXTRA_SEEK_MS, ms)
-            }
-            startService(intent)
-        }
-
-        @JavascriptInterface
-        fun hasOverlayPermission(): Boolean {
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                Settings.canDrawOverlays(this@MainActivity)
-            } else true
-        }
-
-        @JavascriptInterface
-        fun toggleIsland() {
-            if (!hasOverlayPermission()) return
-            val intent = Intent(this@MainActivity, FloatingIslandService::class.java).apply {
-                action = if (FloatingIslandService.isRunning) FloatingIslandService.ACTION_HIDE else FloatingIslandService.ACTION_SHOW
-            }
-            startService(intent)
-        }
-
-        @JavascriptInterface
-        fun notifyIsland(kind: String, title: String, body: String, actionUrl: String) {
-            if (!hasOverlayPermission()) return
-            val intent = Intent(this@MainActivity, FloatingIslandService::class.java).apply {
-                action = FloatingIslandService.ACTION_EVENT
-                putExtra(FloatingIslandService.EXTRA_EVENT_KIND, kind)
-                putExtra(FloatingIslandService.EXTRA_EVENT_TITLE, title)
-                putExtra(FloatingIslandService.EXTRA_EVENT_BODY, body)
-                putExtra(FloatingIslandService.EXTRA_EVENT_URL, actionUrl)
-            }
-            startService(intent)
-        }
-
-        @JavascriptInterface
-        fun openAppInfoSettings() {
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.parse("package:$packageName")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            startActivity(intent)
-        }
-
-        @JavascriptInterface
-        fun openOverlaySettings() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
-                    data = Uri.parse("package:$packageName")
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                startActivity(intent)
-            }
-        }
-
-        @JavascriptInterface
-        fun openExternalUrl(url: String) {
+        fun onStateUpdate(jsonStr: String) {
             try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                val obj = JSONObject(jsonStr)
+                if (FloatingIslandService.isRunning) {
+                    val bSvc = Intent(this@MainActivity, FloatingIslandService::class.java).apply {
+                        action = FloatingIslandService.ACTION_STATE
+                        putExtra(FloatingIslandService.EXTRA_STATION, obj.optString("name", "يونس راديو"))
+                        putExtra(FloatingIslandService.EXTRA_PRAYER, obj.optString("nextPrayerShort", ""))
+                        putExtra(FloatingIslandService.EXTRA_PLAYING, obj.optBoolean("isPlaying", false))
+                    }
+                    startService(bSvc)
+                }
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun notifyIslandEvent(kind: String, title: String, body: String, url: String) {
+            if (!FloatingIslandService.isRunning) return
+            try {
+                startService(Intent(this@MainActivity, FloatingIslandService::class.java).apply {
+                    action = FloatingIslandService.ACTION_EVENT
+                    putExtra(FloatingIslandService.EXTRA_EVENT_KIND, kind); putExtra(FloatingIslandService.EXTRA_EVENT_TITLE, title)
+                    putExtra(FloatingIslandService.EXTRA_EVENT_BODY, body); putExtra(FloatingIslandService.EXTRA_EVENT_URL, url)
                 })
             } catch (_: Exception) {}
         }
+
+        @JavascriptInterface fun isIslandRunning(): Boolean = FloatingIslandService.isRunning
+
+        @JavascriptInterface
+        fun updatePrayerNotification(jsonStr: String) {
+            try {
+                val obj = JSONObject(jsonStr)
+                postPersistentPrayerNotification(obj.optString("city", "أبها"), obj.optString("hijri", ""), obj.optString("greg", ""), obj.optString("prayerName", "الصلاة"), obj.optString("prayerTime", ""), obj.optLong("nextEpochMs", 0L))
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface fun shareText(text: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }, "مشاركة عبر")) } catch (_: Exception) {} } }
+
+        @JavascriptInterface
+        fun shareImageBase64(base64Png: String, caption: String) {
+            runOnUiThread {
+                try {
+                    val dir = File(cacheDir, "shared_cards").apply { if (!exists()) mkdirs() }
+                    val file = File(dir, "younis_share_card.png").apply { FileOutputStream(this).use { it.write(Base64.decode(base64Png, Base64.DEFAULT)) } }
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"; putExtra(Intent.EXTRA_STREAM, uri)
+                        if (caption.isNotBlank()) putExtra(Intent.EXTRA_TEXT, caption)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }, "مشاركة البطاقة عبر"))
+                } catch (_: Exception) { Toast.makeText(this@MainActivity, "تعذر مشاركة البطاقة حالياً", Toast.LENGTH_SHORT).show() }
+            }
+        }
+
+        @JavascriptInterface fun openAppInfoSettings() { runOnUiThread { try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Exception) {} } }
+        @JavascriptInterface fun openOverlaySettings() { runOnUiThread { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (_: Exception) {} } }
+
+        @JavascriptInterface
+        fun toggleFloatingBubble() {
+            runOnUiThread {
+                if (FloatingIslandService.isRunning) { stopService(Intent(this@MainActivity, FloatingIslandService::class.java)); Toast.makeText(this@MainActivity, "تم إخفاء الجزيرة العائمة", Toast.LENGTH_SHORT).show(); return@runOnUiThread }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
+                    webView.evaluateJavascript("if (window.v10OpenAndroidPermGuide) window.v10OpenAndroidPermGuide();", null)
+                    return@runOnUiThread
+                }
+                startService(Intent(this@MainActivity, FloatingIslandService::class.java))
+                Toast.makeText(this@MainActivity, "تم تفعيل الجزيرة الذكية العائمة 🫧", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
-    override fun onDestroy() {
-        try { unregisterReceiver(serviceReceiver) } catch (_: Exception) {}
-        super.onDestroy()
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        webView.evaluateJavascript("window.v8HandleAndroidBack ? window.v8HandleAndroidBack() : false;") { result -> if (result != "true") moveTaskToBack(true) }
     }
+
+    override fun onDestroy() { try { unregisterReceiver(cmdReceiver) } catch (_: Exception) {}; super.onDestroy() }
 }

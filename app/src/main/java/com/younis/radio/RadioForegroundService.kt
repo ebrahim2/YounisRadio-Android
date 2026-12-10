@@ -11,9 +11,9 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import androidx.media.app.NotificationCompat as MediaNotifCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -25,45 +25,42 @@ class RadioForegroundService : Service() {
 
     companion object {
         const val CHANNEL_ID = "younis_radio_playback_v10"
-        const val NOTIF_ID = 1001
+        const val NOTIF_ID = 5101
+        const val ACTION_UPDATE = "com.younis.radio.UPDATE"
+        const val ACTION_CMD = "com.younis.radio.CMD"
+        const val ACTION_EXO_PLAY = "com.younis.radio.EXO_PLAY"
+        const val ACTION_EXO_PAUSE = "com.younis.radio.EXO_PAUSE"
+        const val ACTION_EXO_RESUME = "com.younis.radio.EXO_RESUME"
+        const val ACTION_EXO_SEEK = "com.younis.radio.EXO_SEEK"
+        const val ACTION_EXO_VOL = "com.younis.radio.EXO_VOL"
+        const val ACTION_EXO_STOP = "com.younis.radio.EXO_STOP"
+        const val ACTION_STATE_BROADCAST = "com.younis.radio.NATIVE_STATE"
 
-        const val ACTION_PLAY_URL = "com.younis.radio.ACTION_PLAY_URL"
-        const val ACTION_PAUSE = "com.younis.radio.ACTION_PAUSE"
-        const val ACTION_RESUME = "com.younis.radio.ACTION_RESUME"
-        const val ACTION_TOGGLE = "com.younis.radio.ACTION_TOGGLE"
-        const val ACTION_STOP = "com.younis.radio.ACTION_STOP"
-        const val ACTION_NEXT = "com.younis.radio.ACTION_NEXT"
-        const val ACTION_PREV = "com.younis.radio.ACTION_PREV"
-        const val ACTION_SEEK = "com.younis.radio.ACTION_SEEK"
-        const val ACTION_VOLUME = "com.younis.radio.ACTION_VOLUME"
-
-        const val ACTION_STATE_CHANGED = "com.younis.radio.STATE_CHANGED"
-        const val ACTION_HOST_CMD = "com.younis.radio.HOST_CMD"
-
+        const val EXTRA_STATION = "station"
+        const val EXTRA_STATUS = "status"
+        const val EXTRA_PLAYING = "playing"
+        const val EXTRA_BUFFERING = "buffering"
+        const val EXTRA_CMD = "cmd"
         const val EXTRA_URL = "url"
-        const val EXTRA_TITLE = "title"
-        const val EXTRA_SUBTITLE = "subtitle"
         const val EXTRA_IS_LIVE = "is_live"
         const val EXTRA_START_MS = "start_ms"
         const val EXTRA_SEEK_MS = "seek_ms"
-        const val EXTRA_VOLUME = "volume"
-        const val EXTRA_PLAYING = "playing"
-        const val EXTRA_BUFFERING = "buffering"
+        const val EXTRA_VOL = "vol"
         const val EXTRA_POS_MS = "pos_ms"
         const val EXTRA_DUR_MS = "dur_ms"
-        const val EXTRA_CMD = "cmd"
     }
 
-    private var player: ExoPlayer? = null
-    private var currentTitle: String = "يونس راديو"
-    private var currentSubtitle: String = "بث مباشر"
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var exoPlayer: ExoPlayer? = null
+    private var currentStation: String = "يونس راديو"
+    private var currentStatus: String = "بث مباشر"
     private var isLiveStream: Boolean = true
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    private val progressTicker = object : Runnable {
+    private val progressRunnable = object : Runnable {
         override fun run() {
-            broadcastState()
-            if (player?.isPlaying == true) {
+            broadcastNativeState()
+            if (exoPlayer?.isPlaying == true) {
                 mainHandler.postDelayed(this, 2000L)
             }
         }
@@ -71,211 +68,189 @@ class RadioForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannel()
+        createChannel()
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "YounisRadio::PlaybackLock")
 
-        val audioAttrs = AudioAttributes.Builder()
+        val attrs = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
 
-        player = ExoPlayer.Builder(this).build().apply {
-            // Native AudioFocus management: auto-pauses on phone calls & resumes cleanly after!
-            setAudioAttributes(audioAttrs, true)
+        exoPlayer = ExoPlayer.Builder(this).build().apply {
+            setAudioAttributes(attrs, true)
             setHandleAudioBecomingNoisy(true)
             setWakeMode(C.WAKE_MODE_NETWORK)
             addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    updateNotification()
-                    broadcastState()
-                    mainHandler.removeCallbacks(progressTicker)
-                    if (isPlaying) {
-                        mainHandler.postDelayed(progressTicker, 2000L)
-                    }
+                    manageWakeLock(isPlaying)
+                    updateNotification(isPlaying)
+                    broadcastNativeState()
+                    mainHandler.removeCallbacks(progressRunnable)
+                    if (isPlaying) mainHandler.postDelayed(progressRunnable, 2000L)
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
-                    updateNotification()
-                    broadcastState()
+                    updateNotification(exoPlayer?.isPlaying == true)
+                    broadcastNativeState()
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    updateNotification()
-                    broadcastState()
+                    currentStatus = "جاري إعادة المحاولة..."
+                    updateNotification(false)
+                    broadcastNativeState()
                 }
             })
         }
     }
 
+    private fun manageWakeLock(playing: Boolean) {
+        try {
+            if (playing) {
+                if (wakeLock?.isHeld != true) wakeLock?.acquire(6 * 60 * 60 * 1000L)
+            } else {
+                if (wakeLock?.isHeld == true) wakeLock?.release()
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val action = intent?.action ?: return START_STICKY
-        when (action) {
-            ACTION_PLAY_URL -> {
+        when (intent?.action) {
+            ACTION_CMD -> {
+                val cmd = intent.getStringExtra(EXTRA_CMD) ?: return START_STICKY
+                if (cmd == "toggle" && exoPlayer != null && exoPlayer!!.mediaItemCount > 0) {
+                    if (exoPlayer!!.isPlaying) exoPlayer!!.pause() else exoPlayer!!.play()
+                    return START_STICKY
+                }
+                val b = Intent(MainActivity.BROADCAST_CMD).setPackage(packageName)
+                b.putExtra(EXTRA_CMD, cmd)
+                sendBroadcast(b)
+                return START_STICKY
+            }
+            ACTION_EXO_PLAY -> {
                 val url = intent.getStringExtra(EXTRA_URL) ?: return START_STICKY
-                currentTitle = intent.getStringExtra(EXTRA_TITLE) ?: "يونس راديو"
-                currentSubtitle = intent.getStringExtra(EXTRA_SUBTITLE) ?: "بث مباشر"
+                currentStation = intent.getStringExtra(EXTRA_STATION) ?: "يونس راديو"
+                currentStatus = intent.getStringExtra(EXTRA_STATUS) ?: "بث مباشر"
                 isLiveStream = intent.getBooleanExtra(EXTRA_IS_LIVE, true)
                 val startMs = intent.getLongExtra(EXTRA_START_MS, 0L)
 
-                startForegroundSafe()
-                player?.apply {
+                startForegroundSafe(true)
+                exoPlayer?.apply {
                     stop()
                     clearMediaItems()
                     setMediaItem(MediaItem.fromUri(url))
                     prepare()
-                    if (!isLiveStream && startMs > 0L) {
-                        seekTo(startMs)
-                    }
+                    if (!isLiveStream && startMs > 0L) seekTo(startMs)
                     playWhenReady = true
                 }
-                updateNotification()
-                broadcastState()
+                broadcastNativeState()
+                return START_STICKY
             }
-            ACTION_PAUSE -> {
-                player?.pause()
-                updateNotification()
-                broadcastState()
-            }
-            ACTION_RESUME -> {
-                startForegroundSafe()
-                player?.play()
-                updateNotification()
-                broadcastState()
-            }
-            ACTION_TOGGLE -> {
-                val p = player
-                if (p != null) {
-                    if (p.isPlaying) {
-                        p.pause()
-                    } else if (p.mediaItemCount > 0) {
-                        startForegroundSafe()
-                        p.play()
-                    } else {
-                        sendHostCommand("toggle")
-                    }
-                }
-                updateNotification()
-                broadcastState()
-            }
-            ACTION_NEXT -> sendHostCommand("next")
-            ACTION_PREV -> sendHostCommand("prev")
-            ACTION_SEEK -> {
-                val pos = intent.getLongExtra(EXTRA_SEEK_MS, 0L)
-                player?.seekTo(pos)
-                broadcastState()
-            }
-            ACTION_VOLUME -> {
-                val vol = intent.getFloatExtra(EXTRA_VOLUME, 1f).coerceIn(0f, 1f)
-                player?.volume = vol
-            }
-            ACTION_STOP -> {
-                player?.stop()
-                broadcastState()
+            ACTION_EXO_PAUSE -> { exoPlayer?.pause(); broadcastNativeState(); return START_STICKY }
+            ACTION_EXO_RESUME -> { startForegroundSafe(true); exoPlayer?.play(); broadcastNativeState(); return START_STICKY }
+            ACTION_EXO_SEEK -> { exoPlayer?.seekTo(intent.getLongExtra(EXTRA_SEEK_MS, 0L)); broadcastNativeState(); return START_STICKY }
+            ACTION_EXO_VOL -> { exoPlayer?.volume = intent.getFloatExtra(EXTRA_VOL, 0.9f).coerceIn(0f, 1f); return START_STICKY }
+            ACTION_EXO_STOP -> {
+                exoPlayer?.stop(); manageWakeLock(false); broadcastNativeState()
                 ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
+                return START_NOT_STICKY
+            }
+            else -> {
+                currentStation = intent?.getStringExtra(EXTRA_STATION) ?: currentStation
+                currentStatus = intent?.getStringExtra(EXTRA_STATUS) ?: currentStatus
+                val playing = intent?.getBooleanExtra(EXTRA_PLAYING, exoPlayer?.isPlaying == true) ?: false
+                manageWakeLock(playing)
+                startForegroundSafe(playing)
+                return START_STICKY
             }
         }
-        return START_STICKY
     }
 
-    private fun startForegroundSafe() {
-        val notif = buildNotification()
+    private fun startForegroundSafe(playing: Boolean) {
         val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-        } else {
-            0
+        } else 0
+        ServiceCompat.startForeground(this, NOTIF_ID, buildNotification(currentStation, currentStatus, playing), fgsType)
+    }
+
+    private fun updateNotification(playing: Boolean) {
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            nm.notify(NOTIF_ID, buildNotification(currentStation, if (playing) currentStatus else "متوقف مؤقتاً", playing))
+        } catch (_: Exception) {}
+    }
+
+    private fun broadcastNativeState() {
+        val p = exoPlayer
+        val playing = p?.isPlaying == true
+        val buffering = p?.playbackState == Player.STATE_BUFFERING
+        val posMs = p?.currentPosition ?: 0L
+        val durMs = if ((p?.duration ?: C.TIME_UNSET) > 0L) p!!.duration else 0L
+
+        val b = Intent(ACTION_STATE_BROADCAST).setPackage(packageName).apply {
+            putExtra(EXTRA_STATION, currentStation)
+            putExtra(EXTRA_STATUS, currentStatus)
+            putExtra(EXTRA_PLAYING, playing)
+            putExtra(EXTRA_BUFFERING, buffering)
+            putExtra(EXTRA_POS_MS, posMs)
+            putExtra(EXTRA_DUR_MS, durMs)
         }
-        ServiceCompat.startForeground(this, NOTIF_ID, notif, fgsType)
+        sendBroadcast(b)
+
+        if (FloatingIslandService.isRunning) {
+            val bSvc = Intent(this, FloatingIslandService::class.java).apply {
+                action = FloatingIslandService.ACTION_STATE
+                putExtra(FloatingIslandService.EXTRA_STATION, currentStation)
+                putExtra(FloatingIslandService.EXTRA_PLAYING, playing)
+            }
+            try { startService(bSvc) } catch (_: Exception) {}
+        }
     }
 
-    private fun updateNotification() {
-        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(NOTIF_ID, buildNotification())
-    }
+    private fun buildNotification(station: String, status: String, playing: Boolean): Notification {
+        val openIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openPi = PendingIntent.getActivity(this, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun buildNotification(): Notification {
-        val isPlaying = player?.isPlaying == true
-        val openIntent = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val prevPending = servicePendingIntent(1, ACTION_PREV)
-        val togglePending = servicePendingIntent(2, ACTION_TOGGLE)
-        val nextPending = servicePendingIntent(3, ACTION_NEXT)
-        val stopPending = servicePendingIntent(4, ACTION_STOP)
+        fun cmdPi(req: Int, cmd: String): PendingIntent {
+            val i = Intent(this, RadioForegroundService::class.java).apply {
+                action = ACTION_CMD; putExtra(EXTRA_CMD, cmd)
+            }
+            return PendingIntent.getService(this, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_radio)
-            .setContentTitle(currentTitle)
-            .setContentText(if (isPlaying) currentSubtitle else "متوقف مؤقتاً")
-            .setContentIntent(openIntent)
-            .setOngoing(isPlaying)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(station)
+            .setContentText(status)
+            .setContentIntent(openPi)
+            .setOngoing(playing)
+            .setSilent(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(R.drawable.ic_prev, "السابق", prevPending)
-            .addAction(
-                if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
-                if (isPlaying) "إيقاف مؤقت" else "تشغيل",
-                togglePending
-            )
-            .addAction(R.drawable.ic_next, "التالي", nextPending)
-            .addAction(R.drawable.ic_close, "إغلاق", stopPending)
-            .setStyle(MediaNotifCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2))
+            .addAction(android.R.drawable.ic_media_previous, "السابقة", cmdPi(1, "prev"))
+            .addAction(if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play, if (playing) "إيقاف" else "تشغيل", cmdPi(2, "toggle"))
+            .addAction(android.R.drawable.ic_media_next, "التالية", cmdPi(3, "next"))
+            .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2))
             .build()
     }
 
-    private fun servicePendingIntent(reqCode: Int, action: String): PendingIntent {
-        val intent = Intent(this, RadioForegroundService::class.java).setAction(action)
-        return PendingIntent.getService(
-            this, reqCode, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-    }
-
-    private fun broadcastState() {
-        val p = player
-        val intent = Intent(ACTION_STATE_CHANGED).apply {
-            setPackage(packageName)
-            putExtra(EXTRA_TITLE, currentTitle)
-            putExtra(EXTRA_SUBTITLE, currentSubtitle)
-            putExtra(EXTRA_PLAYING, p?.isPlaying == true)
-            putExtra(EXTRA_BUFFERING, p?.playbackState == Player.STATE_BUFFERING)
-            putExtra(EXTRA_POS_MS, p?.currentPosition ?: 0L)
-            putExtra(EXTRA_DUR_MS, if ((p?.duration ?: C.TIME_UNSET) > 0L) p!!.duration else 0L)
-        }
-        sendBroadcast(intent)
-    }
-
-    private fun sendHostCommand(cmd: String) {
-        val intent = Intent(ACTION_HOST_CMD).apply {
-            setPackage(packageName)
-            putExtra(EXTRA_CMD, cmd)
-        }
-        sendBroadcast(intent)
-    }
-
-    private fun createNotificationChannel() {
+    private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(
-                CHANNEL_ID,
-                "تشغيل يونس راديو",
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = "التحكم في تشغيل الإذاعات والتلاوات في الخلفية"
+            val ch = NotificationChannel(CHANNEL_ID, "تشغيل يونس راديو في الخلفية", NotificationManager.IMPORTANCE_LOW).apply {
                 setShowBadge(false)
+                description = "إشعار التحكم في بث يونس راديو أثناء عمله في الخلفية"
             }
-            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            nm.createNotificationChannel(ch)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
         }
     }
 
     override fun onDestroy() {
-        mainHandler.removeCallbacks(progressTicker)
-        player?.release()
-        player = null
+        mainHandler.removeCallbacks(progressRunnable)
+        manageWakeLock(false)
+        exoPlayer?.release(); exoPlayer = null
         super.onDestroy()
     }
 
