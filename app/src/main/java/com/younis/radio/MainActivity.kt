@@ -11,6 +11,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -42,7 +46,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), SensorEventListener {
 
     companion object {
         const val BROADCAST_CMD = "com.younis.radio.HOST_CMD"
@@ -51,7 +55,7 @@ class MainActivity : AppCompatActivity() {
         const val PRAYER_NOTIF_ID = 5102
         const val UPDATE_NOTIF_ID = 5103
         private const val REQ_PERMS = 5110
-        private const val CURRENT_VERSION_NUM = 10.2
+        private const val CURRENT_VERSION_NUM = 10.3
     }
 
     private lateinit var webView: WebView
@@ -59,6 +63,17 @@ class MainActivity : AppCompatActivity() {
     private var customVideoView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    // Native Android Qibla Compass Sensors (v10.3)
+    private lateinit var sensorManager: SensorManager
+    private var compassActive = false
+    private var lastCompassEmitMs = 0L
+    private val accelData = FloatArray(3)
+    private val magnetData = FloatArray(3)
+    private var hasAccel = false
+    private var hasMagnet = false
+    private val rotMatrix = FloatArray(9)
+    private val orientVals = FloatArray(3)
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -81,6 +96,12 @@ class MainActivity : AppCompatActivity() {
                         webView.evaluateJavascript("if (window.v10OnNativeAudioState) window.v10OnNativeAudioState($playing,$buffering,$posMs,$durMs);", null)
                     }
                 }
+                RadioForegroundService.ACTION_ERROR_BROADCAST -> {
+                    val failedUrl = intent.getStringExtra(RadioForegroundService.EXTRA_URL) ?: ""
+                    runOnUiThread {
+                        webView.evaluateJavascript("if (window.v10OnNativeAudioError) window.v10OnNativeAudioError(${JSONObject.quote(failedUrl)});", null)
+                    }
+                }
             }
         }
     }
@@ -88,6 +109,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         createNotificationChannels()
         requestRuntimePermissions()
 
@@ -152,11 +174,84 @@ class MainActivity : AppCompatActivity() {
         val filter = IntentFilter().apply {
             addAction(BROADCAST_CMD)
             addAction(RadioForegroundService.ACTION_STATE_BROADCAST)
+            addAction(RadioForegroundService.ACTION_ERROR_BROADCAST)
         }
         ContextCompat.registerReceiver(this, cmdReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
         checkGitHubUpdateInBackground()
+    }
+
+    // --- Native Compass Sensor Callbacks ---
+    private fun startNativeCompass(): Boolean {
+        stopNativeCompass()
+        val rotVec = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        if (rotVec != null) {
+            sensorManager.registerListener(this, rotVec, SensorManager.SENSOR_DELAY_UI)
+            compassActive = true
+            return true
+        }
+        val acc = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        val mag = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+        if (acc != null && mag != null) {
+            hasAccel = false; hasMagnet = false
+            sensorManager.registerListener(this, acc, SensorManager.SENSOR_DELAY_UI)
+            sensorManager.registerListener(this, mag, SensorManager.SENSOR_DELAY_UI)
+            compassActive = true
+            return true
+        }
+        return false
+    }
+
+    private fun stopNativeCompass() {
+        if (compassActive) {
+            try { sensorManager.unregisterListener(this) } catch (_: Exception) {}
+            compassActive = false
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        if (!compassActive) return
+        val now = System.currentTimeMillis()
+        var azimuthDeg: Float? = null
+
+        when (event.sensor.type) {
+            Sensor.TYPE_ROTATION_VECTOR -> {
+                SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
+                SensorManager.getOrientation(rotMatrix, orientVals)
+                azimuthDeg = ((Math.toDegrees(orientVals[0].toDouble()).toFloat()) + 360f) % 360f
+            }
+            Sensor.TYPE_ACCELEROMETER -> {
+                System.arraycopy(event.values, 0, accelData, 0, 3)
+                hasAccel = true
+            }
+            Sensor.TYPE_MAGNETIC_FIELD -> {
+                System.arraycopy(event.values, 0, magnetData, 0, 3)
+                hasMagnet = true
+            }
+        }
+
+        if (azimuthDeg == null && hasAccel && hasMagnet) {
+            if (SensorManager.getRotationMatrix(rotMatrix, null, accelData, magnetData)) {
+                SensorManager.getOrientation(rotMatrix, orientVals)
+                azimuthDeg = ((Math.toDegrees(orientVals[0].toDouble()).toFloat()) + 360f) % 360f
+            }
+        }
+
+        if (azimuthDeg != null && now - lastCompassEmitMs >= 65L) {
+            lastCompassEmitMs = now
+            val deg = azimuthDeg
+            runOnUiThread {
+                webView.evaluateJavascript("if (window.v10OnNativeCompassHeading) window.v10OnNativeCompassHeading($deg);", null)
+            }
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    override fun onPause() {
+        stopNativeCompass()
+        super.onPause()
     }
 
     private fun createNotificationChannels() {
@@ -173,7 +268,7 @@ class MainActivity : AppCompatActivity() {
                 Thread.sleep(5000L)
                 val conn = URL("https://api.github.com/repos/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection
                 conn.connectTimeout = 8000; conn.readTimeout = 8000
-                conn.setRequestProperty("User-Agent", "YounisRadioAndroid/10.2")
+                conn.setRequestProperty("User-Agent", "YounisRadioAndroid/10.3")
                 if (conn.responseCode != 200) return@Thread
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val tag = JSONObject(body).optString("tag_name", "").trim()
@@ -245,20 +340,46 @@ class MainActivity : AppCompatActivity() {
 
     inner class AndroidJsBridge {
         @JavascriptInterface
-        fun exoPlay(url: String, title: String, subtitle: String, isLive: Boolean, startMs: Long) {
+        fun exoPlayWithVol(url: String, title: String, subtitle: String, isLive: Boolean, startMs: Long, vol: Float) {
             serviceStarted = true
             val svc = Intent(this@MainActivity, RadioForegroundService::class.java).apply {
                 action = RadioForegroundService.ACTION_EXO_PLAY
-                putExtra(RadioForegroundService.EXTRA_URL, url); putExtra(RadioForegroundService.EXTRA_STATION, title)
-                putExtra(RadioForegroundService.EXTRA_STATUS, subtitle); putExtra(RadioForegroundService.EXTRA_IS_LIVE, isLive)
+                putExtra(RadioForegroundService.EXTRA_URL, url)
+                putExtra(RadioForegroundService.EXTRA_STATION, title)
+                putExtra(RadioForegroundService.EXTRA_STATUS, subtitle)
+                putExtra(RadioForegroundService.EXTRA_IS_LIVE, isLive)
                 putExtra(RadioForegroundService.EXTRA_START_MS, startMs)
+                putExtra(RadioForegroundService.EXTRA_VOL, vol)
             }
             ContextCompat.startForegroundService(this@MainActivity, svc)
         }
-        @JavascriptInterface fun exoPause() { startService(Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_EXO_PAUSE)) }
-        @JavascriptInterface fun exoResume() { ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_EXO_RESUME)) }
-        @JavascriptInterface fun exoSeek(ms: Long) { startService(Intent(this@MainActivity, RadioForegroundService::class.java).apply { action = RadioForegroundService.ACTION_EXO_SEEK; putExtra(RadioForegroundService.EXTRA_SEEK_MS, ms) }) }
-        @JavascriptInterface fun exoSetVolume(vol: Float) { startService(Intent(this@MainActivity, RadioForegroundService::class.java).apply { action = RadioForegroundService.ACTION_EXO_VOL; putExtra(RadioForegroundService.EXTRA_VOL, vol) }) }
+
+        @JavascriptInterface
+        fun exoPlay(url: String, title: String, subtitle: String, isLive: Boolean, startMs: Long) {
+            exoPlayWithVol(url, title, subtitle, isLive, startMs, 0.9f)
+        }
+
+        @JavascriptInterface fun exoPause() { try { startService(Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_EXO_PAUSE)) } catch (_: Exception) {} }
+        @JavascriptInterface fun exoResume() { try { ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, RadioForegroundService::class.java).setAction(RadioForegroundService.ACTION_EXO_RESUME)) } catch (_: Exception) {} }
+        @JavascriptInterface fun exoSeek(ms: Long) { try { startService(Intent(this@MainActivity, RadioForegroundService::class.java).apply { action = RadioForegroundService.ACTION_EXO_SEEK; putExtra(RadioForegroundService.EXTRA_SEEK_MS, ms) }) } catch (_: Exception) {} }
+        @JavascriptInterface fun exoSetVolume(vol: Float) { try { startService(Intent(this@MainActivity, RadioForegroundService::class.java).apply { action = RadioForegroundService.ACTION_EXO_VOL; putExtra(RadioForegroundService.EXTRA_VOL, vol) }) } catch (_: Exception) {} }
+
+        @JavascriptInterface
+        fun startCompass(): Boolean {
+            var ok = false
+            val latch = java.util.concurrent.CountDownLatch(1)
+            runOnUiThread {
+                ok = startNativeCompass()
+                latch.countDown()
+            }
+            try { latch.await(500, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (_: Exception) {}
+            return ok
+        }
+
+        @JavascriptInterface
+        fun stopCompass() {
+            runOnUiThread { stopNativeCompass() }
+        }
 
         @JavascriptInterface
         fun onStateUpdate(jsonStr: String) {
@@ -338,5 +459,9 @@ class MainActivity : AppCompatActivity() {
         webView.evaluateJavascript("window.v8HandleAndroidBack ? window.v8HandleAndroidBack() : false;") { result -> if (result != "true") moveTaskToBack(true) }
     }
 
-    override fun onDestroy() { try { unregisterReceiver(cmdReceiver) } catch (_: Exception) {}; super.onDestroy() }
+    override fun onDestroy() {
+        stopNativeCompass()
+        try { unregisterReceiver(cmdReceiver) } catch (_: Exception) {}
+        super.onDestroy()
+    }
 }

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package com.younis.radio
 
 import android.app.Notification
@@ -19,7 +21,10 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 
 class RadioForegroundService : Service() {
 
@@ -35,6 +40,7 @@ class RadioForegroundService : Service() {
         const val ACTION_EXO_VOL = "com.younis.radio.EXO_VOL"
         const val ACTION_EXO_STOP = "com.younis.radio.EXO_STOP"
         const val ACTION_STATE_BROADCAST = "com.younis.radio.NATIVE_STATE"
+        const val ACTION_ERROR_BROADCAST = "com.younis.radio.NATIVE_ERROR"
 
         const val EXTRA_STATION = "station"
         const val EXTRA_STATUS = "status"
@@ -54,6 +60,7 @@ class RadioForegroundService : Service() {
     private var exoPlayer: ExoPlayer? = null
     private var currentStation: String = "يونس راديو"
     private var currentStatus: String = "بث مباشر"
+    private var currentUrl: String = ""
     private var isLiveStream: Boolean = true
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -77,31 +84,50 @@ class RadioForegroundService : Service() {
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
 
-        exoPlayer = ExoPlayer.Builder(this).build().apply {
-            setAudioAttributes(attrs, true)
-            setHandleAudioBecomingNoisy(true)
-            setWakeMode(C.WAKE_MODE_NETWORK)
-            addListener(object : Player.Listener {
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    manageWakeLock(isPlaying)
-                    updateNotification(isPlaying)
-                    broadcastNativeState()
-                    mainHandler.removeCallbacks(progressRunnable)
-                    if (isPlaying) mainHandler.postDelayed(progressRunnable, 2000L)
-                }
+        // Critical v10.3 fix: Enable Cross-Protocol Redirects + Standard Browser User-Agent + 15s timeouts
+        // so Radiojar, Qurango, mp3quran, HLS, and Archive.org streams NEVER get rejected!
+        val httpFactory = DefaultHttpDataSource.Factory()
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(15000)
+            .setReadTimeoutMs(15000)
+            .setUserAgent("Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
 
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    updateNotification(exoPlayer?.isPlaying == true)
-                    broadcastNativeState()
-                }
+        val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
+        val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
 
-                override fun onPlayerError(error: PlaybackException) {
-                    currentStatus = "جاري إعادة المحاولة..."
-                    updateNotification(false)
-                    broadcastNativeState()
-                }
-            })
-        }
+        exoPlayer = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(mediaSourceFactory)
+            .build()
+            .apply {
+                setAudioAttributes(attrs, true)
+                setHandleAudioBecomingNoisy(true)
+                setWakeMode(C.WAKE_MODE_NETWORK)
+                addListener(object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        manageWakeLock(isPlaying)
+                        updateNotification(isPlaying)
+                        broadcastNativeState()
+                        mainHandler.removeCallbacks(progressRunnable)
+                        if (isPlaying) mainHandler.postDelayed(progressRunnable, 2000L)
+                    }
+
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        updateNotification(exoPlayer?.isPlaying == true)
+                        broadcastNativeState()
+                    }
+
+                    override fun onPlayerError(error: PlaybackException) {
+                        manageWakeLock(false)
+                        currentStatus = "جاري التحويل للمشغّل البديل..."
+                        updateNotification(false)
+                        // Notify MainActivity -> WebView to seamlessly fall back to HTML5/HLS.js!
+                        val errIntent = Intent(ACTION_ERROR_BROADCAST).setPackage(packageName).apply {
+                            putExtra(EXTRA_URL, currentUrl)
+                        }
+                        sendBroadcast(errIntent)
+                    }
+                })
+            }
     }
 
     private fun manageWakeLock(playing: Boolean) {
@@ -129,15 +155,18 @@ class RadioForegroundService : Service() {
             }
             ACTION_EXO_PLAY -> {
                 val url = intent.getStringExtra(EXTRA_URL) ?: return START_STICKY
+                currentUrl = url
                 currentStation = intent.getStringExtra(EXTRA_STATION) ?: "يونس راديو"
                 currentStatus = intent.getStringExtra(EXTRA_STATUS) ?: "بث مباشر"
                 isLiveStream = intent.getBooleanExtra(EXTRA_IS_LIVE, true)
                 val startMs = intent.getLongExtra(EXTRA_START_MS, 0L)
+                val vol = intent.getFloatExtra(EXTRA_VOL, 0.9f).coerceIn(0f, 1f)
 
                 startForegroundSafe(true)
                 exoPlayer?.apply {
                     stop()
                     clearMediaItems()
+                    volume = vol
                     setMediaItem(MediaItem.fromUri(url))
                     prepare()
                     if (!isLiveStream && startMs > 0L) seekTo(startMs)
@@ -171,7 +200,9 @@ class RadioForegroundService : Service() {
         val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         } else 0
-        ServiceCompat.startForeground(this, NOTIF_ID, buildNotification(currentStation, currentStatus, playing), fgsType)
+        try {
+            ServiceCompat.startForeground(this, NOTIF_ID, buildNotification(currentStation, currentStatus, playing), fgsType)
+        } catch (_: Exception) {}
     }
 
     private fun updateNotification(playing: Boolean) {

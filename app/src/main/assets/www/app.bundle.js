@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v10.2';
+const APP_VERSION = 'v10.3';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -1154,12 +1154,13 @@ function applyVolume(val, announce = false) {
 let v98RadioScrollMap = {};
 function switchCategory(catId, opts) {
   const prevCat = state.activeCategory;
-  if (prevCat && prevCat !== 'HOME' && prevCat !== 'MUSHAF' && prevCat !== 'WORSHIP' && prevCat !== 'LIBRARY') {
+  if (prevCat) {
     v98RadioScrollMap[prevCat] = window.scrollY || 0;
   }
+  const sameCat = (prevCat === catId);
   state.activeCategory = catId;
   setMenuOpen(false);
-  renderNavAndTabs();
+  renderNavAndTabs(!sameCat);
   syncBottomNavActive(catId);
   if (catId === 'DIRECTORY' && state.directoryStations.length === 0) {
     fetchDirectory('country', 'EG');
@@ -1167,16 +1168,21 @@ function switchCategory(catId, opts) {
     renderStations();
   }
   const savedY = v98RadioScrollMap[catId];
-  if (savedY && savedY > 20) {
+  if (sameCat) {
+    // Stay right where the user is!
+  } else if (savedY && savedY > 20) {
     requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
   } else if (!opts || !opts.preserveScroll) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
   if (window.v98OnNavigate) window.v98OnNavigate(catId, opts);
 }
 
-function renderNavAndTabs() {
+function renderNavAndTabs(centerTabs = false) {
   const all = getAllLocalStations();
+  const sbEl = document.getElementById('sidebar');
+  const prevSbScroll = sbEl ? sbEl.scrollTop : 0;
+  const prevQtScroll = quickTabs ? quickTabs.scrollLeft : 0;
   navList.innerHTML = '';
   quickTabs.innerHTML = '';
 
@@ -1216,7 +1222,9 @@ function renderNavAndTabs() {
       quickTabs.appendChild(qbtn);
     }
   });
-  if (window.v91CenterActiveTab) window.v91CenterActiveTab(quickTabs);
+  if (sbEl) sbEl.scrollTop = prevSbScroll;
+  if (centerTabs && window.v91CenterActiveTab) window.v91CenterActiveTab(quickTabs);
+  else if (quickTabs) quickTabs.scrollLeft = prevQtScroll;
 }
 
 function getFilteredStations() {
@@ -1574,23 +1582,30 @@ function playStreamUrl(url, resumeAtSec = 0) {
   clearReconnectTimer();
   destroyHls();
   audio.pause();
-  if (window.AndroidBridge && typeof window.AndroidBridge.exoPlay === 'function' && url && !url.startsWith('blob:')) {
+  if (!window.v10BypassNativeOnce && window.AndroidBridge && typeof window.AndroidBridge.exoPlay === 'function' && url && !url.startsWith('blob:')) {
     try {
       window.v10NativeActive = true;
+      window.v10LastNativeUrl = url;
+      window.v10LastNativeResume = resumeAtSec || 0;
       const stName = state.currentStation ? state.currentStation.name : 'يونس راديو';
       const stSub = state.currentSurah && typeof SURAH_NAMES !== 'undefined'
         ? ('سورة ' + (SURAH_NAMES[state.currentSurah.surahNum - 1] || state.currentSurah.surahNum))
         : ((state.currentStation && state.currentStation.group) || 'بث مباشر');
-      const isLive = !state.currentSurah;
-      window.AndroidBridge.exoPlay(url, stName, stSub, isLive, Math.floor((resumeAtSec || 0) * 1000));
-      window.AndroidBridge.exoSetVolume(audio.muted ? 0 : (state.targetVolume || 0.85));
+      const isLive = !(state.currentSurah || (state.currentStation && state.currentStation.isRecorded));
+      const vol = audio.muted ? 0 : Math.max(0.05, state.targetVolume || 0.9);
+      if (typeof window.AndroidBridge.exoPlayWithVol === 'function') {
+        window.AndroidBridge.exoPlayWithVol(url, stName, stSub, isLive, Math.floor((resumeAtSec || 0) * 1000), vol);
+      } else {
+        window.AndroidBridge.exoPlay(url, stName, stSub, isLive, Math.floor((resumeAtSec || 0) * 1000));
+      }
       state.isPlaying = true;
       playPauseBtn.textContent = '⏸';
-      setPlayerStatus('playing', isLive ? 'بث مباشر شغال الآن' : stSub, true);
+      setPlayerStatus('loading', 'جاري الاتصال بالبث...', false);
       syncPlayingCardUI();
       return;
     } catch {}
   }
+  window.v10BypassNativeOnce = false;
   window.v10NativeActive = false;
   const isHls = url.toLowerCase().includes('.m3u8');
 
@@ -13755,4 +13770,397 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { bindV101StudioLivePreview(); balanceDesktopHomeLayout(); injectHomeQuickShortcuts(); });
   else { bindV101StudioLivePreview(); balanceDesktopHomeLayout(); injectHomeQuickShortcuts(); }
+})();
+
+
+/* ===== MODULE: v10.3-archive-sermons-compass-audio-fix.js ===== */
+(function initV103Fixes() {
+  const VERIFIED_SCHOLARS = [{"id": "sh_shaarawi", "name": "الشيخ محمد متولي الشعراوي", "title": "إمام الدعاة • لقاء الإيمان وخواطر التفسير", "archiveIds": ["moharram1965_gmail_0707", "Khwater.El-Sharawy.Fi.Tafsir.EL-Quran-Karim-Up-By-mUSLEm"], "fallbackUrl": "https://backup.qurango.net/radio/tafseer", "yt": "https://www.youtube.com/results?search_query=%D8%AE%D9%88%D8%A7%D8%B7%D8%B1+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D9%88%D9%8A"}, {"id": "sh_kishk", "name": "الشيخ عبد الحميد كشك", "title": "فارس المنابر • 385 خطبة ومحاضرة صوتية", "archiveIds": ["Lectures-voice-abd-hamid-Kishk-mp3_koonoz_blogspot_com_3", "Way2sona_20160402_2226"], "fallbackUrl": "https://backup.qurango.net/radio/sahabah", "yt": "https://www.youtube.com/results?search_query=%D8%AE%D8%B7%D8%A8+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D9%83%D8%B4%D9%83"}, {"id": "sh_uthaymeen", "name": "الشيخ محمد بن صالح العثيمين", "title": "العلامة الفقيه • شروح وفتاوى ودروس المسجد الحرام", "archiveIds": ["Uthaymin-doros", "005_20210715_20210715"], "fallbackUrl": "https://backup.qurango.net/radio/fatwa", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%A7%D8%A8%D9%86+%D8%B9%D8%AB%D9%8A%D9%85%D9%8A%D9%86"}, {"id": "sh_awadi", "name": "الشيخ نبيل العوضي", "title": "سلسلة قصص الأنبياء الكاملة والرقائق", "archiveIds": ["Nabil_Al_Awadi_Stories_Of_The_Prophets", "qasas-anbiya"], "fallbackUrl": "https://backup.qurango.net/radio/alanbiya", "yt": "https://www.youtube.com/results?search_query=%D9%82%D8%B5%D8%B5+%D8%A7%D9%84%D8%A7%D9%86%D8%A8%D9%8A%D8%A7%D8%A1+%D9%86%D8%A8%D9%8A%D9%84+%D8%A7%D9%84%D8%B9%D9%88%D8%B6%D9%8A"}, {"id": "sh_abdelkafi", "name": "د. عمر عبد الكافي", "title": "القلوب السليمة وصفوة الصفوة والدار الآخرة", "archiveIds": ["Al9alb-Assalim_Omar-abdlkafi-mp3", "Safwat_Assafwa_Mp3_H.Q_up-by-muslem"], "fallbackUrl": "https://backup.qurango.net/radio/fi_zilal_alsiyra", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%B9%D9%85%D8%B1+%D8%B9%D8%A8%D8%AF+%D8%A7%D9%84%D9%83%D8%A7%D9%81%D9%8A"}, {"id": "sh_maghamsi", "name": "الشيخ صالح المغامسي", "title": "190+ موعظة وتأملات قرآنية ورقائق هادئة", "archiveIds": ["way2sona_20160319_1532", "way2sona_20151223_2114"], "fallbackUrl": "https://backup.qurango.net/radio/mukhtasartafsir", "yt": "https://www.youtube.com/results?search_query=%D8%AA%D8%A3%D9%85%D9%84%D8%A7%D8%AA+%D8%B5%D8%A7%D9%84%D8%AD+%D8%A7%D9%84%D9%85%D8%BA%D8%A7%D9%85%D8%B3%D9%8A"}, {"id": "sh_khamees", "name": "الشيخ عثمان الخميس", "title": "قصص الأنبياء والتاريخ الإسلامي والفقه الميسر", "archiveIds": ["Qisas_al_Anbiya", "Last_515"], "fallbackUrl": "https://backup.qurango.net/radio/saheh-bokharee", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%B9%D8%AB%D9%85%D8%A7%D9%86+%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3"}, {"id": "sh_serjani", "name": "د. راغب السرجاني", "title": "سلسلة السيرة النبوية الكاملة والتاريخ الإسلامي", "archiveIds": ["040_20211108", "sera_nabawia_dr_ragheb"], "fallbackUrl": "https://backup.qurango.net/radio/fi_zilal_alsiyra", "yt": "https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9+%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9+%D8%B1%D8%A7%D8%BA%D8%A8+%D8%A7%D9%84%D8%B3%D8%B1%D8%AC%D8%A7%D9%86%D9%8A"}, {"id": "sh_ghazali", "name": "الشيخ محمد الغزالي", "title": "سلسلة خُلق المسلم ولقاءات فكرية ودعوية", "archiveIds": ["42482016", "ShahedAlaAlasr"], "fallbackUrl": "https://backup.qurango.net/radio/riyad", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D9%85%D8%AD%D9%85%D8%AF+%D8%A7%D9%84%D8%BA%D8%B2%D8%A7%D9%84%D9%8A"}, {"id": "sh_samir", "name": "الشيخ سمير مصطفى", "title": "70+ خطبة ودروس السيرة النبوية والرقائق", "archiveIds": ["20231226_20231226_1901", "islami-888"], "fallbackUrl": "https://backup.qurango.net/radio/shmaeel", "yt": "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B3%D9%85%D9%8A%D8%B1+%D9%85%D8%B5%D8%B7%D9%81%D9%89"}];
+
+  // --------------------------------------------------------------------------
+  // 1. ANDROID EXOPLAYER AUTOMATIC FALLBACK TO WEBVIEW AUDIO IF ANY STREAM FAILS
+  // --------------------------------------------------------------------------
+  window.v10OnNativeAudioError = function(failedUrl) {
+    if (!window.v10NativeActive) return;
+    window.v10NativeActive = false;
+    window.v10BypassNativeOnce = true;
+    const url = failedUrl || window.v10LastNativeUrl || (state.currentStation && state.currentStation.url);
+    if (url && typeof playStreamUrl === 'function') {
+      playStreamUrl(url, window.v10LastNativeResume || 0);
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // 2. VERIFIED INTERNET ARCHIVE (archive.org) SERMONS & LECTURES ENGINE
+  //    Direct HTTPS MP3 playback inside Younis Radio + Search + Pagination!
+  // --------------------------------------------------------------------------
+  const CUSTOM_SERMONS_KEY = 'younis_v10_custom_sermons';
+  const archiveCache = {};
+  let activeSchId = null;
+  let schSearchTerm = '';
+  let schLimit = 24;
+
+  function getCustomSermons() {
+    try { return JSON.parse(localStorage.getItem(CUSTOM_SERMONS_KEY) || '[]'); } catch { return []; }
+  }
+
+  function cleanArchiveTitle(rawName, metaTitle) {
+    let t = (metaTitle || rawName || '').toString().trim();
+    t = t.replace(/\.(mp3|ogg|m4a|wav)$/i, '').replace(/_64kb$/i, '').replace(/[_]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    return t || 'درس صوتي';
+  }
+
+  function fmtDur(lenVal) {
+    if (!lenVal) return '';
+    if (String(lenVal).includes(':')) return String(lenVal);
+    const sec = Math.round(parseFloat(lenVal) || 0);
+    if (sec <= 0) return '';
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${m}:${String(s).padStart(2, '0')} د`;
+  }
+
+  async function fetchArchiveCollection(identifier) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tmr = ctrl ? setTimeout(() => ctrl.abort(), 14000) : null;
+    const resp = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`, ctrl ? { signal: ctrl.signal } : undefined);
+    if (tmr) clearTimeout(tmr);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const files = Array.isArray(data.files) ? data.files : [];
+
+    // Prefer MP3 first, fallback to OGG/M4A; avoid _64kb duplicate if main MP3 exists
+    const mp3s = files.filter(f => f && f.name && /\.mp3$/i.test(f.name) && !/_64kb\.mp3$/i.test(f.name));
+    let audioFiles = mp3s.length ? mp3s : files.filter(f => f && f.name && /\.(mp3|ogg|m4a)$/i.test(f.name));
+    audioFiles.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar', { numeric: true }));
+
+    return audioFiles.map((f, i) => ({
+      id: `${identifier}_${i}`,
+      title: cleanArchiveTitle(f.name, f.title),
+      dur: fmtDur(f.length),
+      sizeMb: f.size ? (parseFloat(f.size) / 1048576).toFixed(1) + ' MB' : '',
+      url: `https://archive.org/download/${encodeURIComponent(identifier)}/${f.name.split('/').map(encodeURIComponent).join('/')}`
+    }));
+  }
+
+  async function loadArchiveForScholar(sch) {
+    const box = document.getElementById('v103ScholarListBox');
+    if (!box) return;
+    if (archiveCache[sch.id]) {
+      renderScholarAudioList(sch, archiveCache[sch.id]);
+      return;
+    }
+    box.innerHTML = `<div style="text-align:center;padding:22px;color:var(--text-secondary);">⏳ جاري جلب مكتبة <strong>${sch.name}</strong> من الأرشيف الصوتي المباشر...</div>`;
+
+    let collected = [];
+    for (const aid of sch.archiveIds) {
+      try {
+        const list = await fetchArchiveCollection(aid);
+        if (list.length > 0) {
+          collected = list;
+          break;
+        }
+      } catch {}
+    }
+    archiveCache[sch.id] = collected;
+    renderScholarAudioList(sch, collected);
+  }
+
+  function renderScholarAudioList(sch, allEps) {
+    const box = document.getElementById('v103ScholarListBox');
+    if (!box) return;
+    if (!allEps.length) {
+      box.innerHTML = `
+        <div class="v10-panel-card" style="text-align:center;">
+          <div style="margin-bottom:10px;color:var(--text-secondary);">تعذّر الاتصال بالأرشيف الصوتي حالياً — جرّب الإذاعة المباشرة أو أعد المحاولة:</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" id="v103RetrySch">🔄 إعادة المحاولة</button>
+            <button type="button" class="btn btn-sm btn-gold" id="v103FbLive">📻 إذاعة علمية مباشرة</button>
+            <a class="btn btn-sm" href="${sch.yt}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ يوتيوب</a>
+          </div>
+        </div>`;
+      const rt = document.getElementById('v103RetrySch');
+      if (rt) rt.onclick = () => { delete archiveCache[sch.id]; loadArchiveForScholar(sch); };
+      const fb = document.getElementById('v103FbLive');
+      if (fb) fb.onclick = () => playStation({ id: sch.id + '_live', name: 'دروس — ' + sch.name, url: sch.fallbackUrl, group: 'خطب ودروس المشايخ' });
+      return;
+    }
+
+    const q = schSearchTerm.trim().toLowerCase();
+    const filtered = q ? allEps.filter(e => e.title.toLowerCase().includes(q)) : allEps;
+    const shown = filtered.slice(0, schLimit);
+
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <span style="font-size:12.5px;color:var(--gold,#fbbf24);font-weight:800;">🎧 متاح ${filtered.length} خطبة ودرس MP3 جاهز للتشغيل المباشر</span>
+        <input type="search" id="v103SchSearchIn" class="v10-search-input" style="max-width:280px;margin:0;" placeholder="ابحث باسم الخطبة أو الموضوع..." value="${schSearchTerm.replace(/"/g, '&quot;')}" />
+      </div>
+      <div class="v10-stories-grid">
+        ${shown.map((ep, idx) => `
+          <div class="v10-story-item">
+            <div class="v10-story-t">${idx + 1}. ${ep.title}</div>
+            <div class="v10-story-s" style="margin-bottom:8px;">${[ep.dur, ep.sizeMb, 'MP3 مباشر'].filter(Boolean).join(' • ')}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" data-aep-play="${idx}">▶ تشغيل داخل الراديو</button>
+              <button type="button" class="btn btn-sm" data-aep-q="${idx}">+ طابور</button>
+              <a class="btn btn-sm" href="${ep.url}" target="_blank" rel="noopener" style="text-decoration:none;">⬇️ تحميل</a>
+            </div>
+          </div>`).join('') || '<div style="padding:14px;color:var(--text-secondary);">لا توجد خطبة مطابقة لهذا البحث</div>'}
+      </div>
+      ${shown.length < filtered.length ? `<div style="text-align:center;margin-top:12px;"><button type="button" class="btn btn-sm btn-gold" id="v103LoadMoreEps">عرض المزيد (${shown.length} من ${filtered.length}) ⌄</button></div>` : ''}`;
+
+    const si = document.getElementById('v103SchSearchIn');
+    if (si) {
+      si.oninput = () => {
+        schSearchTerm = si.value; schLimit = 24;
+        const pos = si.selectionStart;
+        renderScholarAudioList(sch, allEps);
+        const ni = document.getElementById('v103SchSearchIn');
+        if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} }
+      };
+    }
+    const lm = document.getElementById('v103LoadMoreEps');
+    if (lm) lm.onclick = () => { schLimit += 24; renderScholarAudioList(sch, allEps); };
+
+    box.querySelectorAll('[data-aep-play]').forEach(b => {
+      b.onclick = () => {
+        const ep = shown[parseInt(b.getAttribute('data-aep-play'), 10)];
+        if (ep) {
+          playStation({ id: ep.id, name: `${ep.title} — ${sch.name}`, url: ep.url, group: 'خطب ودروس المشايخ', isRecorded: true });
+        }
+      };
+    });
+    box.querySelectorAll('[data-aep-q]').forEach(b => {
+      b.onclick = () => {
+        const ep = shown[parseInt(b.getAttribute('data-aep-q'), 10)];
+        if (ep && window.v10AddToQueue) window.v10AddToQueue({ id: ep.id, name: `${ep.title} — ${sch.name}`, url: ep.url, group: 'خطب ودروس المشايخ', isRecorded: true });
+      };
+    });
+  }
+
+  window.v10RenderSermonsView = function() {
+    const panel = document.getElementById('sermonsPanel');
+    if (!panel) return;
+    if (activeSchId) {
+      const sch = VERIFIED_SCHOLARS.find(x => x.id === activeSchId);
+      if (!sch) { activeSchId = null; window.v10RenderSermonsView(); return; }
+      panel.innerHTML = `
+        <div class="v10-hub-hero">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div class="v10-hub-badge">🎙️ مكتبة MP3 مباشرة من الأرشيف الصوتي</div>
+              <h3 style="margin:6px 0 4px;">${sch.name}</h3>
+              <p style="margin:0;">${sch.title}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="v103SchLiveBtn">📻 إذاعة علمية فورية</button>
+              <a class="btn btn-sm btn-gold" href="${sch.yt}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ يوتيوب</a>
+              <button type="button" class="btn btn-sm" id="v103SchBackBtn">← كل المشايخ</button>
+            </div>
+          </div>
+        </div>
+        <div id="v103ScholarListBox" style="margin-top:12px;"></div>`;
+      document.getElementById('v103SchBackBtn').onclick = () => { activeSchId = null; schSearchTerm = ''; schLimit = 24; window.v10RenderSermonsView(); };
+      document.getElementById('v103SchLiveBtn').onclick = () => playStation({ id: sch.id + '_live', name: 'دروس — ' + sch.name, url: sch.fallbackUrl, group: 'خطب ودروس المشايخ' });
+      loadArchiveForScholar(sch);
+      return;
+    }
+
+    const liveLectures = [
+      { id:'tafseer', name:'إذاعة التفسير العام', url:'https://backup.qurango.net/radio/tafseer', desc:'تفسير الآيات وخواطر إيمانية 24 ساعة' },
+      { id:'mukhtasartafsir', name:'المختصر في تفسير القرآن', url:'https://backup.qurango.net/radio/mukhtasartafsir', desc:'شرح موجز وميسر لكتاب الله' },
+      { id:'fi-zilal-alsiyra', name:'في ظلال السيرة النبوية (400 حلقة)', url:'https://backup.qurango.net/radio/fi_zilal_alsiyra', desc:'سلسلة السيرة العطرة متواصلة' },
+      { id:'fatwa', name:'إذاعة الفتاوى الشرعية العامة', url:'https://backup.qurango.net/radio/fatwa', desc:'أحكام وفتاوى موثوقة لكبار العلماء' },
+      { id:'riyad', name:'دروس رياض الصالحين', url:'https://backup.qurango.net/radio/riyad', desc:'أحاديث الآداب والرقائق والأخلاق' },
+      { id:'binbaz', name:'الاختيارات الفقهية للشيخ ابن باز', url:'https://backup.qurango.net/radio/alaikhtiarat_alfiqhayh_bin_baz', desc:'دروس فقه العبادات والمعاملات' }
+    ];
+    const customList = getCustomSermons();
+
+    panel.innerHTML = `
+      <div class="v10-hub-hero">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="v10-hub-badge">🎙️ قسم مستقل • الخطب والدروس المسجلة والمباشرة</div>
+            <h3>خطب ودروس كبار المشايخ (MP3 مباشر داخل الراديو)</h3>
+            <p>اضغط على أي شيخ لعرض قائمة خطبه ودروسه الصوتية المسجلة وتشغيل أي خطبة بالاسم مباشرة داخل يونس راديو.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-gold" id="v103AddCustBtn">+ أضف رابط خطبة</button>
+        </div>
+      </div>
+
+      <div class="v10-panel-card">
+        <div class="v10-card-head"><h4>🌟 اختر الشيخ لفتح مكتبة خطبه ودروسه (10 مشايخ)</h4></div>
+        <div class="v10-stories-grid">
+          ${VERIFIED_SCHOLARS.map(s => `
+            <div class="v10-story-item" data-v103-sch="${s.id}">
+              <div class="v10-story-t">🎙️ ${s.name}</div>
+              <div class="v10-story-s">${s.title}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="v10-panel-card">
+        <div class="v10-card-head"><h4>📻 إذاعات التفسير والسيرة والفتاوى المباشرة (24 ساعة)</h4></div>
+        <div class="v10-stories-grid">
+          ${liveLectures.map((l, i) => `
+            <div class="v10-story-item" data-v103-live="${i}">
+              <div class="v10-story-t">▶ ${l.name}</div>
+              <div class="v10-story-s">${l.desc}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      ${customList.length ? `
+        <div class="v10-panel-card">
+          <div class="v10-card-head"><h4>📌 خطبي ودروسي المضافة (${customList.length})</h4></div>
+          <div class="v10-stories-grid">
+            ${customList.map((c, i) => `
+              <div class="v10-story-item" data-v103-cust="${i}">
+                <div class="v10-story-t">▶ ${c.name}</div>
+                <div class="v10-story-s">درس مضاف بواسطة المستخدم</div>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}`;
+
+    panel.querySelectorAll('[data-v103-sch]').forEach(el => {
+      el.onclick = () => { activeSchId = el.getAttribute('data-v103-sch'); schSearchTerm = ''; schLimit = 24; window.v10RenderSermonsView(); };
+    });
+    panel.querySelectorAll('[data-v103-live]').forEach(el => {
+      el.onclick = () => {
+        const l = liveLectures[parseInt(el.getAttribute('data-v103-live'), 10)];
+        if (l) playStation({ id: l.id, name: l.name, url: l.url, group: 'خطب ودروس المشايخ' });
+      };
+    });
+    panel.querySelectorAll('[data-v103-cust]').forEach(el => {
+      el.onclick = () => {
+        const idx = parseInt(el.getAttribute('data-v103-cust'), 10);
+        const c = customList[idx];
+        if (c) playStation({ id: 'cserm_' + idx, name: c.name, url: c.url, group: 'خطب ودروس المشايخ', isRecorded: true });
+      };
+    });
+    const ab = document.getElementById('v103AddCustBtn');
+    if (ab) ab.onclick = () => {
+      const name = prompt('اسم الخطبة أو الدرس والشيخ:'); if (!name) return;
+      const url = prompt('رابط الصوت المباشر (HTTPS MP3):'); if (!url) return;
+      const list = getCustomSermons(); list.unshift({ name: name.trim(), url: url.trim() });
+      localStorage.setItem(CUSTOM_SERMONS_KEY, JSON.stringify(list));
+      window.v10RenderSermonsView();
+      if (typeof showToast === 'function') showToast('✅ تمت إضافة الدرس بنجاح');
+    };
+  };
+
+  // --------------------------------------------------------------------------
+  // 3. REAL WORKING QIBLA COMPASS (Android Native SensorManager + Clean Web Mobile)
+  // --------------------------------------------------------------------------
+  let smoothHeading = null;
+  let webAbsActive = false;
+  let webCompassRunning = false;
+
+  function applyCompassHeading(rawDeg) {
+    if (typeof rawDeg !== 'number' || Number.isNaN(rawDeg)) return;
+    const h = ((rawDeg % 360) + 360) % 360;
+    if (smoothHeading === null) smoothHeading = h;
+    else {
+      let delta = ((h - smoothHeading + 540) % 360) - 180;
+      smoothHeading = (smoothHeading + delta * 0.25 + 360) % 360;
+    }
+    const svg = document.getElementById('qiblaCompassSvg');
+    if (svg) {
+      svg.style.transition = 'transform 0.09s linear';
+      svg.style.transform = `rotate(${-smoothHeading}deg)`;
+    }
+    const bearingMatch = (document.getElementById('qiblaAngleBadge')?.textContent || '').match(/(\d+)/);
+    const qBearing = bearingMatch ? parseInt(bearingMatch[1], 10) : 0;
+    const diff = Math.abs(((smoothHeading - qBearing + 540) % 360) - 180);
+    const noteEl = document.getElementById('qiblaLocationNote');
+    if (noteEl) {
+      if (diff <= 8) {
+        noteEl.textContent = `✅ أنت الآن باتجاه القبلة تماماً (${Math.round(smoothHeading)}°) 🕋`;
+        noteEl.style.color = 'var(--accent, #10b981)';
+      } else {
+        noteEl.textContent = `اتجاه هاتفك: ${Math.round(smoothHeading)}° • وجّه السهم الذهبي للأعلى (${qBearing}°)`;
+        noteEl.style.color = '';
+      }
+    }
+  }
+
+  // Callback invoked directly by Android Kotlin SensorManager!
+  window.v10OnNativeCompassHeading = function(deg) {
+    applyCompassHeading(deg);
+  };
+
+  function onWebAbsOrient(ev) {
+    if (typeof ev.alpha === 'number' && !Number.isNaN(ev.alpha)) {
+      webAbsActive = true;
+      applyCompassHeading((360 - ev.alpha) % 360);
+    }
+  }
+  function onWebOrient(ev) {
+    if (typeof ev.webkitCompassHeading === 'number' && !Number.isNaN(ev.webkitCompassHeading)) {
+      applyCompassHeading(ev.webkitCompassHeading);
+    } else if (!webAbsActive && ev.absolute === true && typeof ev.alpha === 'number' && !Number.isNaN(ev.alpha)) {
+      applyCompassHeading((360 - ev.alpha) % 360);
+    }
+  }
+
+  async function startV103Compass(isManualClick) {
+    smoothHeading = null;
+    // 1. Native Android APK SensorManager (100% reliable!)
+    if (window.AndroidBridge && typeof window.AndroidBridge.startCompass === 'function') {
+      try {
+        const ok = window.AndroidBridge.startCompass();
+        if (ok && isManualClick && typeof showToast === 'function') showToast('🧭 تم تفعيل حساس البوصلة المغناطيسية بنجاح');
+        if (!ok && isManualClick && typeof showToast === 'function') showToast('هذا الجهاز لا يحتوي على حساس بوصلة — يمكنك الاعتماد على زاوية القبلة بالدرجات');
+        return;
+      } catch {}
+    }
+    // 2. Clean Web Mobile Compass (no dual-event clash!)
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm !== 'granted') { if (isManualClick && typeof showToast === 'function') showToast('لم يتم منح صلاحية حساس البوصلة'); return; }
+      }
+      webAbsActive = false;
+      window.removeEventListener('deviceorientationabsolute', onWebAbsOrient, true);
+      window.removeEventListener('deviceorientation', onWebOrient, true);
+      window.addEventListener('deviceorientationabsolute', onWebAbsOrient, true);
+      window.addEventListener('deviceorientation', onWebOrient, true);
+      webCompassRunning = true;
+      if (isManualClick && typeof showToast === 'function') showToast('🧭 تم تفعيل البوصلة — حرّك هاتفك بشكل رقم 8 للمعايرة');
+    } catch {
+      if (isManualClick && typeof showToast === 'function') showToast('الجهاز لا يدعم حساس البوصلة — اعتمد على زاوية القبلة الثابتة');
+    }
+  }
+
+  function stopV103Compass() {
+    if (window.AndroidBridge && typeof window.AndroidBridge.stopCompass === 'function') {
+      try { window.AndroidBridge.stopCompass(); } catch {}
+    }
+    if (webCompassRunning) {
+      window.removeEventListener('deviceorientationabsolute', onWebAbsOrient, true);
+      window.removeEventListener('deviceorientation', onWebOrient, true);
+      webCompassRunning = false;
+    }
+  }
+
+  function wireV103Compass() {
+    const enableBtn = document.getElementById('enableCompassSensorBtn');
+    if (enableBtn) {
+      // Replace conflicting v4 handler cleanly
+      const clone = enableBtn.cloneNode(true);
+      enableBtn.parentNode.replaceChild(clone, enableBtn);
+      clone.onclick = () => startV103Compass(true);
+    }
+    // Auto-start compass when qiblaModal opens & auto-stop when it closes!
+    const qm = document.getElementById('qiblaModal');
+    if (qm) {
+      const mo = new MutationObserver(() => {
+        if (qm.classList.contains('open')) startV103Compass(false);
+        else stopV103Compass();
+      });
+      mo.observe(qm, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireV103Compass);
+  else wireV103Compass();
 })();
