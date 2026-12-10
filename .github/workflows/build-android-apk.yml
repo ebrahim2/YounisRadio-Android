@@ -31,29 +31,21 @@ jobs:
 
       - name: Prepare Output APKs (Versioned + Stable Direct Link)
         run: |
-          mkdir -p release-out
-          cp app/build/outputs/apk/debug/app-debug.apk release-out/Younis-Radio-v10.0.apk
-          cp app/build/outputs/apk/debug/app-debug.apk release-out/Younis-Radio-Latest.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ./Younis-Radio-v10.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ./Younis-Radio-Android.apk
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Younis-Radio-Android-v10.0
-          path: release-out/*.apk
+          name: Younis-Radio-v10.0-Android-APK
+          path: ./Younis-Radio-v10.0.apk
 
       - name: Publish Direct Download Release (Latest APK Link)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v10.0
-          name: "يونس راديو للأندرويد — الإصدار الشامل v10.0"
-          body: |
-            ### أبرز جديد الإصدار v10.0 للأندرويد:
-            - تشغيل الصوت الأصلي عبر **ExoPlayer (Media3)** مع إدارة تلقائية للمكالمات وAudio Focus بدون توقف.
-            - تشغيل الواجهة عبر **WebViewAssetLoader** وحساب مواقيت الصلاة فلكياً **أوفلاين 100%**.
-            - **الجزيرة الذكية التفاعلية (Dynamic Island Pro)** مع تذكيرات الصلاة والتحديثات وإيماءات السحب.
-            - إضافة **نجوم دولة التلاوة المصرية الـ 7 الجدد** + قسم **قصص الأنبياء والصحابة (مقروء وصوتي)**.
-            - **وضع السيارة 2.0** (شاشة واحدة بدون تمرير + عداد سرعة ضخم + إيماءات كاملة).
-            - **5 أشكال كريتيف لموجة الصوت** + البحث الموحّد + التنزيلات وطابور التشغيل.
+          name: "يونس راديو للأندرويد v10.0"
+          make_latest: true
           files: |
-            release-out/Younis-Radio-v10.0.apk
-            release-out/Younis-Radio-Latest.apk
+            ./Younis-Radio-Android.apk
+            ./Younis-Radio-v10.0.apk
