@@ -120,7 +120,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else moveTaskToBack(true)
+                webView.evaluateJavascript("(function(){ return (typeof window.v142HandleAndroidBack==='function') ? window.v142HandleAndroidBack() : false; })()") { res ->
+                    if (res != "true") {
+                        if (webView.canGoBack()) webView.goBack() else moveTaskToBack(true)
+                    }
+                }
             }
         })
 
@@ -406,7 +410,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         val j = JSONObject(txt)
                         val tag = j.optString("tag_name", "").trim()
                         val lat = tag.removePrefix("v").removePrefix("V").toDoubleOrNull() ?: 0.0
-                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.1
+                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.2
                         if (lat > cur) {
                             val dl = "https://github.com/ebrahim2/YounisRadio-Android/releases/latest/download/Younis-Radio-Android.apk"
                             evalJs("window.v10ShowUpdateBanner && window.v10ShowUpdateBanner(${JSONObject.quote(tag)}, ${JSONObject.quote(dl)}, 'تحديث جديد متاح ($tag)!');")

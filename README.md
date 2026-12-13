@@ -1,10 +1,10 @@
-# يونس راديو — نسخة الأندرويد الموقّعة (Younis Radio Android v14.1 Signed)
+# يونس راديو — نسخة الأندرويد الموقّعة (Younis Radio Android v14.2 Signed)
 
-مشروع أندرويد أصلي (`Kotlin + Media3 ExoPlayer + WebViewAssetLoader + Dynamic Island + GPS + Bluetooth Car Auto-Launch`) مدمج به كامل واجهة **يونس راديو v14.1** ومُجهّز بمفتاح توقيع Release (`app/younis-release.jks`).
+مشروع أندرويد أصلي (`Kotlin + Media3 ExoPlayer + WebViewAssetLoader + Dynamic Island + GPS + Bluetooth Car Auto-Launch`) مدمج به كامل واجهة **يونس راديو v14.2** ومُجهّز بمفتاح توقيع Release (`app/younis-release.jks`).
 
 ## المواصفات
 * **Package ID:** `com.younis.radio`
-* **Version:** `14.1` (`versionCode = 1410`)
+* **Version:** `14.2` (`versionCode = 1420`)
 * **جسر أندرويد كامل (`AndroidBridge`):** تنفيذ كامل لجميع الـ 30 دالة (تشغيل خلفي بـ Media3 ExoPlayer، الجزيرة العائمة فوق التطبيقات، مواقيت الصلاة وتنبيه يوم الجمعة، البوصلة، عدّاد سرعة GPS الأصلي، بلوتوث السيارة، مشاركة الصور والنصوص، والتحديث التلقائي داخل التطبيق).
 
 ## خطوات بناء ملف APK الموقّع

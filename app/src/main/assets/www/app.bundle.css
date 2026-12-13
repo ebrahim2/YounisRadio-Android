@@ -12346,3 +12346,292 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 }
 .v141-h-stat span { font-size: 16px; font-weight: 900; color: var(--v13-accent); }
 .v141-h-stat small { font-size: 10.5px; color: var(--v13-muted); font-weight: 700; }
+
+
+/* ============================================================================
+   YOUNIS RADIO v14.2 — MOBILE HEADER & INNER SYMMETRY, WORKING MOBILE
+   AUTO-HIDE SIDEBAR, ZERO BLANK-SCREEN IMMUNITY & 60FPS CARPLAY MAP
+   ============================================================================ */
+
+/* 1. PERMANENT BLANK-SCREEN IMMUNITY (NEVER HIDE .app-shell OR BOTTOM NAV!) */
+body.v13-active.v135-cockpit-open .app-shell,
+body.v13-active.v135-cockpit-open .v13-rail,
+body.v13-active.v135-cockpit-open .player-bar,
+body.v13-active.v135-cockpit-open .mobile-bottom-nav,
+body.v13-active.v135-cockpit-open .v131-player-peek-btn {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body.v13-active #zenOverlay.open,
+body.v13-active #carOverlay.open,
+body.v13-active #v141TvOverlay.open {
+  z-index: 560 !important;
+}
+body.v13-active.v10-has-bg #zenOverlay.open,
+body.v13-active.v10-has-bg #carOverlay.open {
+  background: color-mix(in srgb, var(--v13-bg) 92%, #02080a) !important;
+}
+
+/* 2. SYMMETRICAL UNCLIPPED MOBILE HEADER (<= 760px — ZERO CUTOFF ON LEFT EDGE!) */
+@media (max-width: 760px) {
+  body.v13-active #v13Header {
+    padding: 7px 10px !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  body.v13-active #v13Header .v133-header-right-cluster {
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+  }
+  body.v13-active #v13Header .v133-brand-name,
+  body.v13-active #v13Header .v133-header-divider,
+  body.v13-active #v13Header #v13BellBtn,
+  body.v13-active #v13Header #v131ProfileBtn {
+    display: none !important;
+  }
+  body.v13-active #v13Header .v13-circle-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  body.v13-active #v13Header .v133-brand-logo-wrap {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  body.v13-active #v13Header .v13-header-title {
+    font-size: 13px !important;
+  }
+  body.v13-active #v13Header .v13-header-actions {
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+  body.v13-active #v13Header #v131WeatherPill {
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+    gap: 3px !important;
+    min-height: 34px !important;
+  }
+}
+
+/* 3. BULLETPROOF MOBILE SIDEBAR DRAWER + AUTO-HIDE RIGHT-EDGE PULL HANDLE */
+body.v13-active .sidebar-backdrop {
+  z-index: 540 !important;
+}
+body.v13-active .sidebar {
+  z-index: 550 !important;
+}
+body.v13-active .sidebar.open {
+  display: flex !important;
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+.v142-mob-edge-tab {
+  display: none;
+}
+@media (max-width: 959px) {
+  .v142-mob-edge-tab {
+    position: fixed;
+    right: 0;
+    top: 46%;
+    transform: translateY(-50%);
+    z-index: 445;
+    width: 18px;
+    height: 68px;
+    border-radius: 14px 0 0 14px;
+    border: 1px solid var(--v13-border-strong);
+    border-right: none;
+    background: color-mix(in srgb, var(--v13-card) 86%, transparent);
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    touch-action: pan-y;
+    transition: width 0.18s ease, background 0.18s ease;
+  }
+  .v142-mob-edge-tab::after {
+    content: '';
+    width: 4px;
+    height: 32px;
+    border-radius: 99px;
+    background: var(--v13-accent, #27d99b);
+  }
+  .v142-mob-edge-tab:active {
+    width: 24px;
+    background: var(--v13-accent-soft);
+  }
+  body.menu-open .v142-mob-edge-tab {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* 4. INNER-PAGE SYMMETRY (LIBRARY, RAQAIQ / SALAF, MUSHAF READER) */
+@media (max-width: 780px) {
+  /* A) Library Overview Cards: Compact Symmetrical 3-Column Strip (Zero Vertical Waste!) */
+  body.v13-active #v13LibOverview.v13-lib-cards {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  body.v13-active #v13LibOverview .v13-lib-card {
+    padding: 12px 8px !important;
+    border-radius: 16px !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 6px !important;
+  }
+  body.v13-active #v13LibOverview .v13-lib-card .v13-tool-ico {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 auto !important;
+  }
+  body.v13-active #v13LibOverview .v13-lib-card > div:nth-child(2) > div:first-child {
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+  }
+  body.v13-active #v13LibOverview .v13-lib-card > div:nth-child(2) > div:last-child {
+    display: none !important;
+  }
+  body.v13-active #v13LibOverview .v13-lib-card > div:last-child {
+    font-size: 11px !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    background: var(--v13-accent-soft) !important;
+  }
+
+  /* B) Raqaiq / Library Sub-Tabs: Clean 2x2 Symmetrical Grid (Never Clipped at Left Edge!) */
+  body.v13-active #librarySubPills.v7-sub-pills {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    overflow: visible !important;
+    padding: 2px 0 8px !important;
+  }
+  body.v13-active #librarySubPills .v7-pill-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 9px 8px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* C) Raqaiq Category Chips: Sleek Single-Row Swipeable Strip (No Jagged Holes!) */
+  body.v13-active #libraryPanel .v7-card .chip-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 7px !important;
+    padding: 2px 0 6px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  body.v13-active #libraryPanel .v7-card .chip-row::-webkit-scrollbar {
+    display: none !important;
+  }
+  body.v13-active #libraryPanel .v7-card .chip-row .chip {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* D) Mushaf Reader Toolbar: Symmetrical Equal-Width Grid Rows */
+  body.v13-active #v112MushafProBar {
+    padding: 10px !important;
+    gap: 8px !important;
+  }
+  body.v13-active #v112MushafProBar .v112-bm-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  body.v13-active #v112MushafProBar .v112-ribbon-btn,
+  body.v13-active #v112MushafProBar .v112-bm-chip {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 7px 6px !important;
+    font-size: 11.5px !important;
+  }
+  body.v13-active #v112MushafProBar .v112-mushaf-util-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  body.v13-active #v112MushafProBar .v112-mini-pill {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 7px 4px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* E) Section Header Clean Compact Alignment on Mobile */
+  body.v13-active .section-header {
+    padding: 10px 14px !important;
+    border-radius: 16px !important;
+    margin-bottom: 10px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  body.v13-active .section-header h2 {
+    font-size: 16.5px !important;
+  }
+}
+
+/* 5. GPU-OPTIMIZED SMOOTH 60FPS CARPLAY MAP ON MOBILE / ANDROID WEBVIEW */
+.v139-car-map-canvas .leaflet-container {
+  touch-action: none !important;
+}
+@media (max-width: 960px), (hover: none) {
+  body.v13-active #carOverlay .v139-car-map-panel {
+    height: 44dvh !important;
+    min-height: 270px !important;
+    flex-shrink: 0 !important;
+  }
+  /* Replace expensive live backdrop-filter blur over moving map tiles with crisp hardware-friendly translucent glass */
+  body.v13-active #carOverlay .v1310-glass-gauge,
+  body.v13-active #carOverlay .v1310-limit-sign-wrap,
+  body.v13-active #carOverlay .v139-route-hud,
+  body.v13-active #carOverlay .v141-tbt-banner,
+  body.v13-active #carOverlay .v141-pin-confirm-bar,
+  body.v13-active #carOverlay .v139-car-nav-bar,
+  body.v13-active #carOverlay .v1310-map-style-bar,
+  body.v13-active #carOverlay .v1311-map-tools-clean .v1310-map-zoom-col {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(6, 18, 24, 0.86) !important;
+  }
+  body.v13-active #carOverlay .v1310-glass-gauge {
+    width: 118px !important;
+    padding: 7px 7px 6px !important;
+  }
+  body.v13-active #carOverlay .v1310-glass-gauge .v139-gauge-svg {
+    width: 84px !important;
+    height: 84px !important;
+  }
+  body.v13-active #carOverlay .v1310-glass-gauge .v139-gauge-inner {
+    top: 22px !important;
+  }
+  body.v13-active #carOverlay .v1310-glass-gauge .v10-car-speed-num {
+    font-size: 30px !important;
+  }
+  body.v13-active #carOverlay .v139-route-hud,
+  body.v13-active #carOverlay .v141-tbt-banner {
+    right: 138px !important;
+  }
+}

@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v14.1';
+const APP_VERSION = 'v14.2';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -1529,6 +1529,11 @@ function renderStations() {
   stationsContainer.style.display = isCustomHub ? 'none' : '';
   const sdBar = document.getElementById('speedDialBar');
   if (sdBar && isCustomHub) sdBar.style.display = 'none';
+  const vmBtnVis = document.getElementById('v11ViewModeBtn');
+  if (vmBtnVis) {
+    const showViewToggle = !isCustomHub && state.activeCategory !== 'PODCASTS';
+    vmBtnVis.style.display = showViewToggle ? 'inline-flex' : 'none';
+  }
   if (quickTabs) quickTabs.style.display = isRadioView ? 'flex' : 'none';
   const secHead = document.querySelector('.section-header');
   if (secHead) secHead.style.display = state.activeCategory === 'HOME' ? 'none' : 'flex';
@@ -21549,8 +21554,13 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           }
         }
         if (!activeDest) {
-          if (isFirstFix) carMap.setView([lat, lng], acc <= 150 ? 17 : 15);
-          else carMap.panTo([lat, lng], { animate: true });
+          if (isFirstFix) {
+            carMap.setView([lat, lng], acc <= 150 ? 17 : 15);
+            window._v142LastMapPanTs = Date.now();
+          } else if (!window._v142LastMapPanTs || (Date.now() - window._v142LastMapPanTs) >= 1200) {
+            window._v142LastMapPanTs = Date.now();
+            carMap.panTo([lat, lng], { animate: window.innerWidth > 960 });
+          }
         }
       }
     }
@@ -22161,9 +22171,14 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const lyrs = (style === 'satellite') ? 'y' : 'm';
     let errCount = 0;
     let switchedFallback = false;
+    const isMobTile = window.innerWidth <= 960;
     const primaryLayer = window.L.tileLayer(`https://mt{s}.google.com/vt/lyrs=${lyrs}&hl=ar&x={x}&y={y}&z={z}`, {
-      maxZoom: 20,
+      maxZoom: 19,
       subdomains: ['0', '1', '2', '3'],
+      updateWhenIdle: true,
+      updateWhenZooming: false,
+      keepBuffer: isMobTile ? 1 : 2,
+      detectRetina: false,
       attribution: '&copy; Google Maps'
     });
     primaryLayer.on('tileerror', () => {
@@ -23303,4 +23318,149 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV141, 320));
   else setTimeout(bootV141, 320);
+})();
+
+
+/* ===== MODULE: v14.2-mobile-drawer-edge-handle-blank-immunity-and-android-back.js ===== */
+(function initV142StabilityAndMobileUX() {
+  function portalSidebarOutOfAppShell() {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if (bd && bd.parentElement !== document.body) document.body.appendChild(bd);
+    if (sb && sb.parentElement !== document.body) document.body.appendChild(sb);
+  }
+
+  function setDrawerOpenV142(open) {
+    portalSidebarOutOfAppShell();
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if (!sb) return;
+    const next = typeof open === 'boolean' ? open : !sb.classList.contains('open');
+    sb.classList.toggle('open', next);
+    if (bd) bd.classList.toggle('open', next);
+    document.body.classList.toggle('menu-open', next);
+  }
+  window.v142SetDrawerOpen = setDrawerOpenV142;
+
+  function ensureMobileEdgeHandle() {
+    if (document.getElementById('v142MobileEdgeTab')) return;
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.id = 'v142MobileEdgeTab';
+    tab.className = 'v142-mob-edge-tab';
+    tab.title = 'اسحب أو اضغط لفتح القائمة الجانبية';
+    tab.setAttribute('aria-label', 'فتح القائمة الجانبية');
+    tab.onclick = (e) => { e.preventDefault(); e.stopPropagation(); setDrawerOpenV142(true); };
+
+    // Support inward horizontal swipe from the right edge handle!
+    let sx = 0;
+    tab.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    tab.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (dx < -22) setDrawerOpenV142(true);
+    }, { passive: true });
+
+    document.body.appendChild(tab);
+
+    // Swipe right on open sidebar to close it smoothly
+    const sb = document.getElementById('sidebar');
+    if (sb && !sb.dataset.v142SwipeWired) {
+      sb.dataset.v142SwipeWired = '1';
+      let sbX = 0;
+      sb.addEventListener('touchstart', (e) => { sbX = e.touches[0].clientX; }, { passive: true });
+      sb.addEventListener('touchend', (e) => {
+        if (sb.classList.contains('open') && (e.changedTouches[0].clientX - sbX) > 60) {
+          setDrawerOpenV142(false);
+        }
+      }, { passive: true });
+    }
+  }
+
+  // Self-healing guard: NEVER let v135-cockpit-open stick or leave UI invisible!
+  function syncCockpitHealth() {
+    const anyOpen = ['carOverlay', 'zenOverlay', 'v141TvOverlay'].some(id => {
+      const el = document.getElementById(id);
+      return !!(el && el.classList.contains('open'));
+    });
+    if (!anyOpen) document.body.classList.remove('v135-cockpit-open');
+  }
+
+  // Unified Android Hardware Back Button Handler (called from MainActivity.kt!)
+  window.v142HandleAndroidBack = function v142HandleAndroidBack() {
+    // 1. Close Travel Dua sheet if open
+    const dua = document.getElementById('v139TravelDuaSheet');
+    if (dua && dua.style.display !== 'none') {
+      document.getElementById('v139CloseDuaBtn')?.click();
+      return true;
+    }
+    // 2. Close Fullscreen Overlays cleanly
+    const tv = document.getElementById('v141TvOverlay');
+    if (tv && tv.classList.contains('open')) {
+      document.getElementById('v141TvCloseBtn')?.click();
+      syncCockpitHealth();
+      return true;
+    }
+    const car = document.getElementById('carOverlay');
+    if (car && car.classList.contains('open')) {
+      document.getElementById('closeCarBtn')?.click();
+      car.classList.remove('open');
+      syncCockpitHealth();
+      return true;
+    }
+    const zen = document.getElementById('zenOverlay');
+    if (zen && zen.classList.contains('open')) {
+      document.getElementById('closeZenBtn')?.click();
+      zen.classList.remove('open');
+      syncCockpitHealth();
+      return true;
+    }
+    // 3. Close any open modal
+    const openModal = document.querySelector('.modal-backdrop.open');
+    if (openModal) {
+      openModal.classList.remove('open');
+      openModal.setAttribute('aria-hidden', 'true');
+      return true;
+    }
+    // 4. Close sidebar drawer
+    const sb = document.getElementById('sidebar');
+    if (sb && sb.classList.contains('open')) {
+      setDrawerOpenV142(false);
+      return true;
+    }
+    // 5. Return to Home tab if on an inner tab
+    if (typeof state !== 'undefined' && state.activeCategory && state.activeCategory !== 'HOME' && typeof switchCategory === 'function') {
+      switchCategory('HOME');
+      return true;
+    }
+    return false;
+  };
+
+  function bootV142() {
+    portalSidebarOutOfAppShell();
+    ensureMobileEdgeHandle();
+    syncCockpitHealth();
+
+    // Ensure #v13MenuBtn & #sidebarBackdrop always toggle our portaled sidebar reliably
+    const mBtn = document.getElementById('v13MenuBtn');
+    if (mBtn) {
+      mBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); setDrawerOpenV142(); };
+    }
+    const bd = document.getElementById('sidebarBackdrop');
+    if (bd) {
+      bd.onclick = () => setDrawerOpenV142(false);
+    }
+
+    // Re-sync #v11ViewModeBtn visibility on initial load
+    const vmBtn = document.getElementById('v11ViewModeBtn');
+    if (vmBtn && typeof state !== 'undefined') {
+      const nonStation = ['HOME', 'MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY', 'PODCASTS', 'DAWLAT_TILAWA', 'STORIES', 'SERMONS'];
+      if (nonStation.includes(state.activeCategory)) vmBtn.style.display = 'none';
+    }
+
+    // Periodic cockpit health sweep (lightweight)
+    setInterval(syncCockpitHealth, 3000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV142, 360));
+  else setTimeout(bootV142, 360);
 })();
