@@ -1,10 +1,13 @@
-name: Build Signed Android APK (v14.0)
+name: Build & Release Signed Android APK (v14.1)
 
 on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -26,8 +29,20 @@ jobs:
       - name: Build Signed Release APK
         run: gradle assembleRelease --no-daemon
 
+      - name: Rename Signed APK for Fixed Release URL
+        run: cp app/build/outputs/apk/release/app-release.apk Younis-Radio-Android.apk
+
       - name: Upload Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Younis-Radio-Android-v14.0-Signed-APK
-          path: app/build/outputs/apk/release/app-release.apk
+          name: Younis-Radio-Android-v14.1-Signed-APK
+          path: Younis-Radio-Android.apk
+
+      - name: Publish GitHub Release (v14.1)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v14.1
+          name: "يونس راديو للأندرويد v14.1"
+          body: "إصدار يونس راديو v14.1 للأندرويد وشاشات السيارات والتلفزيون (Android TV) — يتضمن خريطة CarPlay Pro بالدبوس المركزي والتوجيه، الأوامر الصوتية، وضع التلفزيون والمجالس، تكرار التحفيظ، المواسم المباركة، وحصاد الشهر."
+          files: Younis-Radio-Android.apk
+          make_latest: true
