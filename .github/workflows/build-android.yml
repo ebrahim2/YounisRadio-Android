@@ -1,4 +1,4 @@
-name: Build & Release Signed Android APK (v14.2)
+name: Build & Release Signed Android APK (v14.3 + Offline Mushaf & Al-Azhar)
 
 on:
   push:
@@ -14,6 +14,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Bundle Offline Full Uthmani Mushaf (604 Pages) & Al-Azhar Backdrop
+        run: |
+          python3 - << 'PY'
+          import json, os, urllib.request
+          www = "app/src/main/assets/www"
+          os.makedirs(os.path.join(www, "data"), exist_ok=True)
+          os.makedirs(os.path.join(www, "icons"), exist_ok=True)
+          try:
+            req = urllib.request.Request("https://api.alquran.cloud/v1/quran/quran-uthmani", headers={"User-Agent": "YounisRadio/14.3"})
+            raw = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
+            slim = {"data": {"surahs": []}}
+            for s in raw.get("data", {}).get("surahs", []):
+              slim["data"]["surahs"].append({
+                "number": s["number"],
+                "name": s["name"],
+                "ayahs": [{"numberInSurah": a["numberInSurah"], "text": a["text"], "page": a.get("page", 1), "juz": a.get("juz", 1)} for a in s.get("ayahs", [])]
+              })
+            with open(os.path.join(www, "data/quran-uthmani.json"), "w", encoding="utf-8") as f:
+              json.dump(slim, f, ensure_ascii=False, separators=(",", ":"))
+            print("Bundled offline Mushaf:", os.path.getsize(os.path.join(www, "data/quran-uthmani.json")))
+          except Exception as e:
+            print("Offline Mushaf fetch skipped:", e)
+          for u in [
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Al_Azhar_Mosque_cairo.jpg/1280px-Al_Azhar_Mosque_cairo.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/1280px-Al-Azhar_Mosque.JPG"
+          ]:
+            try:
+              req = urllib.request.Request(u, headers={"User-Agent": "YounisRadio/14.3"})
+              img = urllib.request.urlopen(req, timeout=20).read()
+              if len(img) > 15000:
+                with open(os.path.join(www, "icons/bg-azhar.jpg"), "wb") as f: f.write(img)
+                print("Bundled Al-Azhar backdrop:", len(img))
+                break
+            except Exception as e:
+              print("Azhar fetch attempt failed:", e)
+          PY
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -35,14 +72,14 @@ jobs:
       - name: Upload Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Younis-Radio-Android-v14.2-Signed-APK
+          name: Younis-Radio-Android-v14.3-Signed-APK
           path: Younis-Radio-Android.apk
 
-      - name: Publish GitHub Release (v14.2)
+      - name: Publish GitHub Release (v14.3)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v14.2
-          name: "يونس راديو للأندرويد v14.2"
-          body: "إصدار يونس راديو v14.2 للأندرويد وشاشات السيارات والتلفزيون (Android TV) — يتضمن خريطة CarPlay Pro بالدبوس المركزي والتوجيه، الأوامر الصوتية، وضع التلفزيون والمجالس، تكرار التحفيظ، المواسم المباركة، وحصاد الشهر."
+          tag_name: v14.3
+          name: "يونس راديو للأندرويد v14.3"
+          body: "إصدار يونس راديو v14.3 — الهوية المضيئة الجديدة، المصحف العثماني الكامل أوفلاين، MediaSession وMediaStyle لمسجّل السيارة (KDC-BT6**) والإشعار الخارجي، الجزيرة العائمة بأزرار التحكم والثيم، الأوامر الصوتية وحفظ النسخ الاحتياطية، والـ GPS الموحّد الخفيف."
           files: Younis-Radio-Android.apk
           make_latest: true
