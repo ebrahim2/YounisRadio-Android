@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v14.3';
+const APP_VERSION = 'v14.4';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -4280,7 +4280,7 @@ function startVisualizerLoop() {
     if (!miniHidden) drawV10(miniCanvas, 10);
     if (sheetOpen) drawV10(sheetCanvas, 34);
     if (zenOpen) drawV10(zenCanvas, 28);
-    /* v14.3 Pro: carVizCanvas skipped to keep CarPlay Map butter-smooth & zero-lag */
+    /* v14.4 Pro: carVizCanvas skipped to keep CarPlay Map butter-smooth & zero-lag */
   };
   requestAnimationFrame(tick);
 }
@@ -8901,7 +8901,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
     if (ui.mushafPagesCache[p]) return ui.mushafPagesCache[p];
 
-    // v14.3: ALWAYS check bundled local offline Mushaf (./data/quran-uthmani.json) first!
+    // v14.4: ALWAYS check bundled local offline Mushaf (./data/quran-uthmani.json) first!
     if (!ui.mushafFullHydrated && !window._v143OfflineProbeDone) {
       window._v143OfflineProbeDone = true;
       await hydrateFullOfflineMushafIfCached();
@@ -11268,7 +11268,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           const sn = document.getElementById('v10CarSpeedNum'); const gb = document.getElementById('v10CarGpsBadge');
           if (sn) sn.textContent = '0'; if (gb) gb.textContent = '• GPS نشط';
         }
-        /* v14.3: Single native Android LocationManager stream -> window.v143OnNativeGpsFull */
+        /* v14.4: Single native Android LocationManager stream -> window.v143OnNativeGpsFull */
         return;
       }
     }
@@ -23381,7 +23381,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       const prevM = window.v7RenderMushafView;
       window.v7RenderMushafView = function(skipAutoFetch) { prevM(skipAutoFetch); };
     }
-    /* v14.3: Mushaf tools unified in #v143MushafSheet (zero extra observers!) */
+    /* v14.4: Mushaf tools unified in #v143MushafSheet (zero extra observers!) */
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV141, 320));
@@ -23534,7 +23534,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 })();
 
 
-/* ===== MODULE: v14.3-rimlight-mushaf-sheet-offline-native-media-and-gps.js ===== */
+/* ===== MODULE: v14.4-rimlight-mushaf-sheet-offline-native-media-and-gps.js ===== */
 (function initV143MasterUpgrade() {
   const ORNATE_KEY = 'younis_v143_mushaf_ornate';
   const DUAL_KEY   = 'younis_v143_mushaf_dual';
@@ -23809,7 +23809,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
             if (v && v.length < 25000) out[k] = v;
           }
         }
-        const payload = JSON.stringify({ app: 'YounisRadio', version: 'v14.3', exportedAt: new Date().toISOString(), data: out }, null, 2);
+        const payload = JSON.stringify({ app: 'YounisRadio', version: 'v14.4', exportedAt: new Date().toISOString(), data: out }, null, 2);
         try { window.AndroidBridge.saveBackupFile(`younis-radio-backup-${new Date().toISOString().slice(0, 10)}.json`, payload); } catch {}
       }, true);
     }
@@ -23960,7 +23960,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 })();
 
 
-/* ===== MODULE: v14.3-final-cockpit-theme-bg-island-and-car-polish.js ===== */
+/* ===== MODULE: v14.4-final-cockpit-theme-bg-island-and-car-polish.js ===== */
 (function initV143FinalPolish() {
   function syncCockpitBackdropVar() {
     const bgLayer = document.getElementById('v10BgLayer');
@@ -24048,7 +24048,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 })();
 
 
-/* ===== MODULE: v14.3-pro-desktop-island-bridge-ramadan-mobile-and-car-tbt-fix.js ===== */
+/* ===== MODULE: v14.4-desktop-island-bridge-ramadan-mobile-and-car-tbt-fix.js ===== */
 (function initV143ProFixes() {
   // 1. Mark Desktop WebView2 host so internal web island stays hidden
   if (window.chrome && window.chrome.webview) {

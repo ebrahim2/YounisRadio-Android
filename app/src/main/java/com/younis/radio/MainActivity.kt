@@ -488,7 +488,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         val j = JSONObject(txt)
                         val tag = j.optString("tag_name", "").trim()
                         val lat = tag.removePrefix("v").removePrefix("V").toDoubleOrNull() ?: 0.0
-                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.3
+                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.4
                         if (lat > cur) {
                             val dl = "https://github.com/ebrahim2/YounisRadio-Android/releases/latest/download/Younis-Radio-Android.apk"
                             evalJs("window.v10ShowUpdateBanner && window.v10ShowUpdateBanner(${JSONObject.quote(tag)}, ${JSONObject.quote(dl)}, 'تحديث جديد متاح ($tag)!');")
