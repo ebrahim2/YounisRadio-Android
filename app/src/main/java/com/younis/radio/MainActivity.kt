@@ -2,6 +2,7 @@ package com.younis.radio
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
@@ -20,10 +21,12 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -31,6 +34,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -42,6 +46,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 class MainActivity : AppCompatActivity(), SensorEventListener {
     companion object {
@@ -61,6 +66,16 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var gpsListener: LocationListener? = null
     private val rotMatrix = FloatArray(9)
     private val orientVals = FloatArray(3)
+
+    private val voiceLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        if (res.resultCode == Activity.RESULT_OK) {
+            val hits = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            val spoken = hits?.firstOrNull()?.trim().orEmpty()
+            if (spoken.isNotEmpty()) {
+                evalJs("window.v143OnVoiceTranscript && window.v143OnVoiceTranscript(${JSONObject.quote(spoken)});")
+            }
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,6 +124,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
                 callback.invoke(origin, true, false)
             }
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    try { request.grant(request.resources) } catch (_: Exception) {}
+                }
+            }
         }
 
         RadioAudioService.onStateCallback = { playing, buf, posMs, durMs ->
@@ -147,7 +167,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
             SensorManager.getOrientation(rotMatrix, orientVals)
             val deg = ((Math.toDegrees(orientVals[0].toDouble()) + 360.0) % 360.0)
-            evalJs("window.v10OnNativeCompassHeading && window.v10OnNativeCompassHeading(${String.format(java.util.Locale.US, "%.1f", deg)});")
+            evalJs("window.v10OnNativeCompassHeading && window.v10OnNativeCompassHeading(${String.format(Locale.US, "%.1f", deg)});")
         }
     }
 
@@ -178,7 +198,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 putExtra("volume", volume)
             }
             ContextCompat.startForegroundService(this@MainActivity, i)
-            DynamicIslandService.activeInstance?.updateText(title, sub)
+            DynamicIslandService.activeInstance?.updateState(title, sub, true)
         }
 
         @JavascriptInterface
@@ -206,7 +226,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 val obj = JSONObject(jsonStr)
                 val name = obj.optString("name", "يونس راديو")
                 val status = obj.optString("status", "")
-                DynamicIslandService.activeInstance?.updateText(name, status)
+                val playing = obj.optBoolean("isPlaying", RadioAudioService.isPlayingNow)
+                DynamicIslandService.activeInstance?.updateState(name, status, playing)
             } catch (_: Exception) {}
         }
 
@@ -222,15 +243,25 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         @JavascriptInterface
         fun notifyIslandEvent(kind: String, title: String, message: String, extra: String) {
-            DynamicIslandService.activeInstance?.updateText(title, message)
+            DynamicIslandService.activeInstance?.showTempNotification(title, message)
         }
 
         @JavascriptInterface
         fun updateIslandTheme(bgHex: String, cardHex: String, accHex: String, goldHex: String, textHex: String, isLight: Boolean) {
             try {
-                DynamicIslandService.bgColor = Color.parseColor(cardHex.ifBlank { bgHex })
-                DynamicIslandService.accentColor = Color.parseColor(accHex)
-                DynamicIslandService.textColor = Color.parseColor(textHex)
+                val bg = Color.parseColor(cardHex.ifBlank { bgHex })
+                val acc = Color.parseColor(accHex)
+                val txt = Color.parseColor(textHex)
+                DynamicIslandService.bgColor = bg
+                DynamicIslandService.accentColor = acc
+                DynamicIslandService.textColor = txt
+                DynamicIslandService.isLightTheme = isLight
+                getSharedPreferences("younis_island_theme", Context.MODE_PRIVATE).edit()
+                    .putInt("bgColor", bg)
+                    .putInt("accentColor", acc)
+                    .putInt("textColor", txt)
+                    .putBoolean("isLight", isLight)
+                    .apply()
                 DynamicIslandService.activeInstance?.let { svc ->
                     runOnUiThread { svc.applyStyle() }
                 }
@@ -269,6 +300,41 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             runOnUiThread {
                 if (enable) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+
+        @JavascriptInterface
+        fun startNativeVoiceCommand() {
+            runOnUiThread {
+                try {
+                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA")
+                        putExtra(RecognizerIntent.EXTRA_PROMPT, "تكلّم الآن (مثال: شغل القاهرة، سورة الكهف، أقرب مسجد)")
+                    }
+                    voiceLauncher.launch(intent)
+                } catch (_: Exception) {
+                    evalJs("typeof showToast==='function' && showToast('خدمة الأوامر الصوتية غير متوفرة على هذا الجهاز');")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveBackupFile(filename: String, jsonContent: String) {
+            try {
+                val safeName = filename.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                val outFile = File(cacheDir, safeName.ifBlank { "younis-radio-backup.json" })
+                FileOutputStream(outFile).use { it.write(jsonContent.toByteArray(Charsets.UTF_8)) }
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", outFile)
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_SUBJECT, safeName)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(share, "حفظ أو مشاركة النسخة الاحتياطية"))
+            } catch (_: Exception) {
+                evalJs("typeof showToast==='function' && showToast('تعذر حفظ ملف النسخة الاحتياطية');")
             }
         }
 
@@ -336,10 +402,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     gpsListener = object : LocationListener {
                         override fun onLocationChanged(location: Location) {
                             val kmh = if (location.hasSpeed()) (location.speed * 3.6f) else 0f
-                            evalJs("window.v10OnNativeSpeed && window.v10OnNativeSpeed(${String.format(java.util.Locale.US, "%.1f", kmh)});")
+                            val heading = if (location.hasBearing()) location.bearing else -1f
+                            val acc = if (location.hasAccuracy()) location.accuracy else 15f
+                            val call = String.format(
+                                Locale.US,
+                                "window.v143OnNativeGpsFull && window.v143OnNativeGpsFull(%.6f, %.6f, %.1f, %.1f, %.1f);",
+                                location.latitude, location.longitude, kmh, heading, acc
+                            )
+                            evalJs(call)
                         }
                     }
-                    locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1200L, 1f, gpsListener!!)
+                    // Single unified GPS stream (every 1.5s) — zero dual WebView watchPosition lag!
+                    locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 2f, gpsListener!!)
+                    // Immediate last-known fix so map centers on exact city instantaneously
+                    val last = locationManager?.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                        ?: locationManager?.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                    if (last != null) gpsListener?.onLocationChanged(last)
                 } catch (_: Exception) {}
             }
             return true
@@ -410,7 +488,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         val j = JSONObject(txt)
                         val tag = j.optString("tag_name", "").trim()
                         val lat = tag.removePrefix("v").removePrefix("V").toDoubleOrNull() ?: 0.0
-                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.2
+                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.3
                         if (lat > cur) {
                             val dl = "https://github.com/ebrahim2/YounisRadio-Android/releases/latest/download/Younis-Radio-Android.apk"
                             evalJs("window.v10ShowUpdateBanner && window.v10ShowUpdateBanner(${JSONObject.quote(tag)}, ${JSONObject.quote(dl)}, 'تحديث جديد متاح ($tag)!');")

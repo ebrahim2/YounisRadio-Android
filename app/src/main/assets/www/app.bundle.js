@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v14.2';
+const APP_VERSION = 'v14.3';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -1539,11 +1539,7 @@ function renderStations() {
   if (secHead) secHead.style.display = state.activeCategory === 'HOME' ? 'none' : 'flex';
   const pBar = document.getElementById('prayerBar');
   if (pBar) {
-    if (state.activeCategory === 'HOME') {
-      pBar.style.display = 'none';
-    } else {
-      pBar.style.display = state.prayerCfg.barVisible === false ? 'none' : 'flex';
-    }
+    pBar.style.display = 'none';
   }
   const sBanner = document.getElementById('smartBanner');
   if (sBanner && state.activeCategory === 'HOME') sBanner.style.display = 'none';
@@ -4284,7 +4280,7 @@ function startVisualizerLoop() {
     if (!miniHidden) drawV10(miniCanvas, 10);
     if (sheetOpen) drawV10(sheetCanvas, 34);
     if (zenOpen) drawV10(zenCanvas, 28);
-    if (carOpen) drawV10(carCanvas, 26);
+    if (carOpen && !(carEl && carEl.classList.contains('v1310-map-fullscreen'))) drawV10(carCanvas, 26);
   };
   requestAnimationFrame(tick);
 }
@@ -6050,8 +6046,8 @@ window.initYounisRadio = function initYounisRadio() {
     SPIRITUAL_STATS: 'younis_v42_spiritual_stats'
   };
 
-  const DOCK_ORDER = ['left', 'right', 'top'];
-  const DOCK_LABELS = { left: '📌 يسار', right: '📌 يمين', top: '📌 أعلى' };
+  const DOCK_ORDER = ['left', 'right', 'top', 'bottom'];
+  const DOCK_LABELS = { left: '📌 يسار', right: '📌 يمين', top: '📌 أعلى', bottom: '📌 أسفل' };
 
   const cfg = loadJSON(DI_KEYS.CFG, {
     enabled: true,
@@ -6114,7 +6110,7 @@ window.initYounisRadio = function initYounisRadio() {
   function applyIslandAppearance() {
     document.body.classList.toggle('island-active', !!cfg.enabled);
     islandEl.classList.toggle('hidden-mode', !cfg.enabled);
-    islandEl.classList.remove('dock-top', 'dock-right', 'dock-left');
+    islandEl.classList.remove('dock-top', 'dock-right', 'dock-left', 'dock-bottom');
     islandEl.classList.add('dock-' + (cfg.dock || 'left'));
     islandEl.classList.toggle('auto-tuck', !!cfg.autoTuck);
     islandEl.style.setProperty('--island-ghost-opacity', String((cfg.ghostOpacity || 28) / 100));
@@ -6882,7 +6878,7 @@ window.initYounisRadio = function initYounisRadio() {
     if (typeof volumeSlider !== 'undefined' && volumeSlider) {
       volumeSlider.addEventListener('input', pushWebViewStateNow);
     }
-    setInterval(pushWebViewStateNow, 750);
+    setInterval(() => { if (!document.hidden) pushWebViewStateNow(); }, 1500);
     setTimeout(pushWebViewStateNow, 300);
   } else {
     async function pollLocalhostBridge() {
@@ -7346,8 +7342,10 @@ window.initYounisRadio = function initYounisRadio() {
     });
   }
 
-  setInterval(pushFullV5State, 1000);
-  setTimeout(pushFullV5State, 500);
+  if (window.chrome && window.chrome.webview) {
+    setInterval(() => { if (!document.hidden) pushFullV5State(); }, 1500);
+    setTimeout(pushFullV5State, 500);
+  }
 })();
 
 // ==================== v8.0 Cloud Sync Stations + Khatmah Streak + Spotlight Search API + Android APK Bridge ====================
@@ -8857,14 +8855,20 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
   async function hydrateFullOfflineMushafIfCached() {
     if (ui.mushafFullHydrated) return true;
     if (mushafFullHydrating) return mushafFullHydrating;
-    if (!('caches' in window)) return false;
 
     mushafFullHydrating = (async () => {
       try {
-        const cache = await caches.open(MUSHAF_CACHE);
-        const match = await cache.match(MUSHAF_FULL_URL);
-        if (!match) return false;
-        const json = await match.json();
+        let json = null;
+        try {
+          const localRes = await fetch('./data/quran-uthmani.json');
+          if (localRes && localRes.ok) json = await localRes.json();
+        } catch {}
+        if (!json && 'caches' in window) {
+          const cache = await caches.open(MUSHAF_CACHE);
+          const match = await cache.match(MUSHAF_FULL_URL);
+          if (match) json = await match.json();
+        }
+        if (!json) return false;
         const surahs = (json.data && json.data.surahs) || [];
         const pagesMap = {};
         for (const s of surahs) {
@@ -8893,9 +8897,11 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
     if (ui.mushafPagesCache[p]) return ui.mushafPagesCache[p];
 
-    // Check fast single-file offline Mushaf first
-    if (v7.mushafOfflineFull && !ui.mushafFullHydrated) {
+    // v14.3: ALWAYS check bundled local offline Mushaf (./data/quran-uthmani.json) first!
+    if (!ui.mushafFullHydrated && !window._v143OfflineProbeDone) {
+      window._v143OfflineProbeDone = true;
       await hydrateFullOfflineMushafIfCached();
+      if (ui.mushafFullHydrated) v7.mushafOfflineFull = true;
       if (ui.mushafPagesCache[p]) return ui.mushafPagesCache[p];
     }
 
@@ -9075,6 +9081,31 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     ui.mushafVerseSearching = true;
     window.v7RenderMushafView();
     try {
+      if (!ui.mushafFullHydrated) await hydrateFullOfflineMushafIfCached();
+      if (ui.mushafFullHydrated && ui.mushafAyahsCache) {
+        const cleanAr = (s) => String(s || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+        const qClean = cleanAr(q);
+        const hits = [];
+        for (let sn = 1; sn <= 114 && hits.length < 30; sn++) {
+          const arr = ui.mushafAyahsCache[sn] || [];
+          for (let i = 0; i < arr.length && hits.length < 30; i++) {
+            const ay = arr[i];
+            if (cleanAr(ay.text).includes(qClean)) {
+              hits.push({
+                surahNum: sn,
+                surahName: SURAH_NAMES[sn - 1] || '',
+                ayahNum: ay.numberInSurah,
+                text: ay.text,
+                page: ay.page || SURAH_START_PAGES[sn - 1] || 1
+              });
+            }
+          }
+        }
+        ui.mushafVerseHits = hits;
+        ui.mushafVerseSearching = false;
+        window.v7RenderMushafView();
+        return;
+      }
       const res = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(q)}/all/quran-simple-clean`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const json = await res.json();
@@ -9094,6 +9125,24 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     }
   }
 
+  window.v143OfflineSearchAyahs = async function(q) {
+    if (!ui.mushafFullHydrated) await hydrateFullOfflineMushafIfCached();
+    if (!ui.mushafFullHydrated || !ui.mushafAyahsCache) return null;
+    const cleanAr = (s) => String(s || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+    const qClean = cleanAr(q);
+    const hits = [];
+    for (let sn = 1; sn <= 114 && hits.length < 20; sn++) {
+      const arr = ui.mushafAyahsCache[sn] || [];
+      for (let i = 0; i < arr.length && hits.length < 20; i++) {
+        const ay = arr[i];
+        if (cleanAr(ay.text).includes(qClean)) {
+          hits.push({ surahNum: sn, surahName: SURAH_NAMES[sn - 1] || '', ayahNum: ay.numberInSurah, text: ay.text, page: ay.page || SURAH_START_PAGES[sn - 1] || 1 });
+        }
+      }
+    }
+    return hits;
+  };
+  window.v143GetMushafState = () => ({ mode: v7.mushafViewMode, page: ui.mushafCurrentPage || v7.lastReadPage || 1, surah: v7.lastReadSurah || 1 });
   window.v7RenderMushafView = function v7RenderMushafView(skipAutoFetch = false) {
     const panel = document.getElementById('mushafPanel');
     if (!panel) return;
@@ -11215,16 +11264,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           const sn = document.getElementById('v10CarSpeedNum'); const gb = document.getElementById('v10CarGpsBadge');
           if (sn) sn.textContent = '0'; if (gb) gb.textContent = '• GPS نشط';
         }
-        if (navigator.geolocation && carSpeedWatchId === null) {
-          carSpeedWatchId = navigator.geolocation.watchPosition(
-            (pos) => {
-              const curK = parseInt(document.getElementById('v10CarSpeedNum')?.textContent || '0', 10) || 0;
-              if (typeof window.v139OnCarGpsPosition === 'function') window.v139OnCarGpsPosition(pos, curK);
-            },
-            () => {},
-            { enableHighAccuracy: true, maximumAge: 2000 }
-          );
-        }
+        /* v14.3: Single native Android LocationManager stream -> window.v143OnNativeGpsFull */
         return;
       }
     }
@@ -11321,7 +11361,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       const zc = document.getElementById('zenClock');
       const zs = document.getElementById('zenSecBadge');
       if (zc) zc.textContent = `${hh}:${mm}`;
-      if (zs) zs.textContent = `${ss} ${ampm}`;
+      if (zs) zs.innerHTML = `<span class="v143-zen-ap">${ampm}</span><span class="v143-zen-ss">:${ss}</span>`;
       // Update Prayer Progress Bar (rough 4h window visualization)
       if (state.nextPrayerInfo && typeof state.nextPrayerInfo.remSec === 'number') {
         const pct = Math.max(4, Math.min(100, Math.round(100 - (state.nextPrayerInfo.remSec / 14400) * 100)));
@@ -13448,7 +13488,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     {"id": "mosque_quba", "name": "🕌 مسجد قباء (المدينة)", "region": "haramain", "bright": true, "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Quba_Mosque_Full_Picture_(2024).jpg/330px-Quba_Mosque_Full_Picture_(2024).jpg", "hd": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Quba_Mosque_Full_Picture_(2024).jpg/1280px-Quba_Mosque_Full_Picture_(2024).jpg", "fallback": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Masjid_Quba_Mosque.jpg/1280px-Masjid_Quba_Mosque.jpg", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Masjid_Quba_Mosque.jpg/330px-Masjid_Quba_Mosque.jpg", "wiki": "Quba_Mosque", "grad": "linear-gradient(155deg, #0c241d 0%, #04100c 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Quba_Mosque_Full_Picture_(2024).jpg/1280px-Quba_Mosque_Full_Picture_(2024).jpg\"), linear-gradient(175deg, #0c241d 0%, #04100c 100%)"},
     {"id": "mosque_quds", "name": "🌙 قبة الصخرة (القدس)", "region": "haramain", "bright": true, "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Dome_of_The_Rock,_Jerusalem.jpg/330px-Dome_of_The_Rock,_Jerusalem.jpg", "hd": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Dome_of_The_Rock,_Jerusalem.jpg/1280px-Dome_of_The_Rock,_Jerusalem.jpg", "fallback": "https://upload.wikimedia.org/wikipedia/commons/4/40/Dome_of_The_Rock,_Jerusalem.jpg", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/4/40/Dome_of_The_Rock,_Jerusalem.jpg", "wiki": "Dome_of_the_Rock", "grad": "linear-gradient(155deg, #081930 0%, #030a16 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Dome_of_The_Rock,_Jerusalem.jpg/1280px-Dome_of_The_Rock,_Jerusalem.jpg\"), linear-gradient(175deg, #081930 0%, #030a16 100%)"},
     {"id": "mosque_aqsa", "name": "🕌 المسجد الأقصى (القدس)", "region": "haramain", "bright": true, "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_(NE_exposure).jpg/330px-Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_(NE_exposure).jpg", "hd": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_(NE_exposure).jpg/1280px-Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_(NE_exposure).jpg", "fallback": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Al-Aqsa_Mosque.jpg/1280px-Al-Aqsa_Mosque.jpg", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Al-Aqsa_Mosque.jpg/330px-Al-Aqsa_Mosque.jpg", "wiki": "Al-Aqsa_Mosque", "grad": "linear-gradient(155deg, #12202e 0%, #060c14 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_(NE_exposure).jpg/1280px-Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_(NE_exposure).jpg\"), linear-gradient(175deg, #12202e 0%, #060c14 100%)"},
-    {"id": "mosque_cairo", "name": "🏮 الجامع الأزهر (القاهرة)", "region": "egypt_levant", "bright": true, "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Al_Azhar_Mosque_cairo.jpg/330px-Al_Azhar_Mosque_cairo.jpg", "hd": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Al_Azhar_Mosque_cairo.jpg/1280px-Al_Azhar_Mosque_cairo.jpg", "fallback": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/1280px-Al-Azhar_Mosque.JPG", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/330px-Al-Azhar_Mosque.JPG", "wiki": "Al-Azhar_Mosque", "grad": "linear-gradient(155deg, #1f140b 0%, #0a0704 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Al_Azhar_Mosque_cairo.jpg/1280px-Al_Azhar_Mosque_cairo.jpg\"), linear-gradient(175deg, #1f140b 0%, #0a0704 100%)"},
+    {"id": "mosque_cairo", "name": "🏮 الجامع الأزهر (القاهرة)", "region": "egypt_levant", "bright": true, "thumb": "./icons/bg-azhar.jpg", "hd": "./icons/bg-azhar.jpg", "altHd": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Al_Azhar_Mosque_cairo.jpg/1280px-Al_Azhar_Mosque_cairo.jpg", "fallback": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/1280px-Al-Azhar_Mosque.JPG", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/330px-Al-Azhar_Mosque.JPG", "wiki": "Al-Azhar_Mosque", "grad": "linear-gradient(155deg, #1f140b 0%, #0a0704 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Al_Azhar_Mosque_cairo.jpg/1280px-Al_Azhar_Mosque_cairo.jpg\"), linear-gradient(175deg, #1f140b 0%, #0a0704 100%)"},
     {"id": "mosque_muhammadali", "name": "🏰 جامع محمد علي (القلعة)", "region": "egypt_levant", "bright": true, "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Mosque_of_Muhammad_Ali_in_Cairo.jpg/330px-Mosque_of_Muhammad_Ali_in_Cairo.jpg", "hd": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Mosque_of_Muhammad_Ali_in_Cairo.jpg/1280px-Mosque_of_Muhammad_Ali_in_Cairo.jpg", "fallback": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Mosque_of_Muhammad_Ali,_Cairo_Citadel,_2020.jpg/1280px-Mosque_of_Muhammad_Ali,_Cairo_Citadel,_2020.jpg", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Mosque_of_Muhammad_Ali,_Cairo_Citadel,_2020.jpg/330px-Mosque_of_Muhammad_Ali,_Cairo_Citadel,_2020.jpg", "wiki": "Mosque_of_Muhammad_Ali", "grad": "linear-gradient(155deg, #241910 0%, #0c0805 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Mosque_of_Muhammad_Ali_in_Cairo.jpg/1280px-Mosque_of_Muhammad_Ali_in_Cairo.jpg\"), linear-gradient(175deg, #241910 0%, #0c0805 100%)"},
     {"id": "mosque_ibntulun", "name": "🕌 مسجد ابن طولون (القاهرة)", "region": "egypt_levant", "bright": true, "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Ibn-Tulun_mosque_in_Cairo.jpg/330px-Ibn-Tulun_mosque_in_Cairo.jpg", "hd": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Ibn-Tulun_mosque_in_Cairo.jpg/1280px-Ibn-Tulun_mosque_in_Cairo.jpg", "fallback": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Ibn_Tulun_Mosque_(Cairo).jpg/1280px-Ibn_Tulun_Mosque_(Cairo).jpg", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Ibn_Tulun_Mosque_(Cairo).jpg/330px-Ibn_Tulun_Mosque_(Cairo).jpg", "wiki": "Mosque_of_Ibn_Tulun", "grad": "linear-gradient(155deg, #22180e 0%, #0c0804 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Ibn-Tulun_mosque_in_Cairo.jpg/1280px-Ibn-Tulun_mosque_in_Cairo.jpg\"), linear-gradient(175deg, #22180e 0%, #0c0804 100%)"},
     {"id": "mosque_umayyad", "name": "🏛️ الجامع الأموي (دمشق)", "region": "egypt_levant", "bright": true, "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Umayyad_Mosque_-_courtyard.JPG/330px-Umayyad_Mosque_-_courtyard.JPG", "hd": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Umayyad_Mosque_-_courtyard.JPG/1280px-Umayyad_Mosque_-_courtyard.JPG", "fallback": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/The_Umayyad_Mosque,_the_Courtyard,_Damascus,_Syria.jpg/1280px-The_Umayyad_Mosque,_the_Courtyard,_Damascus,_Syria.jpg", "fbThumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/The_Umayyad_Mosque,_the_Courtyard,_Damascus,_Syria.jpg/330px-The_Umayyad_Mosque,_the_Courtyard,_Damascus,_Syria.jpg", "wiki": "Umayyad_Mosque", "grad": "linear-gradient(155deg, #1a1610 0%, #0a0806 100%)", "css": "url(\"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Umayyad_Mosque_-_courtyard.JPG/1280px-Umayyad_Mosque_-_courtyard.JPG\"), linear-gradient(175deg, #1a1610 0%, #0a0806 100%)"},
@@ -13528,7 +13568,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   function applyV10BackdropAndGlass() {
     const bgLayer = document.getElementById('v10BgLayer'), dimLayer = document.getElementById('v10BgDim');
-    const bgId = localStorage.getItem('younis_v10_bg_id') || 'theme', customImg = localStorage.getItem('younis_v10_bg_custom') || '';
+    const _savedBgRaw = localStorage.getItem('younis_v10_bg_id'); const bgId = (_savedBgRaw === null || _savedBgRaw === '') ? 'mosque_cairo' : _savedBgRaw; const customImg = localStorage.getItem('younis_v10_bg_custom') || '';
     const userTouchedDim = localStorage.getItem('younis_v10_dim_touched') === '1';
     let dimPct = parseInt(localStorage.getItem('younis_v10_dim') || '38', 10);
     const blurPx = parseInt(localStorage.getItem('younis_v10_blur') || '14', 10);
@@ -13560,11 +13600,11 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           const seq = ++_v133BgReqSeq;
           const paintIfCurrent = (url) => {
             _v133HdLoaded[bp.id] = url;
-            if (seq === _v133BgReqSeq && (localStorage.getItem('younis_v10_bg_id') || 'theme') === bp.id) {
+            if (seq === _v133BgReqSeq && (localStorage.getItem('younis_v10_bg_id') || 'mosque_cairo') === bp.id) {
               bgLayer.style.backgroundImage = `url("${url}")`;
             }
           };
-          const tryUrls = [bp.hd, bp.fallback].filter(Boolean);
+          const tryUrls = [bp.hd, bp.altHd, bp.fallback].filter(Boolean);
           let uIdx = 0;
           const attemptNext = async () => {
             if (uIdx < tryUrls.length) {
@@ -15691,19 +15731,20 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
   // 2. THEME COLOR SYNC TO DESKTOP WPF ISLAND & ANDROID NATIVE ISLAND
   // --------------------------------------------------------------------------
   function readActiveThemePalette() {
-    const cs = getComputedStyle(document.documentElement);
-    const pick = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+    const csBody = getComputedStyle(document.body);
+    const csRoot = getComputedStyle(document.documentElement);
+    const pick = (v1, v2, fb) => (csBody.getPropertyValue(v1) || csRoot.getPropertyValue(v1) || csBody.getPropertyValue(v2) || csRoot.getPropertyValue(v2) || '').trim() || fb;
     const themeId = document.documentElement.getAttribute('data-theme') || 'nabawi';
     const isLight = ['light', 'parchment', 'azhar-marble', 'mughal-jade', 'muscat-pearl'].includes(themeId);
     return {
       themeId,
       isLight,
-      bg: pick('--bg-sidebar', isLight ? '#f4f7f5' : '#051a18'),
-      card: pick('--bg-card', isLight ? '#ffffff' : '#092926'),
-      accent: pick('--accent', '#10b981'),
-      gold: pick('--gold', '#f59e0b'),
-      text: pick('--text-primary', isLight ? '#0f172a' : '#f8fafc'),
-      muted: pick('--text-secondary', isLight ? '#475569' : '#94a3b8')
+      bg: pick('--v13-rail', '--bg-sidebar', isLight ? '#f4f7f5' : '#061421'),
+      card: pick('--v13-card', '--bg-card', isLight ? '#ffffff' : '#0d2338'),
+      accent: pick('--v13-accent', '--accent', '#38bdf8'),
+      gold: pick('--v13-gold', '--gold', '#f5c542'),
+      text: pick('--v13-text', '--text-primary', isLight ? '#0f172a' : '#f8fafc'),
+      muted: pick('--v13-muted', '--text-secondary', isLight ? '#475569' : '#94a3b8')
     };
   }
 
@@ -18567,7 +18608,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     }
     const base = pool[window._v134GreetSeed % pool.length];
     const nm = (localStorage.getItem('younis_v13_user_name') || '').trim();
-    return nm ? `${base}، أهلاً بك يا ${nm}` : base;
+    return nm ? `${base} يا ${nm}` : base;
   };
   function getGreetingArabic() {
     return _v134PickGreeting();
@@ -18839,6 +18880,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
         <!-- ROW 1 RIGHT: Live Hero Continue Listening Card -->
         <div class="v13-hero-card v133-bento-r1-main">
           <div class="v13-hero-pattern"></div>
+          <button type="button" class="v143-hero-corner-exp" id="v143HeroCornerExpandBtn" title="فتح المشغّل الكامل">⤢</button>
           <div class="v13-hero-inner">
             <div class="v13-hero-emblem">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="16" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
@@ -18871,15 +18913,15 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
             <button type="button" class="v13-circle-btn" style="width:32px;height:32px;" id="v13SidePrayerCfgBtn" title="إعدادات الأذان والمواقيت">${SVG_ICONS.sliders}</button>
           </div>
 
-          <div class="v13-ring-wrap">
-            <svg class="v13-ring-svg" viewBox="0 0 152 152">
-              <circle class="v13-ring-track" cx="76" cy="76" r="${ringR}"></circle>
-              <circle class="v13-ring-arc" id="v13RingArc" cx="76" cy="76" r="${ringR}" stroke-dasharray="${ringC}" stroke-dashoffset="${ringOffset}"></circle>
+          <div class="v13-ring-wrap v143-open-arc-wrap">
+            <svg class="v13-ring-svg v143-open-arc-svg" viewBox="0 0 160 160">
+              <circle class="v13-ring-track v143-arc-track" cx="80" cy="80" r="64" stroke-dasharray="302 402" stroke-dashoffset="0"></circle>
+              <circle class="v13-ring-arc v143-arc-prog" id="v13RingArc" cx="80" cy="80" r="64" stroke-dasharray="${Math.round(302 * ringPct)} 402" stroke-dashoffset="0"></circle>
             </svg>
             <div class="v13-ring-center">
-              <span class="v13-ring-lbl">الصلاة القادمة</span>
               <span class="v13-ring-name" id="v8HomeNextName">${escapeHtml(nextName)}</span>
               <span class="v13-ring-cd" id="v8HomeCountdown">${escapeHtml(nextCd)}</span>
+              <span class="v143-ring-crescent" aria-hidden="true">🌙</span>
             </div>
           </div>
 
@@ -18906,15 +18948,17 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
             </div>
             <button type="button" class="v13-sec-link" id="v13AllStationsLink">كل المحطات ‹</button>
           </div>
-          <div class="v13-quick-grid">
-            ${quick6.map((item, idx) => `
-              <button type="button" class="v13-qcard" data-v13-qidx="${idx}">
-                <div class="v13-qicon ${item.color}">${item.ico}</div>
+          <div class="v13-quick-grid v143-quick-2x2">
+            ${quick6.slice(0, 4).map((item, idx) => `
+              <button type="button" class="v13-qcard v143-rim-qcard ${idx % 2 === 0 ? 'is-gold-emblem' : 'is-aqua-emblem'}" data-v13-qidx="${idx}">
+                <div class="v143-qemblem-wrap">
+                  <div class="v13-qicon ${idx % 2 === 0 ? 'is-gold-tile' : 'is-aqua-tile'}">${item.ico}</div>
+                  <span class="v143-glass-play" aria-hidden="true">▶</span>
+                </div>
                 <div class="v13-qmeta">
                   <div class="v13-qtitle">${escapeHtml(item.title)}</div>
                   <div class="v13-qsub">${escapeHtml(item.sub)}</div>
                 </div>
-                <span class="v13-qplay">${SVG_ICONS.play}</span>
               </button>
             `).join('')}
           </div>
@@ -19064,9 +19108,10 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const lastPage = parseInt(localStorage.getItem('younis_v7_last_mushaf_page') || '1', 10) || 1;
     const pct = Math.max(1, Math.min(100, Math.round((lastPage / 604) * 100)));
     const r = 46, c = Math.round(2 * Math.PI * r), off = Math.round(c * (1 - pct / 100));
+    if (typeof window.v143GetMushafState === 'function' && window.v143GetMushafState().mode === 'pages') return;
     const wrap = document.createElement('div');
     wrap.id = 'v13QuranHubStrip';
-    wrap.className = 'v13-quran-hub-grid';
+    wrap.className = 'v13-quran-hub-grid v143-rim-qhub';
     wrap.innerHTML = `
       <div class="v13-side-card" style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -19248,7 +19293,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     }
     const base = pool[window._v134GreetSeed % pool.length];
     const name = getSavedUserName();
-    return name ? `${base}، أهلاً بك يا ${name}` : base;
+    return name ? `${base} يا ${name}` : base;
   }
 
   function computeDaysToRamadan() {
@@ -19735,18 +19780,22 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
             <input type="range" id="v132HeroSeek" class="v132-hero-seek-slider" min="0" max="100" value="0" step="0.5" title="تقديم أو ترجيع التلاوة والبودكاست" />
             <span id="v132HeroDurTime">مباشر</span>
           </div>
-          <div class="v132-hero-ctrl-strip">
-            <button type="button" class="v132-hero-icobtn" id="v132HeroPrevBtn" title="القناة أو السورة السابقة">⏮</button>
+          <div class="v143-hero-wave" aria-hidden="true">${'<span></span>'.repeat(28)}</div>
+          <div class="v132-hero-ctrl-strip v143-hero-sym-ctrl">
+            <button type="button" class="v132-hero-icobtn" id="v143HeroFavBtn" title="إضافة/إزالة من المفضلة">♡</button>
+            <button type="button" class="v132-hero-icobtn" id="v132HeroNextBtn" title="التالي">⏭</button>
             <button type="button" class="v132-hero-icobtn" id="v132HeroBack15Btn" title="رجوع 15 ثانية" style="display:none;font-size:11px;">-15</button>
-            <button type="button" class="v13-btn-primary" id="v132HeroPlayPauseBtn" style="padding:9px 22px;">
+            <button type="button" class="v13-btn-primary v143-hero-glow-play" id="v132HeroPlayPauseBtn">
               <span id="v132HeroPlayIco">▶</span>
               <span id="v132HeroPlayLbl">تشغيل</span>
             </button>
             <button type="button" class="v132-hero-icobtn" id="v132HeroFwd15Btn" title="تقديم 15 ثانية" style="display:none;font-size:11px;">+15</button>
-            <button type="button" class="v132-hero-icobtn" id="v132HeroNextBtn" title="القناة أو السورة التالية">⏭</button>
+            <button type="button" class="v132-hero-icobtn" id="v132HeroPrevBtn" title="السابق">⏮</button>
             <button type="button" class="v132-hero-icobtn" id="v132HeroMuteBtn" title="كتم / تشغيل الصوت">🔊</button>
-            <button type="button" class="v13-btn-glass" id="v132HeroExpandBtn" style="padding:8px 14px;font-size:12.5px;">⌃ المشغّل الكامل</button>
-            <button type="button" class="v13-btn-glass" id="v132HeroMushafBtn2" style="padding:8px 14px;font-size:12.5px;">📖 المصحف</button>
+          </div>
+          <div class="v143-hero-sub-actions">
+            <button type="button" class="v13-btn-glass" id="v132HeroExpandBtn">⤢ المشغّل الكامل</button>
+            <button type="button" class="v13-btn-glass" id="v132HeroMushafBtn2">📖 المصحف</button>
           </div>
         `;
         oldProg.replaceWith(liveWrap);
@@ -19839,6 +19888,12 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
     if (b15) b15.style.display = hasFiniteDur ? 'inline-flex' : 'none';
     if (f15) f15.style.display = hasFiniteDur ? 'inline-flex' : 'none';
+    const heroCardLive = document.querySelector('#homePanel .v13-hero-card');
+    if (heroCardLive) heroCardLive.classList.toggle('v143-is-live', !hasFiniteDur);
+    const cb15 = document.getElementById('v139CarSeekBackBtn');
+    const cf15 = document.getElementById('v139CarSeekFwdBtn');
+    if (cb15) cb15.style.display = hasFiniteDur ? 'inline-flex' : 'none';
+    if (cf15) cf15.style.display = hasFiniteDur ? 'inline-flex' : 'none';
 
     if (hasFiniteDur) {
       const cur = audio.currentTime || 0;
@@ -21352,11 +21407,17 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   function getFallbackInitialCoords() {
     const cfg = (state && state.prayerCfg) || {};
-    if (cfg.cityVal === 'CUSTOM_GEO' && cfg.customGeo) return { lat: cfg.customGeo.lat, lng: cfg.customGeo.lng };
-    if (cfg.cityVal === 'GPS' && cfg.gpsCoords) return { lat: cfg.gpsCoords.lat, lng: cfg.gpsCoords.lng };
-    if (typeof CITY_COORDS !== 'undefined' && CITY_COORDS[cfg.cityVal]) {
-      return { lat: CITY_COORDS[cfg.cityVal].lat, lng: CITY_COORDS[cfg.cityVal].lng };
+    if (cfg.cityVal === 'CUSTOM_GEO' && cfg.customGeo && Number.isFinite(cfg.customGeo.lat)) return { lat: cfg.customGeo.lat, lng: cfg.customGeo.lng };
+    if (cfg.cityVal === 'GPS' && cfg.gpsCoords && Number.isFinite(cfg.gpsCoords.lat)) return { lat: cfg.gpsCoords.lat, lng: cfg.gpsCoords.lng };
+    if (typeof CITY_COORDS !== 'undefined') {
+      if (CITY_COORDS[cfg.cityVal]) return { lat: CITY_COORDS[cfg.cityVal].lat, lng: CITY_COORDS[cfg.cityVal].lng };
+      const cityKey = Object.keys(CITY_COORDS).find(k => cfg.cityVal && k.toLowerCase().startsWith(String(cfg.cityVal).split('|')[0].toLowerCase()));
+      if (cityKey) return { lat: CITY_COORDS[cityKey].lat, lng: CITY_COORDS[cityKey].lng };
     }
+    try {
+      const wc = JSON.parse(localStorage.getItem('younis_v136_unified_weather_v1') || 'null');
+      if (wc && Number.isFinite(wc.lat) && Number.isFinite(wc.lon)) return { lat: wc.lat, lng: wc.lon };
+    } catch {}
     return { lat: 18.2164, lng: 42.5053 };
   }
 
@@ -21532,7 +21593,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
       const gb = document.getElementById('v10CarGpsBadge');
       if (gb) {
-        gb.textContent = acc > 0 && acc <= 150 ? `• GPS دقيق (±${acc}م)` : (acc > 150 ? '• موقع تقريبي (المس الخريطة للتثبيت)' : '• GPS نشط');
+        gb.textContent = acc > 0 && acc <= 150 ? `• GPS دقيق (±${acc}م)` : (acc > 150 ? '• تقريبي (المس للتثبيت)' : '• GPS نشط');
       }
 
       const tripEl = document.getElementById('v139TripStat');
@@ -23104,7 +23165,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ap = h24 >= 12 ? 'م' : 'ص';
     const clk = document.getElementById('v141TvClock');
-    if (clk) clk.textContent = `${String(h12).padStart(2, '0')}:${mm} ${ap}`;
+    if (clk) clk.innerHTML = `<span class="v143-tv-clk-num">${String(h12).padStart(2, '0')}:${mm}</span><span class="v143-tv-clk-ap">${ap}</span>`;
 
     const dt = document.getElementById('v141TvDate');
     if (dt) {
@@ -23126,7 +23187,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const npEl = document.getElementById('v141TvNextPrayer');
     if (npEl && np) npEl.textContent = `🕌 الصلاة القادمة: ${np.arName} بعد ${np.countdown}`;
 
-    const pt = typeof state !== 'undefined' ? state.prayerTimes : null;
+    const pt = typeof state !== 'undefined' ? (state.prayerTimings || state.prayerTimes) : null;
     if (pt) {
       ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(k => {
         const el = document.getElementById('v141Tp' + k);
@@ -23308,12 +23369,9 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     }
     if (typeof window.v7RenderMushafView === 'function') {
       const prevM = window.v7RenderMushafView;
-      window.v7RenderMushafView = function() { prevM(); setTimeout(injectHifzRangeBar, 60); };
+      window.v7RenderMushafView = function(skipAutoFetch) { prevM(skipAutoFetch); };
     }
-    const mPanel = document.getElementById('mushafPanel');
-    if (mPanel && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(() => setTimeout(injectHifzRangeBar, 50)).observe(mPanel, { childList: true });
-    }
+    /* v14.3: Mushaf tools unified in #v143MushafSheet (zero extra observers!) */
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV141, 320));
@@ -23463,4 +23521,518 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV142, 360));
   else setTimeout(bootV142, 360);
+})();
+
+
+/* ===== MODULE: v14.3-rimlight-mushaf-sheet-offline-native-media-and-gps.js ===== */
+(function initV143MasterUpgrade() {
+  const ORNATE_KEY = 'younis_v143_mushaf_ornate';
+  const DUAL_KEY   = 'younis_v143_mushaf_dual';
+  let hifzAudio143 = null;
+  let hifzRunning143 = false;
+  let hifzSt143 = { surah: 1, from: 1, to: 7, cur: 1, repLeft: 3, repMax: 3, reciter: 'Husary_64kbps' };
+
+  // 1. NATIVE ANDROID MEDIA SESSION / BLUETOOTH CAR STEREO (KDC-BT6**) & ISLAND HOOKS
+  window.v143OnNativeSkip = function v143OnNativeSkip(dir) {
+    const step = Number(dir) < 0 ? -1 : 1;
+    if (typeof playAdjacent === 'function') playAdjacent(step);
+  };
+  window.v143OnNativeToggle = function v143OnNativeToggle() {
+    if (typeof togglePlayPause === 'function') togglePlayPause();
+  };
+
+  // 2. SINGLE UNIFIED NATIVE ANDROID GPS STREAM
+  window.v143OnNativeGpsFull = function v143OnNativeGpsFull(lat, lng, kmh, heading, acc) {
+    const cleanKmh = Math.max(0, Math.round(Number(kmh) || 0));
+    if (typeof window.v10OnNativeSpeed === 'function') window.v10OnNativeSpeed(cleanKmh);
+    const syntheticPos = {
+      coords: {
+        latitude: Number(lat),
+        longitude: Number(lng),
+        speed: cleanKmh / 3.6,
+        heading: Number.isFinite(Number(heading)) ? Number(heading) : null,
+        accuracy: Number(acc) || 12
+      },
+      timestamp: Date.now()
+    };
+    if (typeof window.v139OnCarGpsPosition === 'function') {
+      window.v139OnCarGpsPosition(syntheticPos, cleanKmh);
+    }
+  };
+
+  // 3. NATIVE ANDROID VOICE COMMANDS
+  function executeArabicVoiceCommand(rawCmd) {
+    const cmd = String(rawCmd || '').trim();
+    if (!cmd) return;
+    const norm = cmd.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+    const all = typeof getAllLocalStations === 'function' ? getAllLocalStations() : [];
+    if (/القاهر|مصر/.test(norm)) { const st = all.find(s => s.id === 'cairo'); if (st) playStation(st); }
+    else if (/سعودي|مك|حرم/.test(norm)) { const st = all.find(s => s.id === 'saudi'); if (st) playStation(st); }
+    else if (/كهف/.test(norm)) { const st = all.find(s => s.id === 'maher' || s.surahs); if (st && typeof playSurah === 'function') playSurah(st, 18); }
+    else if (/ملك/.test(norm)) { const st = all.find(s => s.id === 'maher' || s.surahs); if (st && typeof playSurah === 'function') playSurah(st, 67); }
+    else if (/مساء/.test(norm)) { const st = all.find(s => s.id === 'athkar-masa'); if (st) playStation(st); }
+    else if (/صباح/.test(norm)) { const st = all.find(s => s.id === 'athkar-sabah'); if (st) playStation(st); }
+    else if (/سفر|دعاء/.test(norm)) { document.getElementById('v139TravelDuaBtn')?.click(); }
+    else if (/مسجد/.test(norm)) { document.getElementById('v139ChipMosque')?.click(); }
+    else if (/وقود|بنزين|محطه/.test(norm)) { document.getElementById('v139ChipFuel')?.click(); }
+    else if (/بيت/.test(norm)) { document.getElementById('v139ChipHome')?.click(); }
+    else if (/عمل|شغل/.test(norm) && !/شغل /.test(norm)) { document.getElementById('v139ChipWork')?.click(); }
+    else if (/تالي|بعد/.test(norm)) { document.getElementById('carNextBtn')?.click(); }
+    else if (/سابق|قبل/.test(norm)) { document.getElementById('carPrevBtn')?.click(); }
+    else if (/وقف|ايقاف|اسكت/.test(norm)) { if (typeof pauseAudio === 'function') pauseAudio(); }
+    else if (/شغل|استمر/.test(norm)) { if (typeof togglePlayPause === 'function' && !state.isPlaying) togglePlayPause(); }
+    else {
+      const hit = all.find(s => s.name && s.name.replace(/[أإآ]/g, 'ا').includes(norm));
+      if (hit) playStation(hit);
+    }
+    if (typeof window.v139ShowCarGestureHud === 'function') window.v139ShowCarGestureHud(`🎙️ «${cmd}»`);
+    else if (typeof showToast === 'function') showToast(`🎙️ «${cmd}»`);
+  }
+  window.v143OnVoiceTranscript = executeArabicVoiceCommand;
+
+  // 4. CLUTTER-FREE MUSHAF READER + ORNATE FRAME + DUAL BOOK + BOTTOM SHEET
+  function isOrnateOn() { return localStorage.getItem(ORNATE_KEY) !== '0'; }
+  function isDualOn()   { return localStorage.getItem(DUAL_KEY) === '1'; }
+
+  function applyMushafV143Layout() {
+    const mInfo = typeof window.v143GetMushafState === 'function' ? window.v143GetMushafState() : { mode: 'index', page: 1, surah: 1 };
+    const isReadingMushaf = (typeof state !== 'undefined' && state.activeCategory === 'MUSHAF' && mInfo.mode === 'pages');
+    document.body.classList.toggle('v143-mushaf-reading-pure', isReadingMushaf);
+    if (!isReadingMushaf) document.body.classList.remove('v143-mushaf-calm');
+
+    const canvas = document.getElementById('mushafPageCanvas');
+    if (canvas) {
+      canvas.classList.toggle('v143-ornate-frame', isOrnateOn());
+      canvas.classList.toggle('v143-dual-book', isDualOn());
+      if (!canvas.dataset.v143CalmTap) {
+        canvas.dataset.v143CalmTap = '1';
+        canvas.addEventListener('dblclick', () => {
+          document.body.classList.toggle('v143-mushaf-calm');
+        });
+      }
+    }
+
+    const bar = document.querySelector('#mushafPanel .mushaf-compact-bar');
+    if (bar && isReadingMushaf) {
+      const gear = document.getElementById('mushafToggleToolsBtn');
+      if (gear) {
+        gear.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openMushafSheet();
+        };
+      }
+      if (!document.getElementById('v143QuickBmBarBtn') && gear) {
+        const bmBtn = document.createElement('button');
+        bmBtn.type = 'button';
+        bmBtn.id = 'v143QuickBmBarBtn';
+        bmBtn.className = 'btn btn-sm';
+        bmBtn.title = 'حفظ علامة هذه الصفحة';
+        bmBtn.textContent = '🔖';
+        bmBtn.onclick = () => {
+          const orig = document.getElementById('v112QuickRibbonBtn') || document.getElementById('mushafBookmarkPageBtn');
+          if (orig) orig.click();
+          else if (typeof showToast === 'function') showToast(`🔖 تم حفظ علامة صفحة ${mInfo.page}`);
+        };
+        gear.insertAdjacentElement('beforebegin', bmBtn);
+      }
+    }
+  }
+
+  function stopHifz143() {
+    hifzRunning143 = false;
+    if (hifzAudio143) { try { hifzAudio143.pause(); } catch {} }
+    const b = document.getElementById('v143HifzPlayBtn');
+    const st = document.getElementById('v143HifzStatus');
+    if (b) b.textContent = '▶ ابدأ التكرار';
+    if (st) st.textContent = '';
+  }
+
+  function playNextHifz143() {
+    if (!hifzRunning143) return;
+    if (!hifzAudio143) hifzAudio143 = new Audio();
+    const s3 = String(hifzSt143.surah).padStart(3, '0');
+    const a3 = String(hifzSt143.cur).padStart(3, '0');
+    const st = document.getElementById('v143HifzStatus');
+    if (st) st.textContent = `🔊 آية ${hifzSt143.cur} (${hifzSt143.repMax === 0 ? '∞' : `${hifzSt143.repMax - hifzSt143.repLeft + 1}/${hifzSt143.repMax}`})`;
+    hifzAudio143.onended = () => {
+      if (!hifzRunning143) return;
+      if (hifzSt143.cur < hifzSt143.to) { hifzSt143.cur++; playNextHifz143(); }
+      else if (hifzSt143.repMax === 0 || hifzSt143.repLeft > 1) {
+        if (hifzSt143.repMax > 0) hifzSt143.repLeft--;
+        hifzSt143.cur = hifzSt143.from;
+        playNextHifz143();
+      } else {
+        stopHifz143();
+        if (typeof showToast === 'function') showToast('✅ اكتملت جولة التحفيظ والتكرار');
+      }
+    };
+    hifzAudio143.onerror = () => { stopHifz143(); if (typeof showToast === 'function') showToast('تأكد من رقم الآية والإنترنت'); };
+    hifzAudio143.src = `https://everyayah.com/data/${hifzSt143.reciter}/${s3}${a3}.mp3`;
+    hifzAudio143.play().catch(() => stopHifz143());
+  }
+
+  function openMushafSheet() {
+    const bg = document.getElementById('v143MushafSheetBg');
+    const sh = document.getElementById('v143MushafSheet');
+    if (!sh) return;
+    const sel = document.getElementById('v143HifzSurahSel');
+    if (sel) {
+      if (!sel.options.length && typeof SURAH_NAMES !== 'undefined') {
+        sel.innerHTML = SURAH_NAMES.map((n, i) => `<option value="${i + 1}">${i + 1}. ${n}</option>`).join('');
+      }
+      const mInfo = typeof window.v143GetMushafState === 'function' ? window.v143GetMushafState() : { surah: 1 };
+      sel.value = String(mInfo.surah || 1);
+    }
+    document.getElementById('v143OrnateToggleBtn')?.classList.toggle('btn-primary', isOrnateOn());
+    document.getElementById('v143DualPageBtn')?.classList.toggle('btn-primary', isDualOn());
+    if (bg) bg.classList.add('open');
+    sh.classList.add('open');
+  }
+
+  function closeMushafSheet() {
+    document.getElementById('v143MushafSheetBg')?.classList.remove('open');
+    document.getElementById('v143MushafSheet')?.classList.remove('open');
+  }
+
+  // 5. SURAH AL-MULK BEFORE SLEEP NIGHT REMINDER (20:00 - 03:59)
+  function injectSurahAlMulkReminder() {
+    const home = document.getElementById('homePanel');
+    if (!home || document.getElementById('v143MulkBanner')) return;
+    const hr = new Date().getHours();
+    if (hr >= 4 && hr < 20) return;
+    const dismissKey = 'younis_v143_mulk_closed_' + new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem(dismissKey) === '1') return;
+
+    const div = document.createElement('div');
+    div.id = 'v143MulkBanner';
+    div.className = 'v143-mulk-banner';
+    div.innerHTML = `
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13.5px;font-weight:900;color:var(--v13-gold,#f5c542);">🌙 سورة الملك قبل النوم</div>
+        <div style="font-size:12px;color:var(--v13-muted);margin-top:2px;">استقطع دقيقتين لقراءة سورة الملك — فإنها المنجية من عذاب القبر بإذن الله.</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn btn-sm btn-primary" id="v143MulkReadBtn">📖 اقرأ الآن</button>
+        <button type="button" class="btn btn-sm" id="v143MulkShareBtn">📤 مشاركة</button>
+        <button type="button" class="btn btn-sm" id="v143MulkCloseBtn">✕</button>
+      </div>
+    `;
+    const grid = home.querySelector('.v133-bento-grid, .v13-home-grid');
+    if (grid && grid.parentElement === home) home.insertBefore(div, grid);
+    else home.insertBefore(div, home.firstChild);
+
+    document.getElementById('v143MulkReadBtn').onclick = () => {
+      if (typeof switchCategory === 'function') switchCategory('MUSHAF');
+      setTimeout(() => {
+        if (typeof window.v7OpenMushafSurah === 'function') window.v7OpenMushafSurah(67);
+        else if (typeof window.v7GoToMushafPage === 'function') window.v7GoToMushafPage(562);
+      }, 180);
+    };
+    document.getElementById('v143MulkShareBtn').onclick = () => {
+      if (typeof window.v8OpenShareSheet === 'function') {
+        window.v8OpenShareSheet({
+          header: '🌙 سورة الملك قبل النوم',
+          body: 'مهما انشغلت في يومك، استقطع دقيقتين تقرأ فيهما «سورة الملك»\nفإنها المنجية من عذاب القبر بإذن الله 🤍',
+          footer: 'تذكير الليل • يونس راديو',
+          plainText: '🌙 مهما انشغلت في يومك، استقطع دقيقتين تقرأ فيهما «سورة الملك» فإنها المنجية من عذاب القبر بإذن الله 🤍 — يونس راديو'
+        });
+      }
+    };
+    document.getElementById('v143MulkCloseBtn').onclick = () => {
+      localStorage.setItem(dismissKey, '1');
+      div.remove();
+    };
+  }
+
+  function syncHeroFavBtn() {
+    const fb = document.getElementById('v143HeroFavBtn');
+    if (!fb || typeof state === 'undefined' || !state.currentStation) return;
+    const isFav = Array.isArray(state.favorites) && state.favorites.includes(state.currentStation.id);
+    fb.textContent = isFav ? '♥' : '♡';
+    fb.classList.toggle('is-fav', isFav);
+  }
+
+  function wireV143() {
+    document.getElementById('v143SidebarTvBtn')?.addEventListener('click', () => {
+      if (typeof window.v142SetDrawerOpen === 'function') window.v142SetDrawerOpen(false);
+      if (typeof window.v141OpenTvMode === 'function') window.v141OpenTvMode();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#v143HeroFavBtn')) {
+        if (typeof state !== 'undefined' && state.currentStation && typeof toggleFavorite === 'function') {
+          toggleFavorite(state.currentStation.id);
+          syncHeroFavBtn();
+        }
+      }
+    });
+
+    const stTgl = document.getElementById('v143MapStyleToggleBtn');
+    const stBar = document.getElementById('v1310MapStyleBar');
+    if (stTgl && stBar) {
+      stTgl.onclick = (e) => {
+        e.stopPropagation();
+        stBar.classList.toggle('v143-style-open');
+      };
+      stBar.addEventListener('click', () => {
+        setTimeout(() => stBar.classList.remove('v143-style-open'), 150);
+      });
+    }
+
+    const voiceBtn = document.getElementById('v141CarVoiceBtn');
+    if (voiceBtn && window.AndroidBridge && typeof window.AndroidBridge.startNativeVoiceCommand === 'function') {
+      voiceBtn.onclick = () => {
+        try { window.AndroidBridge.startNativeVoiceCommand(); } catch {}
+      };
+    }
+
+    const expBtn = document.getElementById('v141ExportBackupBtn');
+    if (expBtn && window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === 'function') {
+      expBtn.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        const out = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && /^(younis_|v7_|v8_|v4_|radio_)/i.test(k) && !/cache|art_cache|heal|offline_mushaf/i.test(k)) {
+            const v = localStorage.getItem(k);
+            if (v && v.length < 25000) out[k] = v;
+          }
+        }
+        const payload = JSON.stringify({ app: 'YounisRadio', version: 'v14.3', exportedAt: new Date().toISOString(), data: out }, null, 2);
+        try { window.AndroidBridge.saveBackupFile(`younis-radio-backup-${new Date().toISOString().slice(0, 10)}.json`, payload); } catch {}
+      }, true);
+    }
+
+    document.getElementById('v143CloseMushafSheetBtn')?.addEventListener('click', closeMushafSheet);
+    document.getElementById('v143MushafSheetBg')?.addEventListener('click', closeMushafSheet);
+    document.getElementById('v143FontMinus')?.addEventListener('click', () => document.getElementById('mushafFontMinus')?.click());
+    document.getElementById('v143FontPlus')?.addEventListener('click', () => document.getElementById('mushafFontPlus')?.click());
+    document.getElementById('v143OledProxyBtn')?.addEventListener('click', () => document.getElementById('v112MushafOledBtn')?.click());
+    document.getElementById('v143WakeProxyBtn')?.addEventListener('click', () => document.getElementById('v112MushafWakeBtn')?.click());
+    document.getElementById('v143HifzHideProxyBtn')?.addEventListener('click', () => { document.getElementById('mushafHifzBtn')?.click(); closeMushafSheet(); });
+    document.getElementById('v143FsProxyBtn')?.addEventListener('click', () => { closeMushafSheet(); document.getElementById('mushafFullScreenBtn')?.click(); });
+
+    document.getElementById('v143OrnateToggleBtn')?.addEventListener('click', (e) => {
+      const next = !isOrnateOn();
+      localStorage.setItem(ORNATE_KEY, next ? '1' : '0');
+      e.currentTarget.classList.toggle('btn-primary', next);
+      applyMushafV143Layout();
+      if (typeof showToast === 'function') showToast(next ? '🖼️ تم تفعيل الإطار المزخرف' : 'تم إلغاء الإطار المزخرف');
+    });
+    document.getElementById('v143DualPageBtn')?.addEventListener('click', (e) => {
+      const next = !isDualOn();
+      localStorage.setItem(DUAL_KEY, next ? '1' : '0');
+      e.currentTarget.classList.toggle('btn-primary', next);
+      applyMushafV143Layout();
+      if (typeof showToast === 'function') showToast(next ? '📖 وضع الكتاب (صفحتين) على الشاشات العريضة والأفقية' : 'تم العودة لصفحة واحدة');
+    });
+
+    document.querySelectorAll('#v143SheetBmSlots [data-v143-bm]').forEach(btn => {
+      btn.onclick = () => {
+        const slot = btn.getAttribute('data-v143-bm');
+        if (slot === 'quick') document.getElementById('v112QuickRibbonBtn')?.click();
+        else document.querySelector(`.v112-bm-chip[data-bm-slot="${slot}"]`)?.click();
+      };
+    });
+
+    const doSheetSearch = async () => {
+      const inp = document.getElementById('v143SheetSearchIn');
+      const resBox = document.getElementById('v143SheetSearchRes');
+      if (!inp || !resBox) return;
+      const q = inp.value.trim();
+      if (!q) { resBox.innerHTML = ''; return; }
+      const pgNum = parseInt(q, 10);
+      if (/^\d{1,3}$/.test(q) && pgNum >= 1 && pgNum <= 604) {
+        closeMushafSheet();
+        if (typeof window.v7GoToMushafPage === 'function') window.v7GoToMushafPage(pgNum);
+        return;
+      }
+      resBox.innerHTML = '<div style="font-size:12px;color:var(--v13-muted);padding:6px;">⏳ جاري البحث...</div>';
+      let hits = typeof window.v143OfflineSearchAyahs === 'function' ? await window.v143OfflineSearchAyahs(q) : null;
+      if (!hits) {
+        try {
+          const r = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(q)}/all/quran-simple-clean`);
+          const j = await r.json();
+          hits = ((j.data && j.data.matches) || []).slice(0, 15).map(m => ({
+            surahNum: m.surah.number,
+            surahName: (typeof SURAH_NAMES !== 'undefined' && SURAH_NAMES[m.surah.number - 1]) || m.surah.name,
+            ayahNum: m.numberInSurah,
+            text: m.text,
+            page: (typeof SURAH_START_PAGES !== 'undefined' && SURAH_START_PAGES[m.surah.number - 1]) || 1
+          }));
+        } catch { hits = []; }
+      }
+      if (!hits.length) {
+        resBox.innerHTML = '<div style="font-size:12px;color:var(--v13-muted);padding:6px;">لم يتم العثور على نتائج</div>';
+        return;
+      }
+      resBox.innerHTML = hits.map(h => `<button type="button" class="v143-sr-item" data-srgp="${h.page}"><strong>${escapeHtml(h.surahName)} (${h.ayahNum}) • ص ${h.page}</strong><div style="opacity:0.85;margin-top:2px;">${escapeHtml(h.text.slice(0, 95))}</div></button>`).join('');
+      resBox.querySelectorAll('[data-srgp]').forEach(el => {
+        el.onclick = () => {
+          closeMushafSheet();
+          if (typeof window.v7GoToMushafPage === 'function') window.v7GoToMushafPage(Number(el.getAttribute('data-srgp')));
+        };
+      });
+    };
+    document.getElementById('v143SheetSearchGo')?.addEventListener('click', doSheetSearch);
+    document.getElementById('v143SheetSearchIn')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSheetSearch(); });
+
+    document.getElementById('v143HifzPlayBtn')?.addEventListener('click', () => {
+      if (hifzRunning143) { stopHifz143(); return; }
+      if (typeof state !== 'undefined' && state.isPlaying && typeof pauseAudio === 'function') pauseAudio();
+      const s = parseInt(document.getElementById('v143HifzSurahSel')?.value || '1', 10) || 1;
+      const f = Math.max(1, parseInt(document.getElementById('v143HifzFrom')?.value || '1', 10) || 1);
+      const t = Math.max(f, parseInt(document.getElementById('v143HifzTo')?.value || String(f), 10) || f);
+      const rep = parseInt(document.getElementById('v143HifzRepSel')?.value || '3', 10);
+      const rec = document.getElementById('v143HifzRecSel')?.value || 'Husary_64kbps';
+      hifzSt143 = { surah: s, from: f, to: t, cur: f, repLeft: rep, repMax: rep, reciter: rec };
+      hifzRunning143 = true;
+      document.getElementById('v143HifzPlayBtn').textContent = '⏹ إيقاف التكرار';
+      playNextHifz143();
+    });
+
+    if (typeof window.v142HandleAndroidBack === 'function') {
+      const prevBack = window.v142HandleAndroidBack;
+      window.v142HandleAndroidBack = function() {
+        const sh = document.getElementById('v143MushafSheet');
+        if (sh && sh.classList.contains('open')) { closeMushafSheet(); return true; }
+        if (document.body.classList.contains('v143-mushaf-calm')) { document.body.classList.remove('v143-mushaf-calm'); return true; }
+        return prevBack();
+      };
+    }
+
+    if (typeof window.v7RenderMushafView === 'function') {
+      const prevM = window.v7RenderMushafView;
+      window.v7RenderMushafView = function(skipAutoFetch) {
+        prevM(skipAutoFetch);
+        applyMushafV143Layout();
+      };
+    }
+    if (typeof window.v8RenderHomeView === 'function') {
+      const prevH = window.v8RenderHomeView;
+      window.v8RenderHomeView = function() {
+        prevH();
+        injectSurahAlMulkReminder();
+        setTimeout(syncHeroFavBtn, 60);
+      };
+    }
+    if (typeof window.renderStations === 'function') {
+      const prevRS = window.renderStations;
+      window.renderStations = function() {
+        prevRS();
+        applyMushafV143Layout();
+      };
+    }
+
+    // Pause heavy audio visualizer when Car Map is expanded Fullscreen (prevents Android GPU heat!)
+    const carEl = document.getElementById('carOverlay');
+    if (carEl) {
+      const fsBtn = document.getElementById('v1310MapFsBtn');
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          setTimeout(() => {
+            if (window._v1310CarMapRef && typeof window._v1310CarMapRef.invalidateSize === 'function') {
+              window._v1310CarMapRef.invalidateSize(true);
+            }
+          }, 220);
+        });
+      }
+    }
+
+    injectSurahAlMulkReminder();
+    applyMushafV143Layout();
+    setTimeout(syncHeroFavBtn, 300);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireV143, 380));
+  else setTimeout(wireV143, 380);
+})();
+
+
+/* ===== MODULE: v14.3-final-cockpit-theme-bg-island-and-car-polish.js ===== */
+(function initV143FinalPolish() {
+  function syncCockpitBackdropVar() {
+    const bgLayer = document.getElementById('v10BgLayer');
+    const bgImg = bgLayer && bgLayer.style.backgroundImage ? bgLayer.style.backgroundImage : '';
+    if (bgImg && bgImg !== 'none') {
+      document.documentElement.style.setProperty('--v143-cockpit-bg', bgImg);
+    } else {
+      document.documentElement.style.removeProperty('--v143-cockpit-bg');
+    }
+  }
+
+  function openThemeStudioDirect(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const modal = document.getElementById('themeStudioModal');
+    if (typeof renderThemeStudioModal === 'function') {
+      try { renderThemeStudioModal(); } catch {}
+    } else {
+      document.getElementById('openThemeStudioBtn')?.click();
+    }
+    if (modal) {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function polishCarFavoriteLabels() {
+    document.querySelectorAll('#carFavsGrid .car-fav-btn').forEach(btn => {
+      const txt = btn.textContent || '';
+      if (txt.includes('القرآن الكريم')) {
+        const sp = btn.querySelector('.car-fav-name, span:last-child');
+        if (sp) {
+          const full = sp.getAttribute('title') || sp.textContent || '';
+          if (/القاهرة|مصر/.test(full)) sp.textContent = 'القرآن • القاهرة';
+          else if (/السعودية|مكة|الرياض/.test(full)) sp.textContent = 'القرآن • السعودية';
+        }
+      }
+    });
+  }
+
+  function bootV143Final() {
+    // 1. Direct Theme Studio open from Zen & Car Mode (never relies on hidden button!)
+    const zt = document.getElementById('v135ZenThemeBtn');
+    const ct = document.getElementById('v135CarThemeBtn');
+    if (zt) zt.onclick = openThemeStudioDirect;
+    if (ct) ct.onclick = openThemeStudioDirect;
+
+    // 2. Sync Mosque photo to Zen & Car overlays whenever backdrop updates
+    syncCockpitBackdropVar();
+    const bgLayer = document.getElementById('v10BgLayer');
+    if (bgLayer && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(syncCockpitBackdropVar).observe(bgLayer, { attributes: true, attributeFilter: ['style'] });
+    }
+    ['openZenBtn', 'npZenBtn', 'openCarBtn', 'npCarBtn'].forEach(id => {
+      document.getElementById(id)?.addEventListener('click', () => {
+        syncCockpitBackdropVar();
+        setTimeout(polishCarFavoriteLabels, 240);
+      });
+    });
+
+    // 3. Mobile Hero Card corner expand button & clicking station title opens Full Player
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#v143HeroCornerExpandBtn')) {
+        if (typeof openNowPlayingSheet === 'function') openNowPlayingSheet();
+        else document.getElementById('v132HeroExpandBtn')?.click();
+      } else if (window.innerWidth <= 760 && e.target.closest('#homePanel .v13-hero-title')) {
+        if (typeof openNowPlayingSheet === 'function') openNowPlayingSheet();
+      }
+    });
+
+    // 4. Push exact v13 theme palette to Native Android & Windows Islands on boot & theme change
+    if (typeof window.v111PushThemeToNativeIslands === 'function') {
+      setTimeout(window.v111PushThemeToNativeIslands, 300);
+      setTimeout(window.v111PushThemeToNativeIslands, 1200);
+    }
+
+    // 5. Refine Car Favorite labels whenever switcher re-renders
+    const carFavs = document.getElementById('carFavsGrid');
+    if (carFavs && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => setTimeout(polishCarFavoriteLabels, 30)).observe(carFavs, { childList: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV143Final, 420));
+  else setTimeout(bootV143Final, 420);
 })();
