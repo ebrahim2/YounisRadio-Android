@@ -11886,3 +11886,463 @@ body.v13-active #carOverlay.v1310-map-fullscreen .v1310-fs-mini-radio {
 .v1311-map-tools-clean .v1310-map-style-bar {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
 }
+
+
+/* ============================================================================
+   YOUNIS RADIO v14.1 — MOBILE RESPONSIVE POLISH & SIMPLIFIED HOME, CARPLAY
+   CENTER PIN + AUTOCOMPLETE + TURN-BY-TURN, SMART TV / D-PAD MODE, HIFZ
+   RANGE REPEATER, HIJRI SEASONS & MONTHLY HARVEST
+   ============================================================================ */
+
+/* 1. STRICT ZERO HORIZONTAL OVERFLOW ON ALL VIEWPORTS */
+html, body, body.v13-active .app-shell, body.v13-active main.main, body.v13-active #homePanel {
+  max-width: 100vw !important;
+  overflow-x: clip !important;
+}
+
+/* 2. MOBILE RESPONSIVE HEADER & CLEAN SIMPLIFIED HOME (<= 760px ONLY — DESKTOP 100% UNCHANGED!) */
+@media (max-width: 760px) {
+  body.v13-active .app-shell {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  body.v13-active #v13Header {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    border-radius: 18px !important;
+  }
+  body.v13-active #v13Header .v13-header-greet {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  body.v13-active #v13Header .v13-header-title {
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+  body.v13-active #v13Header .v13-header-date,
+  body.v13-active #v13Header #v131RamadanChip,
+  body.v13-active #v13Header .v13-header-search,
+  body.v13-active #v13Header #v13PrayerPillBtn {
+    display: none !important;
+  }
+  body.v13-active #v13Header .v13-header-actions {
+    flex-shrink: 0 !important;
+    gap: 6px !important;
+  }
+  body.v13-active #v13Header #v131WeatherPill .v131-weather-desc {
+    display: none !important;
+  }
+  body.v13-active #v13Header #v131WeatherPill {
+    padding: 5px 9px !important;
+    font-size: 12px !important;
+  }
+
+  /* Clean Reordered & Compact Mobile Home Grid */
+  body.v13-active #homePanel .v133-bento-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 11px !important;
+  }
+  /* Order 1: Compact Prayer Strip */
+  body.v13-active #homePanel .v133-bento-r1-side {
+    order: 1 !important;
+    padding: 12px 14px !important;
+    border-radius: 18px !important;
+  }
+  body.v13-active #homePanel .v133-bento-r1-side .v13-prayer-ring-wrap {
+    margin: 2px auto 8px !important;
+    transform: scale(0.84) !important;
+    transform-origin: center top !important;
+    height: 118px !important;
+  }
+  body.v13-active #homePanel .v133-bento-r1-side .v13-prayers-mini {
+    gap: 5px !important;
+  }
+  body.v13-active #homePanel .v133-bento-r1-side .v13-p-item {
+    padding: 6px 4px !important;
+  }
+  /* Order 2: Compact Hero Continue Listening */
+  body.v13-active #homePanel .v133-bento-r1-main {
+    order: 2 !important;
+    padding: 14px !important;
+    border-radius: 20px !important;
+  }
+  body.v13-active #homePanel .v133-bento-r1-main .v13-hero-title {
+    font-size: 19px !important;
+  }
+  /* Order 3: Quick Stations as Sleek Horizontal Swipe Strip (Instead of 6 tall stacked rows!) */
+  body.v13-active #homePanel .v133-bento-r2-main {
+    order: 3 !important;
+    padding: 12px !important;
+    border-radius: 18px !important;
+  }
+  body.v13-active #homePanel .v133-bento-r2-main .v13-quick-grid,
+  body.v13-active #homePanel .v133-bento-r2-main [class*="quick-grid"] {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    gap: 9px !important;
+    padding-bottom: 4px !important;
+    scroll-snap-type: x mandatory !important;
+    scrollbar-width: none !important;
+  }
+  body.v13-active #homePanel .v133-bento-r2-main .v13-quick-grid::-webkit-scrollbar {
+    display: none !important;
+  }
+  body.v13-active #homePanel .v133-bento-r2-main .v13-qcard, body.v13-active #homePanel .v133-bento-r2-main .v13-quick-item {
+    flex: 0 0 198px !important;
+    scroll-snap-align: start !important;
+    padding: 10px 11px !important;
+  }
+  /* Order 4: Daily Wird Compact */
+  body.v13-active #homePanel .v133-bento-r2-side {
+    order: 4 !important;
+    padding: 14px !important;
+    border-radius: 18px !important;
+  }
+  /* Hide Redundant Lower Home Clutter on Mobile (Available in Bottom Tabs: العبادة / مكتبتي / الاستماع) */
+  body.v13-active #homePanel .v133-bento-r3-main,
+  body.v13-active #homePanel .v133-bento-r3-side {
+    display: none !important;
+  }
+}
+
+/* 3. CARPLAY PRO UPGRADES: TURN-BY-TURN BANNER, CENTER PIN PICKER & AUTOCOMPLETE */
+.v141-tbt-banner {
+  position: absolute;
+  top: 74px;
+  left: 12px;
+  right: 164px;
+  z-index: 423;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--v13-accent) 20%, rgba(4, 15, 18, 0.92));
+  border: 1.5px solid var(--v13-accent);
+  backdrop-filter: blur(16px);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+}
+.v141-tbt-ico { font-size: 22px; flex-shrink: 0; }
+.v141-tbt-txt { flex: 1; min-width: 0; }
+.v141-tbt-main { font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v141-tbt-sub { font-size: 11px; color: var(--v13-gold); font-weight: 800; margin-top: 1px; }
+
+.v141-center-pin-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 426;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.v141-crosshair-pin {
+  font-size: 36px;
+  transform: translateY(-20px);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+  animation: v141PinBob 1.1s ease-in-out infinite alternate;
+}
+@keyframes v141PinBob {
+  from { transform: translateY(-20px); }
+  to   { transform: translateY(-27px); }
+}
+.v141-pin-confirm-bar {
+  position: absolute;
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 370px);
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(5, 16, 20, 0.94);
+  border: 1.5px solid var(--v13-accent);
+  backdrop-filter: blur(16px);
+  pointer-events: auto;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+.v141-pin-addr {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v141-autocomplete-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 165px;
+  overflow-y: auto;
+  margin-bottom: 6px;
+}
+.v141-ac-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--v13-border);
+  background: rgba(8, 22, 26, 0.95);
+  color: var(--v13-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+  cursor: pointer;
+}
+.v141-ac-item:hover { border-color: var(--v13-accent); background: var(--v13-accent-soft); }
+.v141-ac-dist { font-size: 11px; color: var(--v13-accent); white-space: nowrap; }
+
+#v141CarVoiceBtn.is-listening {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  animation: v141VoicePulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes v141VoicePulse {
+  from { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+  to   { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+}
+
+/* 4. SMART TV / ANDROID TV REMOTE D-PAD FOCUS RING */
+button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 2.5px solid var(--v13-accent, #27d99b) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--v13-accent, #27d99b) 28%, transparent) !important;
+}
+
+/* 5. TV / MOSQUE / MAJLIS FULLSCREEN DISPLAY MODE */
+.v141-tv-overlay {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #040d10 !important;
+}
+.v141-tv-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: background-image 0.9s ease, filter 0.9s ease;
+  z-index: 0;
+}
+.v141-tv-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 14, 16, 0.72) 0%, rgba(4, 12, 14, 0.54) 48%, rgba(4, 12, 14, 0.88) 100%);
+  z-index: 1;
+}
+.v141-tv-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(14px, 2.4vw, 32px);
+  gap: 14px;
+  color: #ffffff;
+}
+.v141-tv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.v141-tv-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.v141-tv-brand img { width: 46px; height: 46px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,0.25); }
+.v141-tv-appname { font-size: 20px; font-weight: 900; }
+.v141-tv-city { font-size: 13px; color: var(--v13-accent, #27d99b); font-weight: 800; }
+.v141-tv-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.v141-tv-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(5, 18, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+  font-weight: 800;
+}
+.v141-tv-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+.v141-tv-clock {
+  font-size: clamp(58px, 10vw, 132px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.72);
+  direction: ltr;
+}
+.v141-tv-next-prayer {
+  display: inline-flex;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v13-accent, #27d99b) 24%, rgba(4, 15, 18, 0.78));
+  border: 1.5px solid var(--v13-accent, #27d99b);
+  font-size: clamp(15px, 2vw, 22px);
+  font-weight: 900;
+  color: #ffffff;
+}
+.v141-tv-ayah-card {
+  max-width: 940px;
+  padding: 18px 28px;
+  border-radius: 24px;
+  background: rgba(5, 18, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+}
+.v141-tv-ayah-txt {
+  font-family: Amiri, Cairo, serif;
+  font-size: clamp(22px, 3.2vw, 38px);
+  line-height: 1.75;
+  color: #fef3c7;
+}
+.v141-tv-ayah-ref {
+  font-size: 13px;
+  color: var(--v13-accent, #27d99b);
+  font-weight: 800;
+  margin-top: 6px;
+}
+.v141-tv-prayers-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.v141-tv-pbox {
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: rgba(5, 18, 22, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v141-tv-pbox.is-next {
+  border-color: var(--v13-accent, #27d99b);
+  background: color-mix(in srgb, var(--v13-accent, #27d99b) 22%, rgba(5, 18, 22, 0.85));
+}
+.v141-tv-pbox span { font-size: 13px; color: rgba(255, 255, 255, 0.78); font-weight: 700; }
+.v141-tv-pbox strong { font-size: clamp(16px, 2vw, 22px); font-weight: 900; }
+.v141-tv-player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: rgba(5, 18, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+}
+.v141-tv-now { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.v141-tv-live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--v13-accent, #27d99b); box-shadow: 0 0 10px var(--v13-accent, #27d99b); }
+.v141-tv-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.v141-tv-btn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v141-tv-btn.is-primary {
+  background: var(--v13-accent, #27d99b);
+  color: #051c14;
+  border-color: transparent;
+}
+
+/* 6. MUSHAF HIFZ RANGE REPEATER BAR */
+.v141-hifz-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--v13-card) 86%, transparent);
+  border: 1px solid var(--v13-border-strong);
+  font-size: 12px;
+}
+.v141-hifz-bar select, .v141-hifz-bar input[type="number"] {
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--v13-border);
+  background: var(--v13-surface-2);
+  color: var(--v13-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* 7. HIJRI BLESSED SEASONS BANNER + PROFILE HARVEST & SYNC CARDS */
+.v141-season-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 11px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--v13-card) 86%, var(--v13-accent) 12%);
+  border: 1px solid var(--v13-border-strong);
+  backdrop-filter: blur(14px);
+}
+.v141-profile-section {
+  padding: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--v13-surface-2) 72%, transparent);
+  border: 1px solid var(--v13-border);
+}
+.v141-harvest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.v141-h-stat {
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: var(--v13-card);
+  border: 1px solid var(--v13-border);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v141-h-stat span { font-size: 16px; font-weight: 900; color: var(--v13-accent); }
+.v141-h-stat small { font-size: 10.5px; color: var(--v13-muted); font-weight: 700; }

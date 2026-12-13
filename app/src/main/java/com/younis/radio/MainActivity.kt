@@ -397,7 +397,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         fun checkUpdateNow() {
             Thread {
                 try {
-                    val conn = (URL("https://api.github.com/repos/ebrahim2/Younis-test/releases/latest").openConnection() as HttpURLConnection).apply {
+                    val conn = (URL("https://api.github.com/repos/ebrahim2/YounisRadio-Android/releases/latest").openConnection() as HttpURLConnection).apply {
                         setRequestProperty("Accept", "application/vnd.github+json")
                         connectTimeout = 8000
                     }
@@ -406,9 +406,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         val j = JSONObject(txt)
                         val tag = j.optString("tag_name", "").trim()
                         val lat = tag.removePrefix("v").removePrefix("V").toDoubleOrNull() ?: 0.0
-                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.0
+                        val cur = BuildConfig.VERSION_NAME.toDoubleOrNull() ?: 14.1
                         if (lat > cur) {
-                            val dl = "https://github.com/ebrahim2/Younis-test/releases/latest/download/Younis-Radio-Android.apk"
+                            val dl = "https://github.com/ebrahim2/YounisRadio-Android/releases/latest/download/Younis-Radio-Android.apk"
                             evalJs("window.v10ShowUpdateBanner && window.v10ShowUpdateBanner(${JSONObject.quote(tag)}, ${JSONObject.quote(dl)}, 'تحديث جديد متاح ($tag)!');")
                         } else {
                             evalJs("typeof showToast==='function' && showToast('✅ أنت تستخدم أحدث إصدار v${BuildConfig.VERSION_NAME}');")
