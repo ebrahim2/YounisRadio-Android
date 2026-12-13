@@ -4280,7 +4280,7 @@ function startVisualizerLoop() {
     if (!miniHidden) drawV10(miniCanvas, 10);
     if (sheetOpen) drawV10(sheetCanvas, 34);
     if (zenOpen) drawV10(zenCanvas, 28);
-    if (carOpen && !(carEl && carEl.classList.contains('v1310-map-fullscreen'))) drawV10(carCanvas, 26);
+    /* v14.3 Pro: carVizCanvas skipped to keep CarPlay Map butter-smooth & zero-lag */
   };
   requestAnimationFrame(tick);
 }
@@ -6523,6 +6523,10 @@ window.initYounisRadio = function initYounisRadio() {
     diPipBtn.onclick = (e) => {
       e.stopPropagation();
       setExpanded(false);
+      if (window.chrome && window.chrome.webview) {
+        try { window.chrome.webview.postMessage({ type: 'toggleIsland', payload: {} }); } catch {}
+        return;
+      }
       if (window.v4OpenFloatingPip) window.v4OpenFloatingPip();
     };
   }
@@ -17150,7 +17154,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     if (sn) sn.textContent = String(kmh);
     if (gb) gb.textContent = '• GPS نشط';
 
-    if (localStorage.getItem(AD_GPS_KEY) === '1') {
+    if (localStorage.getItem(AD_GPS_KEY) !== '0') {
       if (kmh >= 25) {
         if (!highSpeedStartMs) highSpeedStartMs = Date.now();
         else if (Date.now() - highSpeedStartMs >= 8000) {
@@ -17229,7 +17233,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
     const adGpsChk = document.getElementById('v112AutoDriveGpsChk');
     if (adGpsChk) {
-      adGpsChk.checked = localStorage.getItem(AD_GPS_KEY) === '1';
+      adGpsChk.checked = localStorage.getItem(AD_GPS_KEY) !== '0';
       adGpsChk.onchange = () => {
         localStorage.setItem(AD_GPS_KEY, adGpsChk.checked ? '1' : '0');
         if (adGpsChk.checked && window.AndroidBridge && typeof window.AndroidBridge.startNativeGpsSpeed === 'function') {
@@ -17292,7 +17296,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       };
     }
 
-    if (localStorage.getItem(AD_GPS_KEY) === '1' && window.AndroidBridge && typeof window.AndroidBridge.startNativeGpsSpeed === 'function') {
+    if (localStorage.getItem(AD_GPS_KEY) !== '0' && window.AndroidBridge && typeof window.AndroidBridge.startNativeGpsSpeed === 'function') {
       setTimeout(() => { try { window.AndroidBridge.startNativeGpsSpeed(); } catch {} }, 2500);
     }
   }
@@ -21471,7 +21475,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
         zoom: 13,
         zoomControl: false,
         attributionControl: true,
-        preferCanvas: true,
+        preferCanvas: false,
         tap: false,
         inertiaDeceleration: 2400
       });
@@ -21480,7 +21484,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
         window.v1310ApplyCarMapStyle(localStorage.getItem('younis_v1310_car_map_style') || 'satellite');
       } else {
         window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 19, attribution: '&copy; Esri'
+          maxZoom: 19, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false, attribution: '&copy; Esri'
         }).addTo(carMap);
       }
 
@@ -21767,10 +21771,14 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           if (etaEl) etaEl.textContent = `🚗 ${distKm} كم • الوقت المتوقع: ${etaStr}`;
           if (carMap && window.L && rt.geometry && Array.isArray(rt.geometry.coordinates)) {
             const latlngs = rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-            const cs = getComputedStyle(document.documentElement);
-            const acc = (cs.getPropertyValue('--v13-accent') || '#27d99b').trim();
-            routeLine = window.L.polyline(latlngs, { color: acc, weight: 5, opacity: 0.92 }).addTo(carMap);
-            carMap.fitBounds(routeLine.getBounds(), { padding: [46, 46] });
+            const cs = getComputedStyle(document.body);
+            const acc = (cs.getPropertyValue('--v13-accent') || '#38bdf8').trim();
+            const svgRend = window.L.svg();
+            const haloLine = window.L.polyline(latlngs, { renderer: svgRend, color: '#ffffff', weight: 9, opacity: 0.92, lineCap: 'round', lineJoin: 'round' });
+            const coreLine = window.L.polyline(latlngs, { renderer: svgRend, color: acc, weight: 5.5, opacity: 1, lineCap: 'round', lineJoin: 'round' });
+            routeLine = window.L.layerGroup([haloLine, coreLine]).addTo(carMap);
+            try { carMap.invalidateSize(true); } catch {}
+            carMap.fitBounds(coreLine.getBounds(), { padding: [52, 52] });
             if (typeof window.v141OnRouteComputed === 'function') window.v141OnRouteComputed(rt);
           }
           return;
@@ -21781,6 +21789,8 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     // Fallback straight-line ETA if OSRM offline
     if (etaEl) etaEl.textContent = `📍 المسافة المباشرة: ${straightKm.toFixed(1)} كم`;
     if (carMap && window.L) {
+      routeLine = window.L.polyline([[origin.lat, origin.lng], [dest.lat, dest.lng]], { renderer: window.L.svg(), color: '#38bdf8', weight: 4.5, dashArray: '8,8', opacity: 0.95 }).addTo(carMap);
+      try { carMap.invalidateSize(true); } catch {}
       carMap.fitBounds([[origin.lat, origin.lng], [dest.lat, dest.lng]], { padding: [50, 50] });
     }
   }
@@ -22218,7 +22228,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       activeTileLayers.forEach(l => { try { map.removeLayer(l); } catch {} });
       activeTileLayers = [];
       if (isSat) {
-        const b = window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '&copy; Esri' }).addTo(map);
+        const b = window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false, attribution: '&copy; Esri' }).addTo(map);
         const r = window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.9 }).addTo(map);
         const p = window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.92 }).addTo(map);
         activeTileLayers = [b, r, p];
@@ -22510,7 +22520,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
         if (pos && pos.coords) {
           fetchRoadSpeedLimitIfNeeded(pos.coords.latitude, pos.coords.longitude);
         }
-        if (!autoDuaPlayedThisTrip && kmh >= 15 && localStorage.getItem(AUTO_DUA_KEY) === '1') {
+        if (!autoDuaPlayedThisTrip && kmh >= 15 && localStorage.getItem(AUTO_DUA_KEY) !== '0') {
           autoDuaPlayedThisTrip = true;
           playTravelDuaAudible();
           if (typeof window.v139ShowCarGestureHud === 'function') window.v139ShowCarGestureHud('🤲 دعاء السفر — رافقتك السلامة');
@@ -22563,7 +22573,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     // 5. Auto-Drive Drawer Settings (Auto Travel Dua + Speed Limit Alert Mode)
     const adDuaChk = document.getElementById('v1310AutoTravelDuaChk');
     if (adDuaChk) {
-      adDuaChk.checked = localStorage.getItem(AUTO_DUA_KEY) === '1';
+      adDuaChk.checked = localStorage.getItem(AUTO_DUA_KEY) !== '0';
       adDuaChk.onchange = () => {
         localStorage.setItem(AUTO_DUA_KEY, adDuaChk.checked ? '1' : '0');
         if (typeof showToast === 'function') showToast(adDuaChk.checked ? 'سيتم تشغيل دعاء السفر تلقائياً عند الانطلاق 🤲' : 'تم إيقاف التشغيل التلقائي لدعاء السفر');
@@ -23134,11 +23144,11 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     // E) Auto-Launch Car Mode in Landscape (Android Car Head Units)
     const landChk = document.getElementById('v141AutoLandscapeCarChk');
     if (landChk) {
-      landChk.checked = localStorage.getItem(AUTO_LAND_KEY) === '1';
+      landChk.checked = localStorage.getItem(AUTO_LAND_KEY) !== '0';
       landChk.onchange = () => localStorage.setItem(AUTO_LAND_KEY, landChk.checked ? '1' : '0');
     }
     const checkAutoLandscape = () => {
-      if (localStorage.getItem(AUTO_LAND_KEY) !== '1') return;
+      if (localStorage.getItem(AUTO_LAND_KEY) === '0') return;
       const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
       if (isTouch && window.innerWidth > window.innerHeight && window.innerWidth >= 640 && window.innerWidth <= 1280) {
         const carEl = document.getElementById('carOverlay');
@@ -24035,4 +24045,135 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV143Final, 420));
   else setTimeout(bootV143Final, 420);
+})();
+
+
+/* ===== MODULE: v14.3-pro-desktop-island-bridge-ramadan-mobile-and-car-tbt-fix.js ===== */
+(function initV143ProFixes() {
+  // 1. Mark Desktop WebView2 host so internal web island stays hidden
+  if (window.chrome && window.chrome.webview) {
+    document.body.classList.add('v143-desktop-host');
+  }
+
+  // 2. Mirror Ramadan Countdown Pill into Prayer Card Top Row on Mobile when enabled!
+  function syncMobileRamadanPill() {
+    const pTop = document.querySelector('#homePanel .v13-prayer-top');
+    if (!pTop) return;
+    let mobPill = document.getElementById('v143MobRamadanPill');
+    if (!mobPill) {
+      mobPill = document.createElement('span');
+      mobPill.id = 'v143MobRamadanPill';
+      mobPill.className = 'v143-mobile-ramadan-pill';
+      const cfgBtn = document.getElementById('v13SidePrayerCfgBtn');
+      if (cfgBtn) pTop.insertBefore(mobPill, cfgBtn);
+      else pTop.appendChild(mobPill);
+    }
+    const showRam = localStorage.getItem('younis_v131_show_ramadan') !== '0';
+    const srcChip = document.getElementById('v131RamadanChip');
+    if (showRam && srcChip && srcChip.textContent && srcChip.textContent.trim()) {
+      mobPill.textContent = srcChip.textContent.trim();
+      mobPill.classList.add('is-visible');
+    } else if (showRam) {
+      // Fallback calculation if srcChip hasn't populated yet
+      try {
+        const now = new Date();
+        const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' });
+        for (let i = 0; i <= 360; i++) {
+          const d = new Date(now.getTime() + i * 86400000);
+          const parts = fmt.formatToParts(d);
+          const m = Number(parts.find(p => p.type === 'month')?.value || 0);
+          const day = Number(parts.find(p => p.type === 'day')?.value || 0);
+          if (m === 9 && (i === 0 || day === 1)) {
+            mobPill.textContent = i === 0 ? '🌙 رمضان مبارك' : `🌙 رمضان بعد ${i} يوم`;
+            mobPill.classList.add('is-visible');
+            return;
+          }
+        }
+      } catch {}
+      mobPill.classList.remove('is-visible');
+    } else {
+      mobPill.classList.remove('is-visible');
+    }
+  }
+
+  // 3. Dynamically keep TBT Banner cleanly below Route HUD (zero overlap regardless of destination text length!)
+  function alignCarTbtBelowHud() {
+    const hud = document.getElementById('v139CarRouteHud');
+    const tbt = document.getElementById('v141TbtBanner');
+    if (!hud || !tbt || hud.style.display === 'none' || tbt.style.display === 'none') return;
+    const h = hud.offsetHeight || 64;
+    tbt.style.top = (10 + h + 8) + 'px';
+  }
+
+  // 4. Shorten mobile greeting gently on narrow screens so Theme + Search + Weather all fit with room to spare
+  function tightenMobileGreeting() {
+    if (window.innerWidth > 760) return;
+    const gEl = document.getElementById('v13HeaderGreet');
+    if (!gEl) return;
+    const t = (gEl.textContent || '').trim();
+    const nm = (localStorage.getItem('younis_v13_user_name') || '').trim();
+    if (nm && t.length > 22) {
+      const hr = new Date().getHours();
+      const shortBase = (hr >= 5 && hr < 12) ? 'صباح الخير' : 'مساء الخير';
+      gEl.textContent = `${shortBase} يا ${nm}`;
+    }
+  }
+
+  function bootV143Pro() {
+    // Wire sidebar Island button on Windows Desktop to toggle Native Pro Island directly!
+    if (window.chrome && window.chrome.webview) {
+      const sideIslandBtn = document.getElementById('openIslandModalBtn');
+      if (sideIslandBtn) {
+        sideIslandBtn.addEventListener('dblclick', () => {
+          try { window.chrome.webview.postMessage({ type: 'toggleIsland', payload: {} }); } catch {}
+        });
+      }
+      // Add a dedicated "إظهار/إخفاء الجزيرة فوق البرامج" button inside #islandModal on Desktop
+      const imBody = document.querySelector('#islandModal .modal-body');
+      if (imBody && !document.getElementById('v143DeskNativeIslandBtn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v143DeskNativeIslandBtn';
+        btn.className = 'btn btn-primary';
+        btn.style.width = '100%';
+        btn.textContent = '🏝️ إظهار / إخفاء الجزيرة العائمة فوق كل الفولدرات والبرامج';
+        btn.onclick = () => {
+          try { window.chrome.webview.postMessage({ type: 'toggleIsland', payload: {} }); } catch {}
+          if (typeof showToast === 'function') showToast('🏝️ تم تبديل الجزيرة العائمة فوق سطح المكتب');
+        };
+        imBody.insertBefore(btn, imBody.firstChild);
+      }
+    }
+
+    // Remove stuck mobile right-edge handle if created
+    document.getElementById('v142MobileEdgeTab')?.remove();
+
+    // Hook Home View & Ramadan toggle
+    if (typeof window.v8RenderHomeView === 'function') {
+      const prevH = window.v8RenderHomeView;
+      window.v8RenderHomeView = function() {
+        prevH();
+        setTimeout(syncMobileRamadanPill, 60);
+        setTimeout(tightenMobileGreeting, 80);
+      };
+    }
+
+    // Hook Car Route HUD / TBT alignment
+    const hud = document.getElementById('v139CarRouteHud');
+    const tbt = document.getElementById('v141TbtBanner');
+    if (hud && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => setTimeout(alignCarTbtBelowHud, 30)).observe(hud, { attributes: true, childList: true, subtree: true });
+    }
+    if (tbt && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => setTimeout(alignCarTbtBelowHud, 30)).observe(tbt, { attributes: true });
+    }
+
+    // Initial passes
+    setTimeout(syncMobileRamadanPill, 450);
+    setTimeout(tightenMobileGreeting, 500);
+    setTimeout(syncMobileRamadanPill, 1500);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV143Pro, 460));
+  else setTimeout(bootV143Pro, 460);
 })();

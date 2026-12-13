@@ -550,19 +550,6 @@
         <button class="np-chip-btn" id="npTimerCycleBtn">⏱️ النوم: إيقاف</button>
       </div>
 
-      <!-- v14.3 Simple Audio Equalizer Presets -->
-      <div class="v96-eq-box" id="v96EqBox">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
-          <span style="font-size:12.5px; font-weight:800; color:var(--text-secondary);">🎚️ معادل الصوت (Equalizer)</span>
-          <span id="v96EqActiveLabel" style="font-size:11.5px; color:var(--accent); font-weight:700;">عادي</span>
-        </div>
-        <div class="v96-eq-grid" id="v96EqGrid">
-          <button type="button" class="btn btn-sm btn-primary" data-eq="flat">عادي</button>
-          <button type="button" class="btn btn-sm" data-eq="quran">📖 تلاوة واضحة</button>
-          <button type="button" class="btn btn-sm" data-eq="bass">🎵 باس هادئ</button>
-          <button type="button" class="btn btn-sm" data-eq="night">🌙 ليلي ناعم</button>
-        </div>
-      </div>
 
       <!-- Pure Web Audio Offline Ambient Soundscape Mixer -->
       <div class="ambient-mixer-box">
@@ -957,12 +944,12 @@
     <!-- Auto-Drive & Bluetooth Drawer -->
     <div id="v112CarAutoDrawer" class="v112-car-auto-drawer v139-car-drawer-top" style="display:none;">
       <div class="v112-car-cfg-row">
-        <label class="v112-car-chk"><input type="checkbox" id="v112AutoDriveGpsChk" /><span>دخول تلقائي بالسرعة (&gt; 25 كم/س)</span></label>
+        <label class="v112-car-chk"><input type="checkbox" id="v112AutoDriveGpsChk" checked /><span>دخول تلقائي بالسرعة (&gt; 25 كم/س)</span></label>
         <label class="v112-car-chk"><input type="checkbox" id="v112AutoResumeSocialChk" checked /><span>استئناف البث بعد فيديوهات فيسبوك/X</span></label>
       </div>
       <div class="v112-car-cfg-row">
-        <label class="v112-car-chk"><input type="checkbox" id="v1310AutoTravelDuaChk" /><span>🤲 تشغيل دعاء السفر صوتياً تلقائياً عند الانطلاق</span></label>
-        <label class="v112-car-chk"><input type="checkbox" id="v141AutoLandscapeCarChk" /><span>🚗 فتح وضع السيارة تلقائياً في الوضع الأفقي (لشاشات السيارات)</span></label>
+        <label class="v112-car-chk"><input type="checkbox" id="v1310AutoTravelDuaChk" checked /><span>🤲 تشغيل دعاء السفر صوتياً تلقائياً عند الانطلاق</span></label>
+        <label class="v112-car-chk"><input type="checkbox" id="v141AutoLandscapeCarChk" checked /><span>🚗 فتح وضع السيارة تلقائياً في الوضع الأفقي (لشاشات السيارات)</span></label>
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="font-size:11.5px;color:var(--v13-muted);white-space:nowrap;">🚨 تنبيه السرعة:</span>
           <select id="v1310SpeedAlertModeSel" style="padding:5px 8px;border-radius:9px;border:1px solid var(--v13-border);background:var(--v13-surface-2);color:var(--v13-text);font-size:11.5px;font-weight:700;">

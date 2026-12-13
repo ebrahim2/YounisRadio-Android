@@ -13545,3 +13545,123 @@ body.v13-active #carOverlay .car-fav-btn img {
   background: rgba(255, 255, 255, 0.88) !important;
   padding: 2px !important;
 }
+
+
+/* ============================================================================
+   YOUNIS RADIO v14.3 PRO FINAL FIXES:
+   1) Remove Mobile Right-Edge Handle (#v142MobileEdgeTab)
+   2) Always Show Mobile Header Theme Button (#v131ThemeHeaderBtn)
+   3) Show Ramadan Countdown Pill inside Prayer Card Top Row on Mobile
+   4) Zero-Overlap Car Route HUD + TBT Banner + Floating Map Tools + Bottom Space
+   5) Hide Internal Web Island on Windows Desktop (Native Pro Island takes over)
+   ============================================================================ */
+
+/* 1. REMOVE MOBILE RIGHT-EDGE HANDLE COMPLETELY */
+#v142MobileEdgeTab,
+.v142-mob-edge-tab {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* 2. HIDE INTERNAL WEB ISLAND WHEN RUNNING INSIDE WINDOWS DESKTOP APP */
+body.v143-desktop-host #dynamicIsland {
+  display: none !important;
+}
+
+/* 3. ALWAYS SHOW MOBILE HEADER THEME BUTTON NEXT TO SEARCH */
+@media (max-width: 959px) {
+  body.v13-active #v13Header #v131ThemeHeaderBtn {
+    display: inline-flex !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+/* 4. RAMADAN COUNTDOWN PILL INSIDE PRAYER CARD TOP ROW (MOBILE) */
+.v143-mobile-ramadan-pill {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--v13-gold, #f5c542);
+  background: color-mix(in srgb, var(--v13-gold, #f5c542) 14%, var(--v13-surface-2));
+  border: 1px solid color-mix(in srgb, var(--v13-gold, #f5c542) 45%, transparent);
+  white-space: nowrap;
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 959px) {
+  .v143-mobile-ramadan-pill.is-visible {
+    display: inline-flex !important;
+  }
+}
+
+/* 5. CAR MODE: ZERO OVERLAP BETWEEN ROUTE HUD & TBT BANNER + LIFT MAP TOOLS ABOVE MINI-RADIO */
+body.v13-active #carOverlay .v139-route-hud {
+  top: 10px !important;
+  left: 10px !important;
+  right: 152px !important;
+  padding: 8px 11px !important;
+  gap: 6px !important;
+  z-index: 424 !important;
+}
+body.v13-active #carOverlay .v141-tbt-banner {
+  top: 106px !important;
+  left: 10px !important;
+  right: 152px !important;
+  z-index: 423 !important;
+  padding: 7px 11px !important;
+}
+@media (max-width: 760px) {
+  body.v13-active #carOverlay .v139-route-hud {
+    right: 132px !important;
+  }
+  body.v13-active #carOverlay .v141-tbt-banner {
+    top: 118px !important;
+    right: 132px !important;
+  }
+}
+
+/* Lift Left Map Floating Tools [⛶ | 🗺️ | + | -] cleanly ABOVE Mini-Radio Strip */
+@media (max-width: 960px), (hover: none) {
+  body.v13-active #carOverlay .v1310-map-floating-tools {
+    left: 10px !important;
+    bottom: 122px !important;
+    z-index: 428 !important;
+  }
+  body.v13-active #carOverlay.v1310-map-fullscreen .v1310-map-floating-tools {
+    bottom: 168px !important;
+  }
+  body.v13-active #carOverlay .v1310-map-style-bar {
+    position: fixed !important;
+    left: 56px !important;
+    bottom: 174px !important;
+    z-index: 440 !important;
+  }
+}
+
+/* Equal 50/50 Width for Travel Dua & Road Azkar + Clean Bottom Breathing Space in Car Mode */
+body.v13-active #carOverlay .v139-road-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+body.v13-active #carOverlay .v139-road-actions .v139-road-btn {
+  flex: 1 1 0% !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+body.v13-active #carOverlay {
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)) !important;
+}
+body.v13-active #carOverlay .v139-carplay-grid {
+  padding-bottom: 24px !important;
+}
+body.v13-active #carOverlay .v10-car-favs-strip {
+  margin-bottom: 14px !important;
+}
