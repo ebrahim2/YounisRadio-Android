@@ -19,8 +19,8 @@ android {
         applicationId = "com.younis.radio"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1440
-        versionName = "14.4"
+        versionCode = 1460
+        versionName = "14.6"
         multiDexEnabled = true
     }
 

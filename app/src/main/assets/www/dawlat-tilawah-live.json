@@ -1,0 +1,37 @@
+{
+  "version": "14.6",
+  "updated": "2026-12-18",
+  "title": "دولة التلاوة — التحديث المباشر",
+  "episodes": [
+    {
+      "id": "dt-live-01",
+      "name": "دولة التلاوة — الشيخ محمد رفعت (روائع نادرة)",
+      "url": "https://backup.qurango.net/radio/mohammed_refaat",
+      "sub": "تحديث مباشر • دولة التلاوة"
+    },
+    {
+      "id": "dt-live-02",
+      "name": "دولة التلاوة — الشيخ مصطفى إسماعيل (محافل خالدة)",
+      "url": "https://backup.qurango.net/radio/mustafa_ismail",
+      "sub": "تحديث مباشر • دولة التلاوة"
+    },
+    {
+      "id": "dt-live-03",
+      "name": "دولة التلاوة — الشيخ عبد الباسط عبد الصمد (مجود)",
+      "url": "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad",
+      "sub": "تحديث مباشر • دولة التلاوة"
+    },
+    {
+      "id": "dt-live-04",
+      "name": "دولة التلاوة — الشيخ محمود خليل الحصري (مجود)",
+      "url": "https://backup.qurango.net/radio/mahmoud_khalil_alhussary_mojawwad",
+      "sub": "تحديث مباشر • دولة التلاوة"
+    },
+    {
+      "id": "dt-live-05",
+      "name": "دولة التلاوة — الشيخ محمد صديق المنشاوي (مجود)",
+      "url": "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad",
+      "sub": "تحديث مباشر • دولة التلاوة"
+    }
+  ]
+}

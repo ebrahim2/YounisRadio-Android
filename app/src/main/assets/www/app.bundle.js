@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v14.4';
+const APP_VERSION = 'v14.6';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -4280,7 +4280,7 @@ function startVisualizerLoop() {
     if (!miniHidden) drawV10(miniCanvas, 10);
     if (sheetOpen) drawV10(sheetCanvas, 34);
     if (zenOpen) drawV10(zenCanvas, 28);
-    /* v14.4 Pro: carVizCanvas skipped to keep CarPlay Map butter-smooth & zero-lag */
+    /* v14.6 Pro: carVizCanvas skipped to keep CarPlay Map butter-smooth & zero-lag */
   };
   requestAnimationFrame(tick);
 }
@@ -8901,7 +8901,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
     if (ui.mushafPagesCache[p]) return ui.mushafPagesCache[p];
 
-    // v14.4: ALWAYS check bundled local offline Mushaf (./data/quran-uthmani.json) first!
+    // v14.6: ALWAYS check bundled local offline Mushaf (./data/quran-uthmani.json) first!
     if (!ui.mushafFullHydrated && !window._v143OfflineProbeDone) {
       window._v143OfflineProbeDone = true;
       await hydrateFullOfflineMushafIfCached();
@@ -10928,7 +10928,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       viewBox: '0 0 24 24',
       duotone: '<circle cx="12" cy="11" r="6.5" fill="currentColor" opacity="0.18"/><circle cx="12" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="4.5" r="1.5" fill="currentColor"/><path d="M12 17.5v3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
       outline: '<circle cx="12" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2 2.4"/><circle cx="12" cy="4.5" r="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 17.5v3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
-      solid: '<circle cx="12" cy="4.5" r="2" fill="currentColor"/><circle cx="17.5" cy="7.5" r="1.7" fill="currentColor"/><circle cx="17.5" cy="14.5" r="1.7" fill="currentColor"/><circle cx="12" cy="17.5" r="1.8" fill="currentColor"/><circle cx="6.5" cy="14.5" r="1.7" fill="currentColor"/><circle cx="6.5" cy="7.5" r="1.7" fill="currentColor"/><path d="M12 18.5v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+      solid: '<circle cx="12" cy="4.5" r="2" fill="currentColor"/><circle cx="17.5" cy="7.5" r="1.7" fill="currentColor"/><circle cx="17.5" cy="14.6" r="1.7" fill="currentColor"/><circle cx="12" cy="17.5" r="1.8" fill="currentColor"/><circle cx="6.5" cy="14.6" r="1.7" fill="currentColor"/><circle cx="6.5" cy="7.5" r="1.7" fill="currentColor"/><path d="M12 18.5v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
     },
     azkar: {
       viewBox: '0 0 24 24',
@@ -11268,7 +11268,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           const sn = document.getElementById('v10CarSpeedNum'); const gb = document.getElementById('v10CarGpsBadge');
           if (sn) sn.textContent = '0'; if (gb) gb.textContent = '• GPS نشط';
         }
-        /* v14.4: Single native Android LocationManager stream -> window.v143OnNativeGpsFull */
+        /* v14.6: Single native Android LocationManager stream -> window.v143OnNativeGpsFull */
         return;
       }
     }
@@ -22181,9 +22181,9 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   const TRAVEL_DUA_TEXT = 'الله أكبر، الله أكبر، الله أكبر، سبحان الذي سخر لنا هذا وما كنا له مقرنين، وإنا إلى ربنا لمنقلبون. اللهم إنا نسألك في سفرنا هذا البر والتقوى، ومن العمل ما ترضى، اللهم هون علينا سفرنا هذا واطو عنا بعده، اللهم أنت الصاحب في السفر، والخليفة في الأهل.';
   const TRAVEL_DUA_AUDIO_URLS = [
-    'https://www.hisnmuslim.com/audio/ar/208.mp3',
-    'https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_097.mp3',
-    'https://www.hisnmuslim.com/audio/ar/207.mp3'
+    'https://www.hisnmuslim.com/audio/ar/207.mp3',
+    'https://www.hisnmuslim.com/audio/ar/206.mp3',
+    'https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3'
   ];
 
   let activeTileLayers = [];
@@ -22430,7 +22430,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
     if (!duaAudio) {
       duaAudio = new Audio();
-      duaAudio.preload = 'auto';
+      duaAudio.preload = 'auto'; duaAudio.loop = false;
     }
 
     let urlIdx = 0;
@@ -22590,9 +22590,17 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     }
 
     // 6. ALWAYS-ON AUTOMATIC GPS WHEN CAR MODE OPENS (AND CLEAN STOP ON EXIT)
+    let _v146WasCarOpen = false;
     new MutationObserver(() => {
-      if (carEl.classList.contains('open')) {
+      const isNowOpen = carEl.classList.contains('open');
+      if (isNowOpen && !_v146WasCarOpen) {
+        _v146WasCarOpen = true;
         autoDuaPlayedThisTrip = false;
+      } else if (!isNowOpen) {
+        _v146WasCarOpen = false;
+        return;
+      }
+      if (isNowOpen) {
         syncFullscreenMiniRadio();
         // Start GPS automatically without requiring ANY manual tap!
         setTimeout(() => {
@@ -23381,7 +23389,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       const prevM = window.v7RenderMushafView;
       window.v7RenderMushafView = function(skipAutoFetch) { prevM(skipAutoFetch); };
     }
-    /* v14.4: Mushaf tools unified in #v143MushafSheet (zero extra observers!) */
+    /* v14.6: Mushaf tools unified in #v143MushafSheet (zero extra observers!) */
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV141, 320));
@@ -23534,7 +23542,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 })();
 
 
-/* ===== MODULE: v14.4-rimlight-mushaf-sheet-offline-native-media-and-gps.js ===== */
+/* ===== MODULE: v14.6-rimlight-mushaf-sheet-offline-native-media-and-gps.js ===== */
 (function initV143MasterUpgrade() {
   const ORNATE_KEY = 'younis_v143_mushaf_ornate';
   const DUAL_KEY   = 'younis_v143_mushaf_dual';
@@ -23809,7 +23817,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
             if (v && v.length < 25000) out[k] = v;
           }
         }
-        const payload = JSON.stringify({ app: 'YounisRadio', version: 'v14.4', exportedAt: new Date().toISOString(), data: out }, null, 2);
+        const payload = JSON.stringify({ app: 'YounisRadio', version: 'v14.6', exportedAt: new Date().toISOString(), data: out }, null, 2);
         try { window.AndroidBridge.saveBackupFile(`younis-radio-backup-${new Date().toISOString().slice(0, 10)}.json`, payload); } catch {}
       }, true);
     }
@@ -23960,7 +23968,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 })();
 
 
-/* ===== MODULE: v14.4-final-cockpit-theme-bg-island-and-car-polish.js ===== */
+/* ===== MODULE: v14.6-final-cockpit-theme-bg-island-and-car-polish.js ===== */
 (function initV143FinalPolish() {
   function syncCockpitBackdropVar() {
     const bgLayer = document.getElementById('v10BgLayer');
@@ -24048,7 +24056,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 })();
 
 
-/* ===== MODULE: v14.4-desktop-island-bridge-ramadan-mobile-and-car-tbt-fix.js ===== */
+/* ===== MODULE: v14.6-desktop-island-bridge-ramadan-mobile-and-car-tbt-fix.js ===== */
 (function initV143ProFixes() {
   // 1. Mark Desktop WebView2 host so internal web island stays hidden
   if (window.chrome && window.chrome.webview) {
@@ -24176,4 +24184,429 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV143Pro, 460));
   else setTimeout(bootV143Pro, 460);
+})();
+
+
+/* ===== MODULE: v14.6-collapsible-ambient-smart-player-peek-and-car-fs-icon.js ===== */
+(function initV145Polish() {
+  const SVG_EXPAND = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+  const SVG_COMPRESS = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
+
+  function wireCollapsibleAmbient() {
+    const npBox = document.getElementById('v145NpAmbBox');
+    const npTgl = document.getElementById('v145NpAmbToggle');
+    if (npBox && npTgl && !npTgl.dataset.v145Wired) {
+      npTgl.dataset.v145Wired = '1';
+      npTgl.onclick = () => {
+        const open = npBox.classList.toggle('is-open');
+        npTgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+    }
+
+    const zenCard = document.getElementById('v145ZenAmbCard');
+    const zenTgl = document.getElementById('v145ZenAmbToggle');
+    const zenSt = document.getElementById('v145ZenAmbStatus');
+    if (zenCard && zenTgl && !zenTgl.dataset.v145Wired) {
+      zenTgl.dataset.v145Wired = '1';
+      zenTgl.onclick = () => {
+        const open = zenCard.classList.toggle('is-open');
+        zenTgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      const zGrid = document.getElementById('zenAmbGrid');
+      if (zGrid) {
+        zGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-zamb]');
+          if (!btn || !zenSt) return;
+          const map = { off: 'متوقف', rain: '🌧️ مطر', ocean: '🌊 بحر', warm: '🔥 دافئ' };
+          zenSt.textContent = map[btn.getAttribute('data-zamb')] || 'متوقف';
+        });
+      }
+    }
+  }
+
+  // Smart Desktop Bottom Player Peek Pill: expands on click/bottom-hover, cleanly re-collapses after 3.5s on mouse leave even on 1-screen Home!
+  function wireSmartDesktopPlayerPeek() {
+    if (window.innerWidth < 960) return;
+    const bar = document.getElementById('playerBar');
+    const peekBtn = document.getElementById('v131PlayerPeekBtn');
+    if (!bar || !peekBtn || bar.dataset.v145SmartPeek) return;
+    bar.dataset.v145SmartPeek = '1';
+
+    let collapseTimer = null;
+    const isHidden = () => bar.classList.contains('v131-autohide-hidden');
+
+    const collapseBar = () => {
+      if (document.body.classList.contains('v8-player-hidden')) return;
+      bar.classList.add('v131-autohide-hidden');
+      const curName = document.getElementById('playerName')?.textContent?.trim();
+      const pt = document.getElementById('v131PeekTitle');
+      if (pt) pt.textContent = (curName && curName !== 'اختر قناة لبدء الاستماع') ? curName.slice(0, 26) : 'لوحة التحكم';
+      peekBtn.classList.add('visible');
+    };
+
+    const expandBar = () => {
+      clearTimeout(collapseTimer);
+      bar.classList.remove('v131-autohide-hidden');
+      peekBtn.classList.remove('visible');
+    };
+
+    const scheduleCollapse = (ms = 3400) => {
+      clearTimeout(collapseTimer);
+      collapseTimer = setTimeout(() => {
+        if (!bar.matches(':hover') && !peekBtn.matches(':hover')) collapseBar();
+      }, ms);
+    };
+
+    peekBtn.addEventListener('click', (e) => {
+      if (e.target.closest('#v132PeekPlayBtn')) return;
+      e.stopPropagation();
+      expandBar();
+      scheduleCollapse(5500);
+    });
+    const expIcon = document.getElementById('v132PeekExpandBtn');
+    if (expIcon) {
+      expIcon.onclick = (e) => {
+        e.stopPropagation();
+        expandBar();
+        scheduleCollapse(5500);
+      };
+    }
+
+    bar.addEventListener('mouseenter', () => { clearTimeout(collapseTimer); });
+    bar.addEventListener('mouseleave', () => { scheduleCollapse(3000); });
+
+    document.addEventListener('mousemove', (e) => {
+      if (isHidden() && e.clientY >= window.innerHeight - 28 && !document.body.classList.contains('v135-cockpit-open')) {
+        expandBar();
+        scheduleCollapse(4000);
+      }
+    }, { passive: true });
+
+    // Start cleanly tucked after initial settle on single-screen Home
+    setTimeout(() => {
+      if (!bar.matches(':hover') && !document.body.classList.contains('v8-player-hidden')) {
+        collapseBar();
+      }
+    }, 4500);
+  }
+
+  // Keep #v1310MapExpandBtn icon crisp SVG in both normal & fullscreen states
+  function wireCrispCarFsIcon() {
+    const btn = document.getElementById('v1310MapExpandBtn');
+    const car = document.getElementById('carOverlay');
+    if (!btn || !car) return;
+    const syncIcon = () => {
+      const isFs = car.classList.contains('v1310-map-fullscreen');
+      btn.innerHTML = isFs ? SVG_COMPRESS : SVG_EXPAND;
+    };
+    syncIcon();
+    new MutationObserver(syncIcon).observe(car, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function bootV145() {
+    wireCollapsibleAmbient();
+    wireSmartDesktopPlayerPeek();
+    wireCrispCarFsIcon();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV145, 520));
+  else setTimeout(bootV145, 520);
+})();
+
+
+/* ===== MODULE: v14.6-instant-car-exit-zero-lag.js ===== */
+(function initV145InstantCarExit() {
+  function wireInstantCarExit() {
+    const car = document.getElementById('carOverlay');
+    const closeBtn = document.getElementById('closeCarBtn');
+    const mapBox = document.getElementById('v139CarMapBox');
+    if (!car || !closeBtn || closeBtn.dataset.v145InstantExit) return;
+    closeBtn.dataset.v145InstantExit = '1';
+
+    // Capture-phase listener runs FIRST before heavy listeners, hiding Car Mode in <16ms!
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      // 1. Immediately detach map & overlay from paint pipeline (zero GPU blur contention)
+      if (mapBox) mapBox.style.display = 'none';
+      car.classList.remove('v1310-map-fullscreen');
+      car.classList.remove('open');
+      car.style.transform = '';
+
+      // 2. Defer non-visual teardown (GPS stop, WakeLock, body class sync) to next idle frame
+      requestAnimationFrame(() => {
+        document.body.classList.remove('v135-cockpit-open');
+        setTimeout(() => {
+          try { if (typeof window.v1310StopCarGpsOnExit === 'function') window.v1310StopCarGpsOnExit(); } catch {}
+          try { if (typeof releaseWakeLockIfAuto === 'function') releaseWakeLockIfAuto(); } catch {}
+        }, 60);
+      });
+    }, true);
+
+    // Restore map visibility & refresh Leaflet size cleanly whenever Car Mode opens
+    const openObserver = new MutationObserver(() => {
+      if (car.classList.contains('open')) {
+        if (mapBox) mapBox.style.display = '';
+        if (window._v1310CarMapRef) {
+          setTimeout(() => {
+            try { window._v1310CarMapRef.invalidateSize(false); } catch {}
+          }, 90);
+        }
+      }
+    });
+    openObserver.observe(car, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireInstantCarExit, 550));
+  else setTimeout(wireInstantCarExit, 550);
+})();
+
+
+/* ===== MODULE: v14.6-universal-screens-pure-car-tv-themes-live-feeds-and-share-card.js ===== */
+(function initV146Suite() {
+  // 1. PURE MAPLESS CAR MODE: Speed Gauge + Google Maps Shortcuts + Blind Driving Gestures
+  function setupPureCarMode() {
+    const car = document.getElementById('carOverlay');
+    const grid = car?.querySelector('.v139-carplay-grid');
+    if (!car || !grid || document.getElementById('v146CarPureBar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'v146CarPureBar';
+    bar.className = 'v146-car-pure-bar';
+    bar.innerHTML = `
+      <div class="v146-car-speed-box">
+        <span class="v146-car-speed-val" id="v146PureSpeed">0</span>
+        <span class="v146-car-speed-unit">كم/س</span>
+      </div>
+      <div class="v146-gmaps-shortcuts">
+        <button type="button" class="v146-gmap-chip" data-gmap="home">🏠 البيت</button>
+        <button type="button" class="v146-gmap-chip" data-gmap="work">🏢 العمل</button>
+        <button type="button" class="v146-gmap-chip" data-gmap="mosque">🕌 أقرب مسجد</button>
+        <button type="button" class="v146-gmap-chip" data-gmap="fuel">⛽ أقرب وقود</button>
+      </div>
+    `;
+    grid.insertBefore(bar, grid.firstChild);
+
+    // Sync live speed to pure speed display
+    setInterval(() => {
+      if (!car.classList.contains('open')) return;
+      const src = document.getElementById('carSpeedNum') || document.querySelector('.v10-car-speed-num');
+      const dst = document.getElementById('v146PureSpeed');
+      if (src && dst) dst.textContent = src.textContent || '0';
+    }, 800);
+
+    // Open Google Maps directly (zero RAM overhead)
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gmap]');
+      if (!btn) return;
+      const kind = btn.getAttribute('data-gmap');
+      const queries = {
+        home: localStorage.getItem('younis_car_home_addr') || 'home',
+        work: localStorage.getItem('younis_car_work_addr') || 'work',
+        mosque: 'أقرب مسجد',
+        fuel: 'أقرب محطة وقود'
+      };
+      const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(queries[kind] || kind);
+      window.open(url, '_blank', 'noopener');
+    });
+
+    // Blind Driving Gestures: Swipe Left/Right to change station, Double-Tap to Play/Pause
+    let sx = 0, sy = 0, lastTap = 0;
+    car.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+    car.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 72 && Math.abs(dy) < 50) {
+        if (typeof playAdjacent === 'function') playAdjacent(dx > 0 ? -1 : 1);
+        return;
+      }
+      if (Math.abs(dx) < 18 && Math.abs(dy) < 18 && !e.target.closest('button, input, a')) {
+        const now = Date.now();
+        if (now - lastTap < 320) {
+          if (typeof togglePlayPause === 'function') togglePlayPause();
+          lastTap = 0;
+        } else {
+          lastTap = now;
+        }
+      }
+    }, { passive: true });
+  }
+
+  // 2. SMART SILENT AUTO-RECONNECT ON NETWORK RECOVERY
+  function setupSmartAutoReconnect() {
+    let wasPlayingBeforeDrop = false;
+    window.addEventListener('offline', () => {
+      wasPlayingBeforeDrop = !!(typeof state !== 'undefined' && state.isPlaying);
+    });
+    window.addEventListener('online', () => {
+      if (wasPlayingBeforeDrop && typeof audio !== 'undefined' && audio && audio.src) {
+        setTimeout(() => {
+          try { audio.load(); audio.play().catch(() => {}); } catch {}
+        }, 900);
+      }
+    });
+  }
+
+  // 3. TV MODE: THEME BUTTON + D-PAD QUICK STATION SWITCHER
+  function setupTvModeUpgrades() {
+    const tBtn = document.getElementById('v146TvThemeBtn');
+    if (tBtn && !tBtn.dataset.v146Wired) {
+      tBtn.dataset.v146Wired = '1';
+      tBtn.onclick = () => {
+        document.getElementById('openThemeStudioBtn')?.click();
+      };
+    }
+
+    const strip = document.getElementById('v146TvQuickStations');
+    const tvOv = document.getElementById('v141TvOverlay');
+    if (!strip || !tvOv) return;
+
+    const renderTvStations = () => {
+      const list = (typeof STATIONS !== 'undefined' && Array.isArray(STATIONS)) ? STATIONS.slice(0, 12) : [];
+      if (!list.length) return;
+      const curId = (typeof state !== 'undefined' && state.currentStation) ? state.currentStation.id : '';
+      strip.innerHTML = '';
+      list.forEach((st) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'v146-tv-st-chip' + (st.id === curId ? ' active' : '');
+        b.textContent = st.name;
+        b.onclick = () => {
+          if (typeof selectStation === 'function') selectStation(st, true);
+          else if (typeof playStationById === 'function') playStationById(st.id);
+          setTimeout(renderTvStations, 180);
+        };
+        strip.appendChild(b);
+      });
+    };
+    new MutationObserver(() => {
+      if (tvOv.classList.contains('open')) renderTvStations();
+    }).observe(tvOv, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // 4. LIVE AUTO-UPDATE FOR "دولة التلاوة" & 300+ WISDOM POOL
+  function loadLiveFeeds() {
+    const dtUrls = [
+      'https://raw.githubusercontent.com/ebrahim2/Younis-Radio-Web/main/dawlat-tilawah-live.json',
+      './dawlat-tilawah-live.json'
+    ];
+    const tryDt = async () => {
+      for (const u of dtUrls) {
+        try {
+          const r = await fetch(u, { cache: 'no-cache' });
+          if (!r.ok) continue;
+          const data = await r.json();
+          if (data && Array.isArray(data.episodes) && typeof STATIONS !== 'undefined') {
+            localStorage.setItem('younis_v146_dawlat_cache', JSON.stringify(data.episodes));
+            data.episodes.forEach((ep) => {
+              if (!STATIONS.some(s => s.id === ep.id)) {
+                STATIONS.push({ id: ep.id, name: ep.name, url: ep.url, group: 'القرّاء', sub: ep.sub || 'دولة التلاوة • تحديث مباشر' });
+              }
+            });
+            break;
+          }
+        } catch {}
+      }
+    };
+    tryDt();
+
+    // Load 200+ extra wisdom items into V9_BUILTIN_RAQAIQ (total 320+)
+    const wUrls = [
+      'https://raw.githubusercontent.com/ebrahim2/Younis-Radio-Web/main/wisdom-live.json',
+      './wisdom-live.json'
+    ];
+    const tryWisdom = async () => {
+      for (const u of wUrls) {
+        try {
+          const r = await fetch(u, { cache: 'no-cache' });
+          if (!r.ok) continue;
+          const data = await r.json();
+          if (data && Array.isArray(data.items) && Array.isArray(window.V9_BUILTIN_RAQAIQ)) {
+            const existing = new Set(window.V9_BUILTIN_RAQAIQ.map(x => x.id));
+            data.items.forEach((it) => { if (!existing.has(it.id)) window.V9_BUILTIN_RAQAIQ.push(it); });
+            break;
+          }
+        } catch {}
+      }
+    };
+    tryWisdom();
+  }
+
+  // 5. SHARE DAILY WIRD / QUOTE AS BRANDED THEME IMAGE CARD
+  window.v146ShareCardImage = function v146ShareCardImage(text, ref) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = 1080;
+      const ctx = c.getContext('2d');
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--v13-bg').trim() || '#071722';
+      const card = cs.getPropertyValue('--v13-card').trim() || '#0D2338';
+      const acc = cs.getPropertyValue('--v13-accent').trim() || '#38BDF8';
+      const txt = cs.getPropertyValue('--v13-text').trim() || '#F8FAFC';
+
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1080);
+      ctx.fillStyle = card;
+      ctx.beginPath(); ctx.roundRect(70, 110, 940, 860, 46); ctx.fill();
+      ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.stroke();
+
+      ctx.fillStyle = acc; ctx.font = 'bold 34px Cairo, Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✨ يونس راديو • ورد اليوم', 540, 200);
+
+      ctx.fillStyle = txt; ctx.font = 'bold 46px Amiri, Cairo, serif';
+      const words = String(text || '').split(/\s+/);
+      let line = '', y = 370;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > 800) {
+          ctx.fillText(line, 540, y); line = w; y += 74;
+        } else line = test;
+      }
+      if (line) ctx.fillText(line, 540, y);
+
+      ctx.fillStyle = acc; ctx.font = 'bold 30px Cairo, Segoe UI, sans-serif';
+      ctx.fillText(String(ref || 'يونس راديو'), 540, 880);
+
+      c.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'younis-radio-wird.png';
+        a.click();
+      }, 'image/png');
+    } catch {}
+  };
+
+  function wireShareQuoteBtn() {
+    const qBox = document.querySelector('#zenOverlay .zen-quote-ticker');
+    if (qBox && !document.getElementById('v146ShareQuoteImgBtn')) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'v146ShareQuoteImgBtn';
+      b.className = 'btn btn-sm';
+      b.title = 'حفظ ومشاركة كبطاقة صورة';
+      b.textContent = '🖼️';
+      b.onclick = () => {
+        const t = document.getElementById('zenQuoteText')?.textContent?.trim() || 'ألا بذكر الله تطمئن القلوب';
+        window.v146ShareCardImage(t, 'يونس راديو v14.6');
+      };
+      qBox.appendChild(b);
+    }
+  }
+
+  function bootV146() {
+    setupPureCarMode();
+    setupSmartAutoReconnect();
+    setupTvModeUpgrades();
+    loadLiveFeeds();
+    wireShareQuoteBtn();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV146, 580));
+  else setTimeout(bootV146, 580);
 })();
