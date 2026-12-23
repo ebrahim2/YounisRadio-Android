@@ -1,4 +1,4 @@
-name: Build & Release Signed Android APK (v14.4 + Offline Mushaf & Al-Azhar)
+name: Build & Release Signed Android APK (v14.6 + Offline Mushaf & Al-Azhar)
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
           os.makedirs(os.path.join(www, "data"), exist_ok=True)
           os.makedirs(os.path.join(www, "icons"), exist_ok=True)
           try:
-            req = urllib.request.Request("https://api.alquran.cloud/v1/quran/quran-uthmani", headers={"User-Agent": "YounisRadio/14.4"})
+            req = urllib.request.Request("https://api.alquran.cloud/v1/quran/quran-uthmani", headers={"User-Agent": "YounisRadio/14.6"})
             raw = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
             slim = {"data": {"surahs": []}}
             for s in raw.get("data", {}).get("surahs", []):
@@ -42,7 +42,7 @@ jobs:
             "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/1280px-Al-Azhar_Mosque.JPG"
           ]:
             try:
-              req = urllib.request.Request(u, headers={"User-Agent": "YounisRadio/14.4"})
+              req = urllib.request.Request(u, headers={"User-Agent": "YounisRadio/14.6"})
               img = urllib.request.urlopen(req, timeout=20).read()
               if len(img) > 15000:
                 with open(os.path.join(www, "icons/bg-azhar.jpg"), "wb") as f: f.write(img)
@@ -72,14 +72,14 @@ jobs:
       - name: Upload Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Younis-Radio-Android-v14.4-Signed-APK
+          name: Younis-Radio-Android-v14.6-Signed-APK
           path: Younis-Radio-Android.apk
 
-      - name: Publish GitHub Release (v14.4)
+      - name: Publish GitHub Release (v14.6)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v14.4
-          name: "يونس راديو للأندرويد v14.4"
-          body: "إصدار يونس راديو v14.4 — الهوية المضيئة الجديدة، المصحف العثماني الكامل أوفلاين، MediaSession وMediaStyle لمسجّل السيارة (KDC-BT6**) والإشعار الخارجي، الجزيرة العائمة بأزرار التحكم والثيم، الأوامر الصوتية وحفظ النسخ الاحتياطية، والـ GPS الموحّد الخفيف."
+          tag_name: v14.6
+          name: "يونس راديو للأندرويد v14.6"
+          body: "إصدار يونس راديو v14.6 — الهوية المضيئة الجديدة، المصحف العثماني الكامل أوفلاين، MediaSession وMediaStyle لمسجّل السيارة (KDC-BT6**) والإشعار الخارجي، الجزيرة العائمة بأزرار التحكم والثيم، الأوامر الصوتية وحفظ النسخ الاحتياطية، والـ GPS الموحّد الخفيف."
           files: Younis-Radio-Android.apk
           make_latest: true
